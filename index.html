@@ -1,173 +1,476 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Preview Dashboard Admin — Sistem Pengamatan MD2</title>
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/exceljs@4.4.0/dist/exceljs.min.js"></script>
+  <style>
+    body {
+      background: #f4f7fb;
+      color: #0f172a;
+      font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
+      min-height: 100vh;
+    }
+    .hidden { display: none !important; }
+    .stat-card {
+      border: 1px solid #e2e8f0;
+      border-radius: 16px;
+      box-shadow: 0 6px 20px rgba(15, 23, 42, 0.04);
+    }
+    #loader {
+      position: fixed;
+      inset: 0;
+      background: rgba(248, 250, 252, 0.82);
+      backdrop-filter: blur(3px);
+      z-index: 9999;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+    }
+  </style>
+</head>
+<body>
+
+<div id="loader" class="hidden">
+  <div class="spinner-border text-primary" style="width: 2.6rem; height: 2.6rem;"></div>
+  <p class="mt-2 fw-semibold small text-secondary" id="loaderText">Memproses data...</p>
+</div>
+
+<!-- ===================================================================== -->
+<!-- MULAI BLOK ADMIN DASHBOARD (BAGIAN INI YANG DISALIN KE Admin.html)    -->
+<!-- ===================================================================== -->
 <div id="viewAdminDashboard">
 <style>
-  .admin-navbar {
-    background: linear-gradient(135deg, #0f172a 0%, #1e293b 100%);
-    border-bottom: 1px solid rgba(255, 255, 255, 0.1);
-    box-shadow: 0 8px 24px rgba(15, 23, 42, 0.16);
+  .admin-dash-wrap {
+    --dash-bg: #f4f7fb;
+    --dash-surface: #ffffff;
+    --dash-border: #e2e8f0;
+    --dash-ink: #0f172a;
+    --dash-muted: #64748b;
+    --dash-primary: #2563eb;
+    --dash-primary-soft: #eff6ff;
+    --dash-green: #16a34a;
+    --dash-green-soft: #f0fdf4;
+    background: var(--dash-bg);
+    min-height: 100vh;
+    padding-bottom: 48px;
+  }
+
+  .admin-topbar {
+    background: rgba(255, 255, 255, 0.92);
+    backdrop-filter: blur(10px);
+    border-bottom: 1px solid var(--dash-border);
+    box-shadow: 0 4px 18px rgba(15, 23, 42, 0.04);
   }
 
   .brand-badge {
-    width: 36px;
-    height: 36px;
-    border-radius: 10px;
+    width: 38px;
+    height: 38px;
+    border-radius: 11px;
     background: linear-gradient(135deg, #16a34a 0%, #15803d 100%);
     display: inline-flex;
     align-items: center;
     justify-content: center;
     color: #fff;
-    box-shadow: 0 4px 12px rgba(22, 163, 74, 0.35);
+    box-shadow: 0 6px 14px rgba(22, 163, 74, 0.25);
     flex-shrink: 0;
   }
 
-  .admin-tab-wrapper {
-    background: rgba(255, 255, 255, 0.07);
-    border: 1px solid rgba(255, 255, 255, 0.12);
-    border-radius: 14px;
-    padding: 4px;
-    display: flex;
-    gap: 6px;
-    width: 100%;
-    max-width: 560px;
+  /* Menu Switcher Melayang di Bawah Header */
+  .floating-switcher-zone {
+    margin-top: 18px;
+    margin-bottom: 18px;
   }
 
-  .admin-tab-btn {
-    flex: 1;
-    border: none;
-    border-radius: 10px;
-    padding: 8px 14px;
-    font-size: 13px;
+  .floating-tab-bar {
+    background: #ffffff;
+    border: 1px solid var(--dash-border);
+    border-radius: 18px;
+    padding: 6px;
+    display: inline-flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    box-shadow: 0 12px 28px rgba(15, 23, 42, 0.07);
+  }
+
+  .floating-tab-btn {
+    border: 1px solid transparent;
+    border-radius: 13px;
+    padding: 10px 18px;
+    font-size: 13.5px;
     font-weight: 600;
-    color: #cbd5e1;
+    color: #475569;
     background: transparent;
     transition: all 0.2s ease;
     display: inline-flex;
     align-items: center;
-    justify-content: center;
-    gap: 7px;
-    white-space: nowrap;
+    gap: 8px;
+    cursor: pointer;
   }
 
-  .admin-tab-btn:hover {
-    color: #ffffff;
-    background: rgba(255, 255, 255, 0.08);
+  .floating-tab-btn:hover {
+    color: #0f172a;
+    background: #f8fafc;
   }
 
-  .admin-tab-btn.active {
+  .floating-tab-btn.active {
     background: linear-gradient(135deg, #16a34a 0%, #15803d 100%);
     color: #ffffff;
     font-weight: 700;
-    box-shadow: 0 4px 12px rgba(22, 163, 74, 0.35);
+    box-shadow: 0 6px 16px rgba(22, 163, 74, 0.28);
   }
 
-  .btn-logout-modern {
-    background: rgba(239, 68, 68, 0.14);
-    border: 1px solid rgba(248, 113, 113, 0.35);
-    color: #fecaca;
+  .btn-logout-soft {
+    background: #fef2f2;
+    border: 1px solid #fecaca;
+    color: #dc2626;
     font-size: 12.5px;
     font-weight: 600;
-    padding: 6px 14px;
+    padding: 7px 15px;
     border-radius: 999px;
     transition: all 0.2s ease;
-    white-space: nowrap;
   }
 
-  .btn-logout-modern:hover {
+  .btn-logout-soft:hover {
     background: #dc2626;
     border-color: #dc2626;
     color: #ffffff;
   }
 
+  .ui-card {
+    background: var(--dash-surface);
+    border: 1px solid var(--dash-border);
+    border-radius: 16px;
+    box-shadow: 0 6px 20px rgba(15, 23, 42, 0.04);
+  }
+
+  .kpi-box {
+    background: #ffffff;
+    border: 1px solid var(--dash-border);
+    border-radius: 16px;
+    padding: 20px;
+    box-shadow: 0 6px 20px rgba(15, 23, 42, 0.04);
+    height: 100%;
+    transition: transform 0.18s ease, box-shadow 0.18s ease;
+  }
+
+  .kpi-box:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 10px 24px rgba(15, 23, 42, 0.07);
+  }
+
+  .kpi-icon {
+    width: 42px;
+    height: 42px;
+    border-radius: 12px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 17px;
+  }
+
+  /* Kalender Gaya Dashboard */
+  .cal-header-title {
+    font-weight: 700;
+    font-size: 14px;
+    color: var(--dash-ink);
+  }
+
+  .cal-grid {
+    display: grid;
+    grid-template-columns: repeat(7, 1fr);
+    gap: 4px;
+    text-align: center;
+  }
+
+  .cal-dow {
+    font-size: 11px;
+    font-weight: 700;
+    color: var(--dash-muted);
+    padding: 4px 0;
+  }
+
+  .cal-day {
+    aspect-ratio: 1 / 1;
+    border: 1px solid transparent;
+    border-radius: 10px;
+    background: transparent;
+    font-size: 12.5px;
+    font-weight: 600;
+    color: #334155;
+    display: inline-flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    position: relative;
+    cursor: pointer;
+    transition: all 0.15s ease;
+  }
+
+  .cal-day:hover:not(.empty) {
+    background: #f1f5f9;
+    border-color: #cbd5e1;
+  }
+
+  .cal-day.empty {
+    cursor: default;
+  }
+
+  .cal-day.has-data::after {
+    content: '';
+    width: 5px;
+    height: 5px;
+    border-radius: 50%;
+    background: #16a34a;
+    position: absolute;
+    bottom: 4px;
+  }
+
+  .cal-day.active-date {
+    background: #2563eb;
+    color: #ffffff;
+    box-shadow: 0 4px 10px rgba(37, 99, 235, 0.3);
+  }
+
+  .cal-day.active-date::after {
+    background: #ffffff;
+  }
+
+  .chart-canvas-wrap {
+    position: relative;
+    height: 250px;
+    width: 100%;
+  }
+
+  .inspector-box {
+    background: #f8fafc;
+    border: 1px solid #e2e8f0;
+    border-radius: 14px;
+    padding: 16px;
+  }
+
+  .metric-chip {
+    background: #ffffff;
+    border: 1px solid #e2e8f0;
+    border-radius: 10px;
+    padding: 8px 12px;
+  }
+
   @media (max-width: 576px) {
-    .admin-tab-btn {
-      font-size: 12px;
-      padding: 8px 8px;
-      gap: 5px;
+    .floating-tab-bar {
+      width: 100%;
+    }
+    .floating-tab-btn {
+      flex: 1 1 auto;
+      justify-content: center;
+      padding: 9px 12px;
+      font-size: 12.5px;
     }
   }
 </style>
 
-<header class="admin-navbar sticky-top">
-  <div class="container py-2 px-3">
-    <!-- Baris 1: Brand & Tombol Keluar -->
-    <div class="d-flex justify-content-between align-items-center gap-2">
+<div class="admin-dash-wrap">
+  <!-- HEADER ATAS -->
+  <header class="admin-topbar sticky-top">
+    <div class="container py-2 px-3 d-flex justify-content-between align-items-center gap-2">
       <div class="d-flex align-items-center gap-2">
         <div class="brand-badge">
           <i class="fa-solid fa-leaf"></i>
         </div>
         <div>
-          <div class="text-white fw-bold lh-1" style="font-size: 14.5px;">Admin Panel — MD2</div>
-          <div class="text-white-50 lh-1 mt-1" style="font-size: 11px;">PT. Great Giant Pineapple • R&amp;D</div>
+          <div class="fw-bold text-dark lh-1" style="font-size: 15px;">Admin Panel — MD2</div>
+          <div class="text-muted lh-1 mt-1" style="font-size: 11.5px;">PT. Great Giant Pineapple • R&amp;D</div>
         </div>
       </div>
 
-      <button class="btn-logout-modern" onclick="showView('viewLanding')">
+      <button type="button" class="btn-logout-soft" onclick="showView('viewLanding')">
         <i class="fa-solid fa-right-from-bracket me-1"></i> Keluar
       </button>
     </div>
+  </header>
 
-    <!-- Baris 2: Segmented Menu Switcher (Rapi di Desktop & HP) -->
-    <div class="mt-2 pt-1 d-flex justify-content-center justify-content-md-start">
-      <div class="admin-tab-wrapper" role="tablist">
-        <button id="tabBtnDistribusi" type="button" class="admin-tab-btn active" onclick="switchAdminTab('distribusi')">
+  <div class="container px-3">
+    <!-- MENU SWITCHER MELAYANG (TERPISAH & TIDAK MENEMPEL HEADER) -->
+    <div class="floating-switcher-zone d-flex flex-wrap justify-content-between align-items-center gap-3">
+      <div class="floating-tab-bar" role="tablist">
+        <button id="tabBtnDistribusi" type="button" class="floating-tab-btn active" onclick="switchAdminTab('distribusi')">
           <i class="fa-solid fa-clipboard-list"></i>
-          <span class="d-none d-sm-inline">Distribusi Buah MD2</span>
-          <span class="d-inline d-sm-none">Distribusi MD2</span>
+          <span>Distribusi Buah MD2</span>
         </button>
-        <button id="tabBtnDestructive" type="button" class="admin-tab-btn" onclick="switchAdminTab('destructive')">
+        <button id="tabBtnDestructive" type="button" class="floating-tab-btn" onclick="switchAdminTab('destructive')">
           <i class="fa-solid fa-seedling"></i>
-          <span class="d-none d-sm-inline">Destructive Generative (Panen)</span>
-          <span class="d-inline d-sm-none">Destructive Panen</span>
+          <span>Destructive Generative (Panen)</span>
         </button>
       </div>
-    </div>
-  </div>
-</header>
 
-  <div class="container my-4">
-    <div class="d-flex flex-wrap justify-content-between align-items-center mb-3">
-      <h5 class="fw-bold mb-0 text-dark" id="adminActiveTitle">Riwayat — Form Pengamatan Distribusi Buah MD2</h5>
-      <span class="badge bg-success bg-opacity-10 text-success border border-success-subtle px-3 py-2 rounded-pill" id="adminDbBadge">
-        Database_Pengamatan_Buah_MD2
-      </span>
+      <div class="d-flex align-items-center gap-2 flex-wrap">
+        <h6 class="fw-bold mb-0 text-dark" id="adminActiveTitle">Riwayat — Form Pengamatan Distribusi Buah MD2</h6>
+        <span class="badge bg-success bg-opacity-10 text-success border border-success-subtle px-3 py-2 rounded-pill" id="adminDbBadge">
+          Database_Pengamatan_Buah_MD2
+        </span>
+      </div>
     </div>
 
+    <!-- BAGIAN ATAS: DASHBOARD KPI (DATA HARI INI, TOTAL KESELURUHAN & PENGATURAN) -->
     <div class="row g-3 mb-4">
       <div class="col-md-4">
-        <div class="card stat-card bg-success text-white">
-          <div class="card-body p-4">
-            <div class="small opacity-75 fw-semibold">Data Masuk Hari Ini</div>
-            <h2 class="fw-bold mb-0 mt-1" id="statToday">0</h2>
+        <div class="kpi-box d-flex justify-content-between align-items-center">
+          <div>
+            <div class="text-muted small fw-semibold">Data Masuk Hari Ini</div>
+            <h2 class="fw-bold mb-0 mt-1 text-success" id="statToday">0</h2>
+            <div class="text-muted mt-1" style="font-size: 11.5px;" id="statTodaySub">Input tercatat hari ini</div>
+          </div>
+          <div class="kpi-icon bg-success bg-opacity-10 text-success">
+            <i class="fa-solid fa-calendar-check"></i>
           </div>
         </div>
       </div>
+
       <div class="col-md-4">
-        <div class="card stat-card bg-dark text-white">
-          <div class="card-body p-4">
-            <div class="small opacity-75 fw-semibold">Total Keseluruhan Data</div>
-            <h2 class="fw-bold mb-0 mt-1" id="statAll">0</h2>
+        <div class="kpi-box d-flex justify-content-between align-items-center">
+          <div>
+            <div class="text-muted small fw-semibold">Total Keseluruhan Data</div>
+            <h2 class="fw-bold mb-0 mt-1 text-dark" id="statAll">0</h2>
+            <div class="text-muted mt-1" style="font-size: 11.5px;" id="statTotalRowsSub">0 total baris terakumulasi</div>
+          </div>
+          <div class="kpi-icon bg-primary bg-opacity-10 text-primary">
+            <i class="fa-solid fa-database"></i>
           </div>
         </div>
       </div>
+
       <div class="col-md-4">
-        <div class="card stat-card bg-white">
-          <div class="card-body p-4 d-flex flex-column justify-content-center">
-            <button class="btn btn-outline-dark rounded-pill fw-bold" data-bs-toggle="modal" data-bs-target="#modalSettings">
-              <i class="fa-solid fa-sliders me-1"></i> Ubah Doc, Rev, Page & Date
+        <div class="kpi-box d-flex flex-column justify-content-between">
+          <div>
+            <div class="text-muted small fw-semibold">Pengaturan Header Dokumen</div>
+            <div class="small text-dark fw-semibold mt-1" id="docHeaderSummary">Doc: F/RD/20 • Rev: 0</div>
+          </div>
+          <button type="button" class="btn btn-outline-primary btn-sm rounded-pill fw-semibold mt-3" data-bs-toggle="modal" data-bs-target="#modalSettings">
+            <i class="fa-solid fa-sliders me-1"></i> Ubah Doc, Rev, Page &amp; Date
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <!-- BAGIAN TENGAH: KALENDER + ANALISIS GRAFIK INTERAKTIF PER LOKASI -->
+    <div class="row g-3 mb-4">
+      <!-- KALENDER -->
+      <div class="col-lg-4">
+        <div class="ui-card p-3 p-md-4 h-100 d-flex flex-column">
+          <div class="d-flex justify-content-between align-items-center mb-3">
+            <div>
+              <h6 class="fw-bold mb-0"><i class="fa-solid fa-calendar-days text-primary me-2"></i>Kalender Pengamatan</h6>
+              <small class="text-muted" style="font-size: 11.5px;">Klik tanggal bertitik untuk memfilter</small>
+            </div>
+            <div class="d-flex align-items-center gap-1">
+              <button type="button" class="btn btn-sm btn-light border rounded-circle" style="width:30px;height:30px;padding:0;" onclick="changeCalendarMonth(-1)" title="Bulan Sebelumnya">
+                <i class="fa-solid fa-chevron-left" style="font-size:11px;"></i>
+              </button>
+              <span class="cal-header-title px-2" id="calMonthLabel">-</span>
+              <button type="button" class="btn btn-sm btn-light border rounded-circle" style="width:30px;height:30px;padding:0;" onclick="changeCalendarMonth(1)" title="Bulan Berikutnya">
+                <i class="fa-solid fa-chevron-right" style="font-size:11px;"></i>
+              </button>
+            </div>
+          </div>
+
+          <div class="cal-grid mb-1">
+            <div class="cal-dow">Min</div>
+            <div class="cal-dow">Sen</div>
+            <div class="cal-dow">Sel</div>
+            <div class="cal-dow">Rab</div>
+            <div class="cal-dow">Kam</div>
+            <div class="cal-dow">Jum</div>
+            <div class="cal-dow">Sab</div>
+          </div>
+          <div class="cal-grid" id="calDaysGrid"></div>
+
+          <div class="mt-auto pt-3 border-top d-flex justify-content-between align-items-center">
+            <span class="small text-muted" id="selectedDateBadge">Filter tanggal: Semua</span>
+            <button type="button" class="btn btn-link btn-sm text-decoration-none p-0 fw-semibold" onclick="clearSelectedDate()">
+              Reset Tanggal
             </button>
           </div>
         </div>
       </div>
+
+      <!-- GRAFIK & ANALISIS LOKASI -->
+      <div class="col-lg-8">
+        <div class="ui-card p-3 p-md-4 h-100">
+          <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
+            <div>
+              <h6 class="fw-bold mb-0"><i class="fa-solid fa-chart-column text-success me-2"></i>Analisis Grafik &amp; Rata-Rata per Lokasi</h6>
+              <small class="text-muted" style="font-size: 11.5px;">Pilih lokasi lalu klik batang/titik grafik untuk melihat rincian data, jumlah kolom, &amp; rata-rata</small>
+            </div>
+
+            <div class="d-flex flex-wrap gap-2 align-items-center">
+              <div class="input-group input-group-sm" style="width: 220px;">
+                <span class="input-group-text bg-light border-end-0 rounded-start-pill">
+                  <i class="fa-solid fa-location-dot text-success"></i>
+                </span>
+                <input list="locationDatalist" id="chartLocationInput" class="form-control border-start-0 rounded-end-pill" placeholder="Cari / pilih lokasi..." onchange="handleChartLocationChange()" onkeyup="handleChartLocationChange()">
+                <datalist id="locationDatalist"></datalist>
+              </div>
+              <button type="button" class="btn btn-sm btn-outline-secondary rounded-pill px-3" onclick="resetChartLocation()">
+                Semua Lokasi
+              </button>
+            </div>
+          </div>
+
+          <div class="row g-3">
+            <div class="col-md-6">
+              <div class="border rounded-3 p-2 bg-light bg-opacity-50">
+                <div class="small fw-bold text-secondary px-2 pt-1">Grafik Jumlah Baris / Data per Pengamatan</div>
+                <div class="chart-canvas-wrap">
+                  <canvas id="chartCountCanvas"></canvas>
+                </div>
+              </div>
+            </div>
+            <div class="col-md-6">
+              <div class="border rounded-3 p-2 bg-light bg-opacity-50">
+                <div class="d-flex justify-content-between align-items-center px-2 pt-1">
+                  <span class="small fw-bold text-secondary">Grafik Rata-Rata Nilai Kolom</span>
+                  <select id="avgMetricSelect" class="form-select form-select-sm py-0" style="width: auto; font-size: 11.5px;" onchange="renderAnalysisCharts()"></select>
+                </div>
+                <div class="chart-canvas-wrap">
+                  <canvas id="chartAvgCanvas"></canvas>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- PANEL RESPON SAAT GRAFIK DIKLIK -->
+          <div class="inspector-box mt-3" id="chartClickInspector">
+            <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-2">
+              <span class="fw-bold small text-primary" id="inspectorTitle">
+                <i class="fa-solid fa-mouse-pointer me-1"></i> Klik salah satu batang/titik pada grafik untuk melihat rincian data &amp; rata-rata kolom
+              </span>
+              <span class="badge bg-primary bg-opacity-10 text-primary rounded-pill" id="inspectorSubId">-</span>
+            </div>
+            <div class="row g-2" id="inspectorMetricsGrid">
+              <div class="col-12">
+                <div class="text-muted small">Belum ada titik grafik yang dipilih. Arahkan &amp; klik pada grafik di atas.</div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
     </div>
 
-    <div class="card stat-card bg-white">
-      <div class="card-header bg-white py-3 px-4 border-bottom d-flex flex-wrap justify-content-between align-items-center gap-2">
+    <!-- TABEL RIWAYAT PENGISIAN MANDOR -->
+    <div class="ui-card">
+      <div class="p-3 p-md-4 border-bottom d-flex flex-wrap justify-content-between align-items-center gap-2">
         <h6 class="fw-bold mb-0"><i class="fa-solid fa-clock-rotate-left text-success me-2"></i>Riwayat Pengisian Mandor</h6>
         <div class="d-flex flex-wrap gap-2">
-          <input type="text" id="searchInput" class="form-control form-control-sm rounded-pill px-3" style="width: 230px;" placeholder="Cari Lokasi / Tanggal / Percobaan..." onkeyup="filterHistory()">
-          <button class="btn btn-success btn-sm rounded-pill text-nowrap fw-bold px-3" onclick="downloadAllExcel()">
+          <input type="text" id="searchInput" class="form-control form-control-sm rounded-pill px-3" style="width: 240px;" placeholder="Cari Lokasi / Tanggal / Percobaan..." onkeyup="filterHistory()">
+          <button type="button" class="btn btn-success btn-sm rounded-pill text-nowrap fw-bold px-3" onclick="downloadAllExcel()">
             <i class="fa-solid fa-file-excel me-1"></i> Unduh Semua (.xlsx)
           </button>
-          <button class="btn btn-danger btn-sm rounded-pill text-nowrap fw-bold px-3" onclick="confirmClearAllData()">
+          <button type="button" class="btn btn-danger btn-sm rounded-pill text-nowrap fw-bold px-3" onclick="confirmClearAllData()">
             <i class="fa-solid fa-trash me-1"></i> Hapus Semua Data
           </button>
         </div>
@@ -207,7 +510,7 @@
         <div class="mb-2"><label class="small fw-bold">Date</label><input type="text" id="setDate" class="form-control rounded-3"></div>
       </div>
       <div class="modal-footer border-0 pt-0">
-        <button class="btn btn-success rounded-pill px-4 fw-bold" onclick="saveDocSettings()">Simpan Perubahan</button>
+        <button type="button" class="btn btn-success rounded-pill px-4 fw-bold" onclick="saveDocSettings()">Simpan Perubahan</button>
       </div>
     </div>
   </div>
@@ -216,14 +519,64 @@
 <script>
   var activeAdminType = 'distribusi';
   var allSubmissions = [];
+  var currentDetailMap = {};
+  var selectedCalendarDate = '';
+  var selectedChartLocation = '';
+  var calYear = new Date().getFullYear();
+  var calMonth = new Date().getMonth();
+  var countChartInstance = null;
+  var avgChartInstance = null;
+  var currentChartRecords = [];
+
+  var METRIC_CONFIG = {
+    distribusi: [
+      { key: 'beratBuah', label: 'Berat Buah', unit: 'g' },
+      { key: 'beratCrown', label: 'Berat Crown', unit: 'g' },
+      { key: 'panjangBuah', label: 'Panjang Buah', unit: 'cm' },
+      { key: 'panjangCrown', label: 'Panjang Crown', unit: 'cm' },
+      { key: 'diameter', label: 'Diameter', unit: 'cm' },
+      { key: 'kemasakan', label: 'Kemasakan', unit: '' },
+      { key: 'sigmaMata', label: 'Sigma Mata', unit: '' },
+      { key: 'grade', label: 'Grade', unit: '' }
+    ],
+    destructive: [
+      { key: 'dleafP', label: 'D-Leaf P', unit: 'cm' },
+      { key: 'dleafL', label: 'D-Leaf L', unit: 'cm' },
+      { key: 'dleafIndex', label: 'D-Leaf Index', unit: '' },
+      { key: 'dleafBrt', label: 'D-Leaf Brt', unit: 'g' },
+      { key: 'beratTotalTan', label: 'Berat Total Tan', unit: 'g' },
+      { key: 'beratBtg', label: 'Berat Btg', unit: 'g' },
+      { key: 'daunBrt', label: 'Daun Brt', unit: 'g' },
+      { key: 'buahBerat', label: 'Buah Berat', unit: 'g' },
+      { key: 'crownBerat', label: 'Crown Berat', unit: 'g' },
+      { key: 'suckerBrt', label: 'Sucker Brt', unit: 'g' }
+    ]
+  };
+
+  function isGasEnvironment() {
+    return typeof google !== 'undefined' && google.script && typeof google.script.run === 'object';
+  }
+
+  function formatToIsoDate(val) {
+    if (!val) return '';
+    const s = String(val).trim();
+    if (/^\d{4}-\d{2}-\d{2}/.test(s)) return s.substring(0, 10);
+    const dmy = s.match(/^(\d{2})-(\d{2})-(\d{4})$/);
+    if (dmy) return `${dmy[3]}-${dmy[2]}-${dmy[1]}`;
+    const parsed = new Date(s);
+    if (!isNaN(parsed.getTime())) {
+      const y = parsed.getFullYear();
+      const m = String(parsed.getMonth() + 1).padStart(2, '0');
+      const d = String(parsed.getDate()).padStart(2, '0');
+      return `${y}-${m}-${d}`;
+    }
+    return '';
+  }
 
   function updateAdminTabUI(formType) {
     const isDest = formType === 'destructive';
-    const btnDist = document.getElementById('tabBtnDistribusi');
-    const btnDest = document.getElementById('tabBtnDestructive');
-
-    btnDist.classList.toggle('active', !isDest);
-    btnDest.classList.toggle('active', isDest);
+    document.getElementById('tabBtnDistribusi').classList.toggle('active', !isDest);
+    document.getElementById('tabBtnDestructive').classList.toggle('active', isDest);
 
     document.getElementById('adminActiveTitle').innerText = isDest
       ? 'Riwayat — Pengamatan Destructive Generative (Saat Panen)'
@@ -231,7 +584,28 @@
     document.getElementById('adminDbBadge').innerText = isDest
       ? 'Database_Destructive_Panen'
       : 'Database_Pengamatan_Buah_MD2';
+
+    const selectEl = document.getElementById('avgMetricSelect');
+    const metrics = METRIC_CONFIG[isDest ? 'destructive' : 'distribusi'];
+    selectEl.innerHTML = metrics.map(m => `<option value="${m.key}">${m.label}</option>`).join('');
   }
+
+  function populateLocationFilterOptions(list) {
+    const locations = Array.from(new Set(
+      (list || []).map(x => String(x.lokasi || '').trim()).filter(Boolean)
+    ));
+    const dl = document.getElementById('locationDatalist');
+    dl.innerHTML = locations.map(loc => `<option value="${escHtml(loc)}"></option>`).join('');
+  }
+
+  function escHtml(str) {
+    return String(str || '')
+      .replace(/&/g, '&amp;')
+      .replace(/"/g, '&quot;')
+      .replace(/</g, '&lt;')
+      .replace(/>/g, '&gt;');
+  }
+
   function applyDashboardBundle(bundle, formType) {
     const type = formType || (bundle && bundle.formType) || activeAdminType || 'distribusi';
     activeAdminType = type;
@@ -243,47 +617,181 @@
     document.getElementById('setRev').value = s.Rev || '';
     document.getElementById('setPage').value = s.Page || '';
     document.getElementById('setDate').value = s.Date || '';
+    document.getElementById('docHeaderSummary').innerText =
+      `Doc: ${s.Doc || '-'} • Rev: ${s.Rev || '-'} • Page: ${s.Page || '-'}`;
 
+    allSubmissions = Array.isArray(b.submissions) ? b.submissions : [];
+    currentDetailMap = (b.detailsBySubId && typeof b.detailsBySubId === 'object') ? b.detailsBySubId : {};
+
+    const totalRows = allSubmissions.reduce((acc, item) => acc + (Number(item.totalBaris) || 0), 0);
     document.getElementById('statToday').innerText = b.totalToday || 0;
-    document.getElementById('statAll').innerText = b.totalAll || 0;
+    document.getElementById('statAll').innerText = b.totalAll || allSubmissions.length;
+    document.getElementById('statTotalRowsSub').innerText = `${totalRows} total baris terakumulasi`;
+
+    if (allSubmissions.length > 0) {
+      const latestIso = formatToIsoDate(allSubmissions[0].tglPengamatan || allSubmissions[0].timestamp);
+      if (latestIso) {
+        const parts = latestIso.split('-');
+        calYear = Number(parts[0]);
+        calMonth = Number(parts[1]) - 1;
+      }
+    }
+
+    selectedCalendarDate = '';
+    selectedChartLocation = '';
+    document.getElementById('chartLocationInput').value = '';
     document.getElementById('searchInput').value = '';
-    allSubmissions = b.submissions || [];
-    renderHistoryTable(allSubmissions);
+    document.getElementById('selectedDateBadge').innerText = 'Filter tanggal: Semua';
+
+    populateLocationFilterOptions(allSubmissions);
+    renderCalendar();
+    renderFilteredView();
     showLoader(false);
   }
 
   function switchAdminTab(formType) {
     activeAdminType = formType || 'distribusi';
     updateAdminTabUI(activeAdminType);
-    showLoader(true, 'Memuat data riwayat...');
-    google.script.run
-      .withFailureHandler(handleServerError)
-      .withSuccessHandler(bundle => applyDashboardBundle(bundle, activeAdminType))
-      .getDashboardBundle(activeAdminType);
+    showLoader(true, 'Memuat data riwayat & analitik...');
+
+    if (isGasEnvironment()) {
+      google.script.run
+        .withFailureHandler(handleServerError)
+        .withSuccessHandler(bundle => {
+          const enriched = Object.assign({}, bundle);
+          enriched.detailsBySubId = currentDetailMap;
+          applyDashboardBundle(enriched, activeAdminType);
+        })
+        .getDashboardBundle(activeAdminType);
+    } else {
+      setTimeout(() => {
+        applyDashboardBundle(getPreviewDummyBundle(activeAdminType), activeAdminType);
+      }, 150);
+    }
   }
 
   function loadAdminDashboard() {
     switchAdminTab(activeAdminType || 'distribusi');
   }
 
+  function renderCalendar() {
+    const monthNames = [
+      'Januari', 'Februari', 'Maret', 'April', 'Mei', 'Juni',
+      'Juli', 'Agustus', 'September', 'Oktober', 'November', 'Desember'
+    ];
+    document.getElementById('calMonthLabel').innerText = `${monthNames[calMonth]} ${calYear}`;
+
+    const activeDatesSet = new Set(
+      allSubmissions.map(s => formatToIsoDate(s.tglPengamatan || s.timestamp)).filter(Boolean)
+    );
+
+    const firstDay = new Date(calYear, calMonth, 1).getDay();
+    const daysInMonth = new Date(calYear, calMonth + 1, 0).getDate();
+    const grid = document.getElementById('calDaysGrid');
+    let html = '';
+
+    for (let i = 0; i < firstDay; i++) {
+      html += '<div class="cal-day empty"></div>';
+    }
+
+    for (let d = 1; d <= daysInMonth; d++) {
+      const iso = `${calYear}-${String(calMonth + 1).padStart(2, '0')}-${String(d).padStart(2, '0')}`;
+      const hasData = activeDatesSet.has(iso);
+      const isSelected = selectedCalendarDate === iso;
+      html += `
+        <button type="button" class="cal-day ${hasData ? 'has-data' : ''} ${isSelected ? 'active-date' : ''}" onclick="toggleCalendarDate('${iso}')">
+          <span>${d}</span>
+        </button>
+      `;
+    }
+
+    grid.innerHTML = html;
+  }
+
+  function changeCalendarMonth(delta) {
+    calMonth += delta;
+    if (calMonth < 0) {
+      calMonth = 11;
+      calYear--;
+    } else if (calMonth > 11) {
+      calMonth = 0;
+      calYear++;
+    }
+    renderCalendar();
+  }
+
+  function toggleCalendarDate(isoDate) {
+    selectedCalendarDate = (selectedCalendarDate === isoDate) ? '' : isoDate;
+    document.getElementById('selectedDateBadge').innerText = selectedCalendarDate
+      ? `Filter tanggal: ${selectedCalendarDate}`
+      : 'Filter tanggal: Semua';
+    renderCalendar();
+    renderFilteredView();
+  }
+
+  function clearSelectedDate() {
+    selectedCalendarDate = '';
+    document.getElementById('selectedDateBadge').innerText = 'Filter tanggal: Semua';
+    renderCalendar();
+    renderFilteredView();
+  }
+
+  function handleChartLocationChange() {
+    selectedChartLocation = document.getElementById('chartLocationInput').value.trim();
+    renderFilteredView();
+  }
+
+  function resetChartLocation() {
+    selectedChartLocation = '';
+    document.getElementById('chartLocationInput').value = '';
+    renderFilteredView();
+  }
+
+  function getFilteredSubmissions() {
+    const kw = (document.getElementById('searchInput').value || '').trim().toLowerCase();
+    return allSubmissions.filter(s => {
+      const matchText = !kw ||
+        String(s.lokasi || '').toLowerCase().includes(kw) ||
+        String(s.tglPengamatan || '').toLowerCase().includes(kw) ||
+        String(s.percobaan || '').toLowerCase().includes(kw);
+
+      const itemIso = formatToIsoDate(s.tglPengamatan || s.timestamp);
+      const matchDate = !selectedCalendarDate || itemIso === selectedCalendarDate;
+
+      const matchLoc = !selectedChartLocation ||
+        String(s.lokasi || '').toLowerCase().includes(selectedChartLocation.toLowerCase());
+
+      return matchText && matchDate && matchLoc;
+    });
+  }
+
+  function renderFilteredView() {
+    const filtered = getFilteredSubmissions();
+    renderHistoryTable(filtered);
+    renderAnalysisCharts(filtered);
+  }
+
   function renderHistoryTable(list) {
     const tbody = document.getElementById('historyTableBody');
     tbody.innerHTML = '';
     if (!list || list.length === 0) {
-      tbody.innerHTML = '<tr><td colspan="7" class="text-center py-4 text-muted">Belum ada data pengamatan masuk.</td></tr>';
+      tbody.innerHTML = '<tr><td colspan="7" class="text-center py-4 text-muted">Belum ada data pengamatan yang sesuai filter.</td></tr>';
       return;
     }
     list.forEach(item => {
       const tr = document.createElement('tr');
       tr.innerHTML = `
         <td class="ps-4">${item.timestamp}</td>
-        <td class="fw-bold text-success">${item.lokasi}</td>
+        <td class="fw-bold text-success">${escHtml(item.lokasi)}</td>
         <td>${cleanDateText(item.tglPengamatan)}</td>
-        <td>${item.percobaan || '-'}</td>
-        <td>${item.umurTanaman || '-'}</td>
+        <td>${escHtml(item.percobaan || '-')}</td>
+        <td>${escHtml(item.umurTanaman || '-')}</td>
         <td><span class="badge bg-secondary rounded-pill">${item.totalBaris} baris</span></td>
         <td class="text-end pe-4">
-          <button class="btn btn-sm btn-outline-success rounded-pill px-3" onclick="downloadSingleExcel('${item.subId}')">
+          <button type="button" class="btn btn-sm btn-outline-primary rounded-pill px-3 me-1" onclick="inspectSubmissionById('${item.subId}')">
+            <i class="fa-solid fa-chart-pie me-1"></i> Analisa
+          </button>
+          <button type="button" class="btn btn-sm btn-outline-success rounded-pill px-3" onclick="downloadSingleExcel('${item.subId}')">
             <i class="fa-solid fa-download me-1"></i> Excel
           </button>
         </td>
@@ -292,14 +800,169 @@
     });
   }
 
-  function filterHistory() {
-    const kw = document.getElementById('searchInput').value.toLowerCase();
-    const filtered = allSubmissions.filter(s =>
-      String(s.lokasi || '').toLowerCase().includes(kw) ||
-      String(s.tglPengamatan || '').toLowerCase().includes(kw) ||
-      String(s.percobaan || '').toLowerCase().includes(kw)
+  function computeColumnStats(rows) {
+    const safeRows = Array.isArray(rows) ? rows : [];
+    const metrics = METRIC_CONFIG[activeAdminType === 'destructive' ? 'destructive' : 'distribusi'];
+    const result = {};
+
+    metrics.forEach(m => {
+      let filledCount = 0;
+      let sum = 0;
+      safeRows.forEach(r => {
+        const raw = r[m.key];
+        if (raw !== undefined && raw !== null && String(raw).trim() !== '') {
+          filledCount++;
+          const num = parseFloat(String(raw).replace(',', '.'));
+          if (!isNaN(num)) sum += num;
+        }
+      });
+      result[m.key] = {
+        label: m.label,
+        unit: m.unit,
+        filledCount: filledCount,
+        avg: filledCount > 0 ? Number((sum / filledCount).toFixed(2)) : 0
+      };
+    });
+
+    return result;
+  }
+
+  function renderAnalysisCharts(sourceList) {
+    const list = Array.isArray(sourceList) ? sourceList : getFilteredSubmissions();
+    currentChartRecords = list.slice().reverse();
+
+    const metricKey = document.getElementById('avgMetricSelect').value ||
+      (activeAdminType === 'destructive' ? 'buahBerat' : 'beratBuah');
+    const metricInfo = (METRIC_CONFIG[activeAdminType === 'destructive' ? 'destructive' : 'distribusi'] || [])
+      .find(m => m.key === metricKey) || { label: metricKey, unit: '' };
+
+    const labels = currentChartRecords.map(rec =>
+      `${rec.lokasi || 'Lokasi'} (${cleanDateText(rec.tglPengamatan) || rec.subId})`
     );
-    renderHistoryTable(filtered);
+    const countValues = currentChartRecords.map(rec => Number(rec.totalBaris) || 0);
+    const avgValues = currentChartRecords.map(rec => {
+      const rows = currentDetailMap[rec.subId] || [];
+      const stats = computeColumnStats(rows);
+      return stats[metricKey] ? stats[metricKey].avg : 0;
+    });
+
+    if (countChartInstance) countChartInstance.destroy();
+    if (avgChartInstance) avgChartInstance.destroy();
+
+    const ctxCount = document.getElementById('chartCountCanvas').getContext('2d');
+    const ctxAvg = document.getElementById('chartAvgCanvas').getContext('2d');
+
+    countChartInstance = new Chart(ctxCount, {
+      type: 'bar',
+      data: {
+        labels: labels,
+        datasets: [{
+          label: 'Jumlah Baris Data',
+          data: countValues,
+          backgroundColor: 'rgba(22, 163, 74, 0.78)',
+          borderColor: '#15803d',
+          borderWidth: 1,
+          borderRadius: 6
+        }]
+      },
+      options: {
+        responsive: true,
+        maintainAspectRatio: false,
+        onClick: (_, elements) => {
+          if (elements && elements.length > 0) {
+            const idx = elements[0].index;
+            inspectSubmissionRecord(currentChartRecords[idx]);
+          }
+        },
+        plugins: { legend: { display: false } },
+        scales: {
+          x: { ticks: { maxRotation: 35, minRotation: 0, font: { size: 10 } } },
+          y: { beginAtZero: true, ticks: { font: { size: 10 } } }
+        }
+      }
+    });
+
+    avgChartInstance = new Chart(ctxAvg, {
+      type: 'line',
+      data: {
+        labels: labels,
+        datasets: [{
+          label: `Rata-Rata ${metricInfo.label}${metricInfo.unit ? ' (' + metricInfo.unit + ')' : ''}`,
+          data: avgValues,
+          borderColor: '#2563eb',
+          backgroundColor: 'rgba(37, 99, 235, 0.14)',
+          borderWidth: 2.5,
+          fill: true,
+          tension: 0.3,
+          pointRadius: 4,
+          pointHoverRadius: 6
+        }]
+      },
+      options: {
+        responsive: true,
+        maintainAspectRatio: false,
+        onClick: (_, elements) => {
+          if (elements && elements.length > 0) {
+            const idx = elements[0].index;
+            inspectSubmissionRecord(currentChartRecords[idx]);
+          }
+        },
+        plugins: { legend: { display: false } },
+        scales: {
+          x: { ticks: { maxRotation: 35, minRotation: 0, font: { size: 10 } } },
+          y: { beginAtZero: true, ticks: { font: { size: 10 } } }
+        }
+      }
+    });
+  }
+
+  function inspectSubmissionById(subId) {
+    const rec = allSubmissions.find(s => s.subId === subId);
+    if (rec) inspectSubmissionRecord(rec);
+  }
+
+  function inspectSubmissionRecord(rec) {
+    if (!rec) return;
+    const rows = currentDetailMap[rec.subId] || [];
+    const stats = computeColumnStats(rows);
+
+    document.getElementById('inspectorTitle').innerHTML =
+      `<i class="fa-solid fa-circle-info me-1"></i> Rincian Data: <strong>${escHtml(rec.lokasi)}</strong> (${cleanDateText(rec.tglPengamatan)}) — Total ${rec.totalBaris} baris`;
+    document.getElementById('inspectorSubId').innerText = rec.subId;
+
+    const grid = document.getElementById('inspectorMetricsGrid');
+    const keys = Object.keys(stats);
+    if (rows.length === 0) {
+      grid.innerHTML = `
+        <div class="col-12">
+          <div class="small text-muted">
+            Ringkasan submission: Percobaan <strong>${escHtml(rec.percobaan || '-')}</strong>, Umur <strong>${escHtml(rec.umurTanaman || '-')}</strong>, Jumlah Baris <strong>${rec.totalBaris}</strong>.
+            (Detail baris per kolom muncul otomatis saat detail dimuat dari database).
+          </div>
+        </div>`;
+      return;
+    }
+
+    grid.innerHTML = keys.map(k => {
+      const item = stats[k];
+      return `
+        <div class="col-6 col-sm-4 col-md-3">
+          <div class="metric-chip">
+            <div class="text-muted" style="font-size: 11px;">${escHtml(item.label)}</div>
+            <div class="fw-bold text-dark" style="font-size: 14px;">
+              Avg: ${item.avg}${item.unit ? ' ' + item.unit : ''}
+            </div>
+            <div class="text-success fw-semibold" style="font-size: 11px;">
+              Terisi: ${item.filledCount} data kolom
+            </div>
+          </div>
+        </div>
+      `;
+    }).join('');
+  }
+
+  function filterHistory() {
+    renderFilteredView();
   }
 
   function saveDocSettings() {
@@ -310,401 +973,279 @@
       Date: document.getElementById('setDate').value
     };
     showLoader(true, 'Menyimpan pengaturan dokumen...');
+
+    if (!isGasEnvironment()) {
+      setTimeout(() => {
+        showLoader(false);
+        document.getElementById('docHeaderSummary').innerText =
+          `Doc: ${newSet.Doc || '-'} • Rev: ${newSet.Rev || '-'} • Page: ${newSet.Page || '-'}`;
+        alert('Pengaturan header dokumen diperbarui (mode preview GitHub).');
+        const modalEl = document.getElementById('modalSettings');
+        const inst = bootstrap.Modal.getInstance(modalEl);
+        if (inst) inst.hide();
+      }, 150);
+      return;
+    }
+
     google.script.run
       .withFailureHandler(handleServerError)
       .withSuccessHandler(res => {
         showLoader(false);
+        document.getElementById('docHeaderSummary').innerText =
+          `Doc: ${newSet.Doc || '-'} • Rev: ${newSet.Rev || '-'} • Page: ${newSet.Page || '-'}`;
         alert(res.message);
-        bootstrap.Modal.getInstance(document.getElementById('modalSettings')).hide();
+        const modalEl = document.getElementById('modalSettings');
+        const inst = bootstrap.Modal.getInstance(modalEl);
+        if (inst) inst.hide();
       })
       .updateDocSettings(newSet, activeAdminType);
   }
 
   function downloadSingleExcel(subId) {
-  processExcelDownload([String(subId || '').trim()], false);
-}
-
-function downloadAllExcel() {
-  if (!allSubmissions || allSubmissions.length === 0) {
-    return alert('Tidak ada data untuk diunduh.');
-  }
-  const ids = allSubmissions
-    .map(s => String(s.subId || '').trim())
-    .filter(Boolean);
-
-  if (ids.length === 0) {
-    return alert('ID data tidak ditemukan.');
-  }
-  processExcelDownload(ids, true);
-}
-
-function sanitizeSheetName(raw, fallbackIdx) {
-  let s = String(raw || '')
-    .replace(/[\\\/\?\*\[\]:']/g, '-')
-    .replace(/\s+/g, '_')
-    .trim();
-  if (!s) s = `Data_${fallbackIdx + 1}`;
-  return s.substring(0, 28);
-}
-
-function fetchSingleExportRecord(subId, formType) {
-  return new Promise(resolve => {
-    google.script.run
-      .withFailureHandler(() => resolve(null))
-      .withSuccessHandler(res => {
-        if (res && res.success && Array.isArray(res.records) && res.records.length > 0) {
-          resolve(res.records[0]);
-        } else {
-          resolve(null);
-        }
-      })
-      .getExportDataPayload([String(subId || '').trim()], formType);
-  });
-}
-
-async function processExcelDownload(subIds, isAllMode) {
-  const idList = Array.isArray(subIds) ? subIds.map(x => String(x || '').trim()).filter(Boolean) : [];
-  if (idList.length === 0) {
-    return alert('Data tidak ditemukan untuk diunduh.');
+    processExcelDownload([String(subId || '').trim()], false);
   }
 
-  showLoader(true, isAllMode ? 'Mengambil & menyusun semua data Excel (.xlsx)...' : 'Menyusun file Excel (.xlsx)...');
-
-  try {
-    const logoInfo = await new Promise(resolve => {
-      google.script.run
-        .withFailureHandler(() => resolve({ found: false }))
-        .withSuccessHandler(resLogo => resolve(resLogo || { found: false }))
-        .getLogoBase64();
-    });
-
-    const records = [];
-    for (let i = 0; i < idList.length; i++) {
-      if (isAllMode) {
-        showLoader(true, `Menyusun laporan ${i + 1} dari ${idList.length}...`);
-      }
-      const rec = await fetchSingleExportRecord(idList[i], activeAdminType);
-      if (rec) records.push(rec);
+  function downloadAllExcel() {
+    if (!allSubmissions || allSubmissions.length === 0) {
+      return alert('Tidak ada data untuk diunduh.');
     }
+    const ids = allSubmissions.map(s => String(s.subId || '').trim()).filter(Boolean);
+    if (ids.length === 0) return alert('ID data tidak ditemukan.');
+    processExcelDownload(ids, true);
+  }
 
-    if (records.length === 0) {
-      showLoader(false);
-      return alert('Data tidak ditemukan untuk diunduh.');
-    }
+  function sanitizeSheetName(raw, fallbackIdx) {
+    let s = String(raw || '')
+      .replace(/[\\\/\?\*\[\]:']/g, '-')
+      .replace(/\s+/g, '_')
+      .trim();
+    if (!s) s = `Data_${fallbackIdx + 1}`;
+    return s.substring(0, 28);
+  }
 
-    const isDest = activeAdminType === 'destructive';
-    const wb = new ExcelJS.Workbook();
-    const usedNames = new Set();
-    const thinBlack = { style: 'thin', color: { argb: 'FF000000' } };
-    const allBorders = { top: thinBlack, bottom: thinBlack, left: thinBlack, right: thinBlack };
-
-    let excelImageId = null;
-    if (logoInfo && logoInfo.found && logoInfo.base64) {
-      const ext = String(logoInfo.mimeType || '').toLowerCase().includes('png') ? 'png' : 'jpeg';
-      excelImageId = wb.addImage({
-        base64: logoInfo.base64,
-        extension: ext
+  function fetchSingleExportRecord(subId, formType) {
+    if (!isGasEnvironment()) {
+      const dummy = getPreviewDummyBundle(formType);
+      const found = (dummy.submissions || []).find(x => x.subId === subId);
+      if (!found) return Promise.resolve(null);
+      return Promise.resolve({
+        formType: formType,
+        subId: found.subId,
+        percobaan: found.percobaan,
+        lokasi: found.lokasi,
+        tglPengamatan: found.tglPengamatan,
+        umurTanaman: found.umurTanaman,
+        doc: dummy.settings.Doc,
+        rev: dummy.settings.Rev,
+        page: dummy.settings.Page,
+        docDate: dummy.settings.Date,
+        rows: (dummy.detailsBySubId && dummy.detailsBySubId[subId]) || []
       });
     }
 
-    for (let idx = 0; idx < records.length; idx++) {
-      const rec = records[idx];
-      const tglBersih = cleanDateText(rec.tglPengamatan);
-      const docDateBersih = cleanDateText(rec.docDate);
-
-      const baseName = sanitizeSheetName(`${rec.lokasi || 'Lokasi'}_${tglBersih || (idx + 1)}`, idx);
-      let sheetName = baseName;
-      let counter = 1;
-      while (usedNames.has(sheetName)) {
-        sheetName = `${baseName.substring(0, 24)}_${counter++}`;
-      }
-      usedNames.add(sheetName);
-
-      const ws = wb.addWorksheet(sheetName);
-      const recRows = Array.isArray(rec.rows) ? rec.rows : [];
-
-      if (!isDest) {
-        ws.columns = [
-          { width: 11 }, { width: 6 }, { width: 10 }, { width: 10 },
-          { width: 10 }, { width: 10 }, { width: 11 }, { width: 13 },
-          { width: 9 }, { width: 9 }, { width: 10 }, { width: 12 }, { width: 24 }
-        ];
-
-        ws.mergeCells('A1:B4');
-        if (excelImageId !== null) {
-          ws.addImage(excelImageId, {
-            tl: { col: 0.2, row: 0.2 },
-            ext: { width: 82, height: 70 }
-          });
-        }
-
-        ws.mergeCells('C1:J1');
-        ws.mergeCells('C2:J2');
-        ws.mergeCells('C3:J4');
-
-        ws.getCell('C1').value = 'PT. GREAT GIANT PINEAPPLE';
-        ws.getCell('C2').value = 'Research And Development Department';
-        ws.getCell('C3').value = 'FORM PENGAMATAN DISTRIBUSI BUAH MD2';
-
-        ws.getCell('C1').font = { bold: true, size: 13 };
-        ws.getCell('C2').font = { bold: true, italic: true, size: 11 };
-        ws.getCell('C3').font = { bold: true, size: 13 };
-        ws.getCell('C3').alignment = { horizontal: 'center', vertical: 'middle' };
-
-        const metaRows = [
-          ['Doc.', ': ' + (rec.doc || '')],
-          ['Rev.', ': ' + (rec.rev || '')],
-          ['Page', ': ' + (rec.page || '')],
-          ['Date', ': ' + docDateBersih]
-        ];
-        for (let r = 1; r <= 4; r++) {
-          ws.getCell(r, 11).value = metaRows[r - 1][0];
-          ws.mergeCells(r, 12, r, 13);
-          ws.getCell(r, 12).value = metaRows[r - 1][1];
-          ws.getCell(r, 11).font = { size: 9 };
-          ws.getCell(r, 12).font = { size: 9 };
-        }
-
-        for (let r = 1; r <= 4; r++) {
-          for (let c = 1; c <= 13; c++) {
-            ws.getCell(r, c).border = allBorders;
+    return new Promise(resolve => {
+      google.script.run
+        .withFailureHandler(() => resolve(null))
+        .withSuccessHandler(res => {
+          if (res && res.success && Array.isArray(res.records) && res.records.length > 0) {
+            resolve(res.records[0]);
+          } else {
+            resolve(null);
           }
-        }
-
-        ws.mergeCells('A6:B6'); ws.mergeCells('C6:G6');
-        ws.mergeCells('A7:B7'); ws.mergeCells('C7:G7');
-        ws.mergeCells('I6:K6'); ws.mergeCells('L6:M6');
-        ws.mergeCells('I7:K7'); ws.mergeCells('L7:M7');
-
-        ws.getCell('A6').value = 'PERCOBAAN';
-        ws.getCell('C6').value = ': ' + (rec.percobaan || '');
-        ws.getCell('A7').value = 'LOKASI';
-        ws.getCell('C7').value = ': ' + (rec.lokasi || '');
-        ws.getCell('I6').value = 'TGL. PENGAMATAN';
-        ws.getCell('L6').value = ': ' + tglBersih;
-        ws.getCell('I7').value = 'UMUR TANAMAN';
-        ws.getCell('L7').value = ': ' + (rec.umurTanaman || '');
-
-        ['A6', 'A7', 'I6', 'I7'].forEach(ref => { ws.getCell(ref).font = { bold: true, size: 9 }; });
-        ['C6', 'C7', 'L6', 'L7'].forEach(ref => { ws.getCell(ref).font = { size: 9 }; });
-
-        ws.mergeCells('A9:A10'); ws.mergeCells('B9:B10');
-        ws.mergeCells('C9:D9'); ws.mergeCells('E9:F9');
-        ws.mergeCells('G9:G10'); ws.mergeCells('H9:H10');
-        ws.mergeCells('I9:I10'); ws.mergeCells('J9:J10');
-        ws.mergeCells('K9:K10'); ws.mergeCells('L9:L10');
-        ws.mergeCells('M9:M10');
-
-        ws.getCell('A9').value = 'Treat';
-        ws.getCell('B9').value = 'No';
-        ws.getCell('C9').value = 'Berat';
-        ws.getCell('C10').value = 'Buah';
-        ws.getCell('D10').value = 'Crown';
-        ws.getCell('E9').value = 'Panjang';
-        ws.getCell('E10').value = 'Buah';
-        ws.getCell('F10').value = 'Crown';
-        ws.getCell('G9').value = 'Diameter';
-        ws.getCell('H9').value = 'Kemasakan';
-        ws.getCell('I9').value = 'Σ Mata';
-        ws.getCell('J9').value = 'Grade';
-        ws.getCell('K9').value = 'Apung';
-        ws.getCell('L9').value = 'Tenggelam';
-        ws.getCell('M9').value = 'Keterangan';
-
-        for (let r = 9; r <= 10; r++) {
-          for (let c = 1; c <= 13; c++) {
-            const cell = ws.getCell(r, c);
-            cell.font = { bold: true, size: 9 };
-            cell.alignment = { horizontal: 'center', vertical: 'middle', wrapText: true };
-            cell.border = allBorders;
-          }
-        }
-
-        const totalRows = Math.max(37, recRows.length);
-        for (let i = 0; i < totalRows; i++) {
-          const rowNum = 11 + i;
-          const item = recRows.find(r => Number(r.no) === (i + 1)) || recRows[i];
-          const vals = item
-            ? [
-                item.treat || '', item.no || (i + 1),
-                item.beratBuah || '', item.beratCrown || '',
-                item.panjangBuah || '', item.panjangCrown || '',
-                item.diameter || '', item.kemasakan || '',
-                item.sigmaMata || '', item.grade || '',
-                item.apung || '', item.tenggelam || '', item.keterangan || ''
-              ]
-            : ['', i + 1, '', '', '', '', '', '', '', '', '', '', ''];
-
-          for (let c = 1; c <= 13; c++) {
-            const cell = ws.getCell(rowNum, c);
-            cell.value = vals[c - 1];
-            cell.font = { size: 9 };
-            cell.alignment = { horizontal: 'center', vertical: 'middle', wrapText: true };
-            cell.border = allBorders;
-          }
-        }
-      } else {
-        ws.columns = [
-          { width: 10 }, { width: 6 },
-          { width: 8 }, { width: 8 }, { width: 9 }, { width: 9 }, { width: 8 },
-          { width: 11 }, { width: 8 },
-          { width: 8 }, { width: 8 },
-          { width: 9 }, { width: 8 },
-          { width: 9 }, { width: 9 },
-          { width: 8 }, { width: 8 },
-          { width: 22 }
-        ];
-
-        ws.mergeCells('A1:B4');
-        if (excelImageId !== null) {
-          ws.addImage(excelImageId, {
-            tl: { col: 0.2, row: 0.2 },
-            ext: { width: 82, height: 70 }
-          });
-        }
-
-        ws.mergeCells('C1:O1');
-        ws.mergeCells('C2:O2');
-        ws.mergeCells('C3:O4');
-
-        ws.getCell('C1').value = 'PT. GREAT GIANT PINEAPPLE';
-        ws.getCell('C2').value = 'Research And Development Departement';
-        ws.getCell('C3').value = 'PENGAMATAN DESTRUCTIVE GENERATIVE (SAAT PANEN)';
-
-        ws.getCell('C1').font = { bold: true, size: 13 };
-        ws.getCell('C2').font = { bold: true, italic: true, size: 11 };
-        ws.getCell('C3').font = { bold: true, size: 12 };
-        ws.getCell('C3').alignment = { horizontal: 'center', vertical: 'middle' };
-
-        const metaRows = [
-          ['Doc.', ': ' + (rec.doc || '')],
-          ['Rev.', ': ' + (rec.rev || '')],
-          ['Page', ': ' + (rec.page || '')],
-          ['Date', ': ' + docDateBersih]
-        ];
-        for (let r = 1; r <= 4; r++) {
-          ws.getCell(r, 16).value = metaRows[r - 1][0];
-          ws.mergeCells(r, 17, r, 18);
-          ws.getCell(r, 17).value = metaRows[r - 1][1];
-          ws.getCell(r, 16).font = { size: 9 };
-          ws.getCell(r, 17).font = { size: 9 };
-        }
-
-        for (let r = 1; r <= 4; r++) {
-          for (let c = 1; c <= 18; c++) {
-            ws.getCell(r, c).border = allBorders;
-          }
-        }
-
-        ws.mergeCells('A6:B6'); ws.mergeCells('C6:I6');
-        ws.mergeCells('A7:B7'); ws.mergeCells('C7:I7');
-        ws.mergeCells('K6:M6'); ws.mergeCells('N6:R6');
-        ws.mergeCells('K7:M7'); ws.mergeCells('N7:R7');
-
-        ws.getCell('A6').value = 'Percobaan';
-        ws.getCell('C6').value = ': ' + (rec.percobaan || '');
-        ws.getCell('A7').value = 'Lokasi';
-        ws.getCell('C7').value = ': ' + (rec.lokasi || '');
-        ws.getCell('K6').value = 'Tgl. Obs';
-        ws.getCell('N6').value = ': ' + tglBersih;
-        ws.getCell('K7').value = 'Umur';
-        ws.getCell('N7').value = ': ' + (rec.umurTanaman || '');
-
-        ['A6', 'A7', 'K6', 'K7'].forEach(ref => { ws.getCell(ref).font = { bold: true, size: 9 }; });
-        ['C6', 'C7', 'N6', 'N7'].forEach(ref => { ws.getCell(ref).font = { size: 9 }; });
-
-        ws.mergeCells('A9:A10'); ws.mergeCells('B9:B10');
-        ws.mergeCells('C9:G9');
-        ws.mergeCells('H9:I9');
-        ws.mergeCells('J9:K9');
-        ws.mergeCells('L9:M9');
-        ws.mergeCells('N9:O9');
-        ws.mergeCells('P9:Q9');
-        ws.mergeCells('R9:R10');
-
-        ws.getCell('A9').value = 'Treat';
-        ws.getCell('B9').value = 'No.';
-        ws.getCell('C9').value = 'D-Leaf';
-        ws.getCell('C10').value = 'P';
-        ws.getCell('D10').value = 'L';
-        ws.getCell('E10').value = 'Index';
-        ws.getCell('F10').value = 'Warna';
-        ws.getCell('G10').value = 'Brt';
-        ws.getCell('H9').value = 'Berat';
-        ws.getCell('H10').value = 'Total Tan';
-        ws.getCell('I10').value = 'Btg';
-        ws.getCell('J9').value = 'Daun';
-        ws.getCell('J10').value = 'Brt';
-        ws.getCell('K10').value = 'Jml';
-        ws.getCell('L9').value = 'Buah';
-        ws.getCell('L10').value = 'Berat';
-        ws.getCell('M10').value = 'Msk';
-        ws.getCell('N9').value = 'Crown';
-        ws.getCell('N10').value = 'Berat';
-        ws.getCell('O10').value = 'Ket';
-        ws.getCell('P9').value = 'Sucker';
-        ws.getCell('P10').value = 'Brt';
-        ws.getCell('Q10').value = 'Jml';
-        ws.getCell('R9').value = 'KET';
-
-        for (let r = 9; r <= 10; r++) {
-          for (let c = 1; c <= 18; c++) {
-            const cell = ws.getCell(r, c);
-            cell.font = { bold: true, size: 9 };
-            cell.alignment = { horizontal: 'center', vertical: 'middle', wrapText: true };
-            cell.border = allBorders;
-          }
-        }
-
-        const totalRows = Math.max(24, recRows.length);
-        for (let i = 0; i < totalRows; i++) {
-          const rowNum = 11 + i;
-          const item = recRows.find(r => Number(r.no) === (i + 1)) || recRows[i];
-          const vals = item
-            ? [
-                item.treat || '', item.no || (i + 1),
-                item.dleafP || '', item.dleafL || '', item.dleafIndex || '', item.dleafWarna || '', item.dleafBrt || '',
-                item.beratTotalTan || '', item.beratBtg || '',
-                item.daunBrt || '', item.daunJml || '',
-                item.buahBerat || '', item.buahMsk || '',
-                item.crownBerat || '', item.crownKet || '',
-                item.suckerBrt || '', item.suckerJml || '',
-                item.keterangan || ''
-              ]
-            : ['', i + 1, '', '', '', '', '', '', '', '', '', '', '', '', '', '', '', ''];
-
-          for (let c = 1; c <= 18; c++) {
-            const cell = ws.getCell(rowNum, c);
-            cell.value = vals[c - 1];
-            cell.font = { size: 9 };
-            cell.alignment = { horizontal: 'center', vertical: 'middle', wrapText: true };
-            cell.border = allBorders;
-          }
-        }
-      }
-    }
-
-    const buffer = await wb.xlsx.writeBuffer();
-    const blob = new Blob([buffer], {
-      type: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'
+        })
+        .getExportDataPayload([String(subId || '').trim()], formType);
     });
-    const url = URL.createObjectURL(blob);
-    const a = document.createElement('a');
-    a.href = url;
-    const prefix = isDest ? 'Destructive_Panen' : 'Form_MD2';
-    const allName = isDest ? 'Rekap_Semua_Destructive_Panen.xlsx' : 'Rekap_Semua_Pengamatan_MD2.xlsx';
-    a.download = (!isAllMode && records.length === 1)
-      ? `${prefix}_${sanitizeSheetName(records[0].lokasi, 0)}_${cleanDateText(records[0].tglPengamatan)}.xlsx`
-      : allName;
-    document.body.appendChild(a);
-    a.click();
-    a.remove();
-    URL.revokeObjectURL(url);
-    showLoader(false);
-  } catch (err) {
-    handleServerError(err);
   }
-}
+
+  async function processExcelDownload(subIds, isAllMode) {
+    const idList = Array.isArray(subIds) ? subIds.map(x => String(x || '').trim()).filter(Boolean) : [];
+    if (idList.length === 0) return alert('Data tidak ditemukan untuk diunduh.');
+
+    showLoader(true, isAllMode ? 'Mengambil & menyusun semua data Excel (.xlsx)...' : 'Menyusun file Excel (.xlsx)...');
+
+    try {
+      const logoInfo = isGasEnvironment()
+        ? await new Promise(resolve => {
+            google.script.run
+              .withFailureHandler(() => resolve({ found: false }))
+              .withSuccessHandler(resLogo => resolve(resLogo || { found: false }))
+              .getLogoBase64();
+          })
+        : { found: false };
+
+      const records = [];
+      for (let i = 0; i < idList.length; i++) {
+        if (isAllMode) showLoader(true, `Menyusun laporan ${i + 1} dari ${idList.length}...`);
+        const rec = await fetchSingleExportRecord(idList[i], activeAdminType);
+        if (rec) records.push(rec);
+      }
+
+      if (records.length === 0) {
+        showLoader(false);
+        return alert('Data tidak ditemukan untuk diunduh.');
+      }
+
+      const isDest = activeAdminType === 'destructive';
+      const wb = new ExcelJS.Workbook();
+      const usedNames = new Set();
+      const thinBlack = { style: 'thin', color: { argb: 'FF000000' } };
+      const allBorders = { top: thinBlack, bottom: thinBlack, left: thinBlack, right: thinBlack };
+
+      for (let idx = 0; idx < records.length; idx++) {
+        const rec = records[idx];
+        const tglBersih = cleanDateText(rec.tglPengamatan);
+        const docDateBersih = cleanDateText(rec.docDate);
+
+        const baseName = sanitizeSheetName(`${rec.lokasi || 'Lokasi'}_${tglBersih || (idx + 1)}`, idx);
+        let sheetName = baseName;
+        let counter = 1;
+        while (usedNames.has(sheetName)) {
+          sheetName = `${baseName.substring(0, 24)}_${counter++}`;
+        }
+        usedNames.add(sheetName);
+
+        const ws = wb.addWorksheet(sheetName);
+        const recRows = Array.isArray(rec.rows) ? rec.rows : [];
+
+        if (!isDest) {
+          ws.columns = [
+            { width: 11 }, { width: 6 }, { width: 10 }, { width: 10 },
+            { width: 10 }, { width: 10 }, { width: 11 }, { width: 13 },
+            { width: 9 }, { width: 9 }, { width: 10 }, { width: 12 }, { width: 24 }
+          ];
+          ws.mergeCells('A1:B4');
+          ws.mergeCells('C1:J1'); ws.mergeCells('C2:J2'); ws.mergeCells('C3:J4');
+          ws.getCell('C1').value = 'PT. GREAT GIANT PINEAPPLE';
+          ws.getCell('C2').value = 'Research And Development Department';
+          ws.getCell('C3').value = 'FORM PENGAMATAN DISTRIBUSI BUAH MD2';
+          ws.getCell('C1').font = { bold: true, size: 13 };
+          ws.getCell('C2').font = { bold: true, italic: true, size: 11 };
+          ws.getCell('C3').font = { bold: true, size: 13 };
+          ws.getCell('C3').alignment = { horizontal: 'center', vertical: 'middle' };
+
+          const metaRows = [
+            ['Doc.', ': ' + (rec.doc || '')],
+            ['Rev.', ': ' + (rec.rev || '')],
+            ['Page', ': ' + (rec.page || '')],
+            ['Date', ': ' + docDateBersih]
+          ];
+          for (let r = 1; r <= 4; r++) {
+            ws.getCell(r, 11).value = metaRows[r - 1][0];
+            ws.mergeCells(r, 12, r, 13);
+            ws.getCell(r, 12).value = metaRows[r - 1][1];
+            ws.getCell(r, 11).font = { size: 9 };
+            ws.getCell(r, 12).font = { size: 9 };
+          }
+          for (let r = 1; r <= 4; r++) {
+            for (let c = 1; c <= 13; c++) ws.getCell(r, c).border = allBorders;
+          }
+
+          ws.mergeCells('A6:B6'); ws.mergeCells('C6:G6');
+          ws.mergeCells('A7:B7'); ws.mergeCells('C7:G7');
+          ws.mergeCells('I6:K6'); ws.mergeCells('L6:M6');
+          ws.mergeCells('I7:K7'); ws.mergeCells('L7:M7');
+          ws.getCell('A6').value = 'PERCOBAAN'; ws.getCell('C6').value = ': ' + (rec.percobaan || '');
+          ws.getCell('A7').value = 'LOKASI'; ws.getCell('C7').value = ': ' + (rec.lokasi || '');
+          ws.getCell('I6').value = 'TGL. PENGAMATAN'; ws.getCell('L6').value = ': ' + tglBersih;
+          ws.getCell('I7').value = 'UMUR TANAMAN'; ws.getCell('L7').value = ': ' + (rec.umurTanaman || '');
+
+          ws.mergeCells('A9:A10'); ws.mergeCells('B9:B10');
+          ws.mergeCells('C9:D9'); ws.mergeCells('E9:F9');
+          ws.mergeCells('G9:G10'); ws.mergeCells('H9:H10');
+          ws.mergeCells('I9:I10'); ws.mergeCells('J9:J10');
+          ws.mergeCells('K9:K10'); ws.mergeCells('L9:L10'); ws.mergeCells('M9:M10');
+          ws.getCell('A9').value = 'Treat'; ws.getCell('B9').value = 'No';
+          ws.getCell('C9').value = 'Berat'; ws.getCell('C10').value = 'Buah'; ws.getCell('D10').value = 'Crown';
+          ws.getCell('E9').value = 'Panjang'; ws.getCell('E10').value = 'Buah'; ws.getCell('F10').value = 'Crown';
+          ws.getCell('G9').value = 'Diameter'; ws.getCell('H9').value = 'Kemasakan';
+          ws.getCell('I9').value = 'Σ Mata'; ws.getCell('J9').value = 'Grade';
+          ws.getCell('K9').value = 'Apung'; ws.getCell('L9').value = 'Tenggelam'; ws.getCell('M9').value = 'Keterangan';
+
+          for (let r = 9; r <= 10; r++) {
+            for (let c = 1; c <= 13; c++) {
+              const cell = ws.getCell(r, c);
+              cell.font = { bold: true, size: 9 };
+              cell.alignment = { horizontal: 'center', vertical: 'middle', wrapText: true };
+              cell.border = allBorders;
+            }
+          }
+
+          const totalRows = Math.max(25, recRows.length);
+          for (let i = 0; i < totalRows; i++) {
+            const rowNum = 11 + i;
+            const item = recRows.find(r => Number(r.no) === (i + 1)) || recRows[i];
+            const vals = item
+              ? [
+                  item.treat || '', item.no || (i + 1),
+                  item.beratBuah || '', item.beratCrown || '',
+                  item.panjangBuah || '', item.panjangCrown || '',
+                  item.diameter || '', item.kemasakan || '',
+                  item.sigmaMata || '', item.grade || '',
+                  item.apung || '', item.tenggelam || '', item.keterangan || ''
+                ]
+              : ['', i + 1, '', '', '', '', '', '', '', '', '', '', ''];
+            for (let c = 1; c <= 13; c++) {
+              const cell = ws.getCell(rowNum, c);
+              cell.value = vals[c - 1];
+              cell.font = { size: 9 };
+              cell.alignment = { horizontal: 'center', vertical: 'middle', wrapText: true };
+              cell.border = allBorders;
+            }
+          }
+        } else {
+          ws.columns = Array.from({ length: 18 }, (_, i) => ({ width: i === 17 ? 22 : 9 }));
+          ws.mergeCells('A1:B4'); ws.mergeCells('C1:O1'); ws.mergeCells('C2:O2'); ws.mergeCells('C3:O4');
+          ws.getCell('C1').value = 'PT. GREAT GIANT PINEAPPLE';
+          ws.getCell('C2').value = 'Research And Development Departement';
+          ws.getCell('C3').value = 'PENGAMATAN DESTRUCTIVE GENERATIVE (SAAT PANEN)';
+          ws.getCell('C1').font = { bold: true, size: 13 };
+          ws.getCell('C2').font = { bold: true, italic: true, size: 11 };
+          ws.getCell('C3').font = { bold: true, size: 12 };
+          ws.getCell('C3').alignment = { horizontal: 'center', vertical: 'middle' };
+
+          const totalRows = Math.max(24, recRows.length);
+          for (let i = 0; i < totalRows; i++) {
+            const rowNum = 11 + i;
+            const item = recRows.find(r => Number(r.no) === (i + 1)) || recRows[i] || {};
+            const vals = [
+              item.treat || '', item.no || (i + 1),
+              item.dleafP || '', item.dleafL || '', item.dleafIndex || '', item.dleafWarna || '', item.dleafBrt || '',
+              item.beratTotalTan || '', item.beratBtg || '',
+              item.daunBrt || '', item.daunJml || '',
+              item.buahBerat || '', item.buahMsk || '',
+              item.crownBerat || '', item.crownKet || '',
+              item.suckerBrt || '', item.suckerJml || '',
+              item.keterangan || ''
+            ];
+            for (let c = 1; c <= 18; c++) {
+              const cell = ws.getCell(rowNum, c);
+              cell.value = vals[c - 1];
+              cell.font = { size: 9 };
+              cell.border = allBorders;
+            }
+          }
+        }
+      }
+
+      const buffer = await wb.xlsx.writeBuffer();
+      const blob = new Blob([buffer], { type: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      const prefix = isDest ? 'Destructive_Panen' : 'Form_MD2';
+      const allName = isDest ? 'Rekap_Semua_Destructive_Panen.xlsx' : 'Rekap_Semua_Pengamatan_MD2.xlsx';
+      a.download = (!isAllMode && records.length === 1)
+        ? `${prefix}_${sanitizeSheetName(records[0].lokasi, 0)}_${cleanDateText(records[0].tglPengamatan)}.xlsx`
+        : allName;
+      document.body.appendChild(a);
+      a.click();
+      a.remove();
+      URL.revokeObjectURL(url);
+      showLoader(false);
+    } catch (err) {
+      handleServerError(err);
+    }
+  }
 
   function confirmClearAllData() {
     if (allSubmissions.length === 0) {
@@ -716,6 +1257,17 @@ async function processExcelDownload(subIds, isAllMode) {
     if (!ok2) return;
 
     showLoader(true, 'Menghapus semua data pengamatan...');
+    if (!isGasEnvironment()) {
+      setTimeout(() => {
+        showLoader(false);
+        allSubmissions = [];
+        renderCalendar();
+        renderFilteredView();
+        alert('Data dummy di-reset (mode preview GitHub).');
+      }, 150);
+      return;
+    }
+
     google.script.run
       .withFailureHandler(handleServerError)
       .withSuccessHandler(res => {
@@ -726,3 +1278,117 @@ async function processExcelDownload(subIds, isAllMode) {
       .clearAllSubmissions(activeAdminType);
   }
 </script>
+</div>
+<!-- ===================================================================== -->
+<!-- AKHIR BLOK ADMIN DASHBOARD                                            -->
+<!-- ===================================================================== -->
+
+<!-- SCRIPT PELENGKAP KHUSUS PREVIEW DI GITHUB PAGES -->
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+<script>
+  function showLoader(show, text = 'Memproses data...') {
+    const el = document.getElementById('loader');
+    const txt = document.getElementById('loaderText');
+    if (txt) txt.innerText = text;
+    if (el) el.classList.toggle('hidden', !show);
+  }
+
+  function handleServerError(err) {
+    showLoader(false);
+    alert('Terjadi kesalahan: ' + (err && err.message ? err.message : err));
+  }
+
+  function showView(viewId) {
+    if (viewId === 'viewLanding') {
+      alert('Mode preview GitHub: tombol Keluar akan kembali ke halaman utama saat dijalankan di Google Apps Script.');
+    }
+  }
+
+  function cleanDateText(val) {
+    if (!val) return '';
+    const s = String(val).trim();
+    if (s.includes('T')) return s.split('T')[0];
+    return s;
+  }
+
+  function getPreviewDummyBundle(formType) {
+    const todayIso = new Date().toISOString().slice(0, 10);
+    const [ty, tm, td] = todayIso.split('-');
+    const todayDmy = `${td}-${tm}-${ty}`;
+
+    if (formType === 'destructive') {
+      return {
+        formType: 'destructive',
+        settings: { Doc: 'F/RD/09', Rev: '0', Page: '1', Date: '17 Nov 2026' },
+        totalToday: 1,
+        totalAll: 3,
+        submissions: [
+          { subId: 'SUB-DEST-03', timestamp: `${todayIso} 10:20:00`, lokasi: 'Blok A-12', tglPengamatan: todayDmy, percobaan: 'Uji Pupuk K', umurTanaman: '14 Bln', totalBaris: 4 },
+          { subId: 'SUB-DEST-02', timestamp: `${ty}-${tm}-25 09:10:00`, lokasi: 'Blok B-04', tglPengamatan: `25-${tm}-${ty}`, percobaan: 'Uji Pupuk K', umurTanaman: '14 Bln', totalBaris: 3 },
+          { subId: 'SUB-DEST-01', timestamp: `${ty}-${tm}-18 08:45:00`, lokasi: 'Blok A-12', tglPengamatan: `18-${tm}-${ty}`, percobaan: 'Kontrol', umurTanaman: '13.5 Bln', totalBaris: 3 }
+        ],
+        detailsBySubId: {
+          'SUB-DEST-03': [
+            { no: 1, dleafP: '78', dleafL: '6.2', dleafIndex: '48.3', dleafBrt: '92', beratTotalTan: '3450', beratBtg: '980', daunBrt: '1120', buahBerat: '1350', crownBerat: '210', suckerBrt: '340' },
+            { no: 2, dleafP: '80', dleafL: '6.4', dleafIndex: '51.2', dleafBrt: '96', beratTotalTan: '3620', beratBtg: '1020', daunBrt: '1180', buahBerat: '1420', crownBerat: '225', suckerBrt: '360' },
+            { no: 3, dleafP: '76', dleafL: '6.0', dleafIndex: '45.6', dleafBrt: '89', beratTotalTan: '3310', beratBtg: '940', daunBrt: '1060', buahBerat: '1310', crownBerat: '195', suckerBrt: '320' },
+            { no: 4, dleafP: '79', dleafL: '6.3', dleafIndex: '49.7', dleafBrt: '94', beratTotalTan: '3540', beratBtg: '995', daunBrt: '1145', buahBerat: '1400', crownBerat: '215', suckerBrt: '350' }
+          ],
+          'SUB-DEST-02': [
+            { no: 1, dleafP: '74', dleafL: '5.9', dleafIndex: '43.6', dleafBrt: '85', beratTotalTan: '3180', beratBtg: '910', daunBrt: '1020', buahBerat: '1250', crownBerat: '190', suckerBrt: '300' },
+            { no: 2, dleafP: '75', dleafL: '6.1', dleafIndex: '45.7', dleafBrt: '88', beratTotalTan: '3290', beratBtg: '930', daunBrt: '1070', buahBerat: '1290', crownBerat: '200', suckerBrt: '315' },
+            { no: 3, dleafP: '73', dleafL: '5.8', dleafIndex: '42.3', dleafBrt: '84', beratTotalTan: '3120', beratBtg: '890', daunBrt: '1000', buahBerat: '1230', crownBerat: '185', suckerBrt: '295' }
+          ],
+          'SUB-DEST-01': [
+            { no: 1, dleafP: '71', dleafL: '5.7', dleafIndex: '40.4', dleafBrt: '80', beratTotalTan: '2980', beratBtg: '850', daunBrt: '960', buahBerat: '1170', crownBerat: '175', suckerBrt: '280' },
+            { no: 2, dleafP: '72', dleafL: '5.8', dleafIndex: '41.7', dleafBrt: '82', beratTotalTan: '3050', beratBtg: '870', daunBrt: '980', buahBerat: '1200', crownBerat: '180', suckerBrt: '290' },
+            { no: 3, dleafP: '70', dleafL: '5.6', dleafIndex: '39.2', dleafBrt: '79', beratTotalTan: '2910', beratBtg: '830', daunBrt: '940', buahBerat: '1140', crownBerat: '170', suckerBrt: '275' }
+          ]
+        }
+      };
+    }
+
+    return {
+      formType: 'distribusi',
+      settings: { Doc: 'F/RD/20', Rev: '0', Page: '1 of 1', Date: '13 Juli 2017' },
+      totalToday: 1,
+      totalAll: 4,
+      submissions: [
+        { subId: 'SUB-MD2-04', timestamp: `${todayIso} 09:30:00`, lokasi: 'Lokasi 90 D', tglPengamatan: todayDmy, percobaan: 'Distribusi v2', umurTanaman: '14 Bln', totalBaris: 4 },
+        { subId: 'SUB-MD2-03', timestamp: `${ty}-${tm}-26 14:15:00`, lokasi: 'Lokasi 88 A', tglPengamatan: `26-${tm}-${ty}`, percobaan: 'Distribusi v2', umurTanaman: '14 Bln', totalBaris: 3 },
+        { subId: 'SUB-MD2-02', timestamp: `${ty}-${tm}-20 11:05:00`, lokasi: 'Lokasi 90 D', tglPengamatan: `20-${tm}-${ty}`, percobaan: 'Distribusi v1', umurTanaman: '13.5 Bln', totalBaris: 3 },
+        { subId: 'SUB-MD2-01', timestamp: `${ty}-${tm}-14 08:20:00`, lokasi: 'Lokasi 92 C', tglPengamatan: `14-${tm}-${ty}`, percobaan: 'Distribusi v1', umurTanaman: '13 Bln', totalBaris: 2 }
+      ],
+      detailsBySubId: {
+        'SUB-MD2-04': [
+          { no: 1, beratBuah: '1650', beratCrown: '220', panjangBuah: '18.5', panjangCrown: '16.0', diameter: '12.4', kemasakan: 'M2', sigmaMata: '15', grade: 'A' },
+          { no: 2, beratBuah: '1720', beratCrown: '235', panjangBuah: '19.0', panjangCrown: '16.5', diameter: '12.8', kemasakan: 'M2', sigmaMata: '16', grade: 'A' },
+          { no: 3, beratBuah: '1590', beratCrown: '210', panjangBuah: '18.0', panjangCrown: '15.5', diameter: '12.1', kemasakan: 'M1', sigmaMata: '14', grade: 'B' },
+          { no: 4, beratBuah: '1680', beratCrown: '225', panjangBuah: '18.8', panjangCrown: '16.2', diameter: '12.6', kemasakan: 'M2', sigmaMata: '15', grade: 'A' }
+        ],
+        'SUB-MD2-03': [
+          { no: 1, beratBuah: '1540', beratCrown: '205', panjangBuah: '17.6', panjangCrown: '15.2', diameter: '11.9', kemasakan: 'M1', sigmaMata: '14', grade: 'B' },
+          { no: 2, beratBuah: '1610', beratCrown: '215', panjangBuah: '18.2', panjangCrown: '15.8', diameter: '12.2', kemasakan: 'M2', sigmaMata: '15', grade: 'A' },
+          { no: 3, beratBuah: '1580', beratCrown: '210', panjangBuah: '17.9', panjangCrown: '15.4', diameter: '12.0', kemasakan: 'M1', sigmaMata: '14', grade: 'B' }
+        ],
+        'SUB-MD2-02': [
+          { no: 1, beratBuah: '1490', beratCrown: '195', panjangBuah: '17.2', panjangCrown: '14.8', diameter: '11.7', kemasakan: 'M1', sigmaMata: '13', grade: 'B' },
+          { no: 2, beratBuah: '1530', beratCrown: '200', panjangBuah: '17.5', panjangCrown: '15.0', diameter: '11.8', kemasakan: 'M2', sigmaMata: '14', grade: 'B' },
+          { no: 3, beratBuah: '1510', beratCrown: '198', panjangBuah: '17.4', panjangCrown: '14.9', diameter: '11.7', kemasakan: 'M1', sigmaMata: '14', grade: 'B' }
+        ],
+        'SUB-MD2-01': [
+          { no: 1, beratBuah: '1420', beratCrown: '185', panjangBuah: '16.8', panjangCrown: '14.2', diameter: '11.4', kemasakan: 'M1', sigmaMata: '13', grade: 'C' },
+          { no: 2, beratBuah: '1460', beratCrown: '190', panjangBuah: '17.0', panjangCrown: '14.5', diameter: '11.6', kemasakan: 'M1', sigmaMata: '13', grade: 'B' }
+        ]
+      }
+    };
+  }
+
+  window.addEventListener('DOMContentLoaded', function () {
+    if (!isGasEnvironment()) {
+      applyDashboardBundle(getPreviewDummyBundle('distribusi'), 'distribusi');
+    }
+  });
+</script>
+</body>
+</html>
