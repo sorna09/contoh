@@ -1,0 +1,728 @@
+<div id="viewAdminDashboard">
+<style>
+  .admin-navbar {
+    background: linear-gradient(135deg, #0f172a 0%, #1e293b 100%);
+    border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+    box-shadow: 0 8px 24px rgba(15, 23, 42, 0.16);
+  }
+
+  .brand-badge {
+    width: 36px;
+    height: 36px;
+    border-radius: 10px;
+    background: linear-gradient(135deg, #16a34a 0%, #15803d 100%);
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    color: #fff;
+    box-shadow: 0 4px 12px rgba(22, 163, 74, 0.35);
+    flex-shrink: 0;
+  }
+
+  .admin-tab-wrapper {
+    background: rgba(255, 255, 255, 0.07);
+    border: 1px solid rgba(255, 255, 255, 0.12);
+    border-radius: 14px;
+    padding: 4px;
+    display: flex;
+    gap: 6px;
+    width: 100%;
+    max-width: 560px;
+  }
+
+  .admin-tab-btn {
+    flex: 1;
+    border: none;
+    border-radius: 10px;
+    padding: 8px 14px;
+    font-size: 13px;
+    font-weight: 600;
+    color: #cbd5e1;
+    background: transparent;
+    transition: all 0.2s ease;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 7px;
+    white-space: nowrap;
+  }
+
+  .admin-tab-btn:hover {
+    color: #ffffff;
+    background: rgba(255, 255, 255, 0.08);
+  }
+
+  .admin-tab-btn.active {
+    background: linear-gradient(135deg, #16a34a 0%, #15803d 100%);
+    color: #ffffff;
+    font-weight: 700;
+    box-shadow: 0 4px 12px rgba(22, 163, 74, 0.35);
+  }
+
+  .btn-logout-modern {
+    background: rgba(239, 68, 68, 0.14);
+    border: 1px solid rgba(248, 113, 113, 0.35);
+    color: #fecaca;
+    font-size: 12.5px;
+    font-weight: 600;
+    padding: 6px 14px;
+    border-radius: 999px;
+    transition: all 0.2s ease;
+    white-space: nowrap;
+  }
+
+  .btn-logout-modern:hover {
+    background: #dc2626;
+    border-color: #dc2626;
+    color: #ffffff;
+  }
+
+  @media (max-width: 576px) {
+    .admin-tab-btn {
+      font-size: 12px;
+      padding: 8px 8px;
+      gap: 5px;
+    }
+  }
+</style>
+
+<header class="admin-navbar sticky-top">
+  <div class="container py-2 px-3">
+    <!-- Baris 1: Brand & Tombol Keluar -->
+    <div class="d-flex justify-content-between align-items-center gap-2">
+      <div class="d-flex align-items-center gap-2">
+        <div class="brand-badge">
+          <i class="fa-solid fa-leaf"></i>
+        </div>
+        <div>
+          <div class="text-white fw-bold lh-1" style="font-size: 14.5px;">Admin Panel — MD2</div>
+          <div class="text-white-50 lh-1 mt-1" style="font-size: 11px;">PT. Great Giant Pineapple • R&amp;D</div>
+        </div>
+      </div>
+
+      <button class="btn-logout-modern" onclick="showView('viewLanding')">
+        <i class="fa-solid fa-right-from-bracket me-1"></i> Keluar
+      </button>
+    </div>
+
+    <!-- Baris 2: Segmented Menu Switcher (Rapi di Desktop & HP) -->
+    <div class="mt-2 pt-1 d-flex justify-content-center justify-content-md-start">
+      <div class="admin-tab-wrapper" role="tablist">
+        <button id="tabBtnDistribusi" type="button" class="admin-tab-btn active" onclick="switchAdminTab('distribusi')">
+          <i class="fa-solid fa-clipboard-list"></i>
+          <span class="d-none d-sm-inline">Distribusi Buah MD2</span>
+          <span class="d-inline d-sm-none">Distribusi MD2</span>
+        </button>
+        <button id="tabBtnDestructive" type="button" class="admin-tab-btn" onclick="switchAdminTab('destructive')">
+          <i class="fa-solid fa-seedling"></i>
+          <span class="d-none d-sm-inline">Destructive Generative (Panen)</span>
+          <span class="d-inline d-sm-none">Destructive Panen</span>
+        </button>
+      </div>
+    </div>
+  </div>
+</header>
+
+  <div class="container my-4">
+    <div class="d-flex flex-wrap justify-content-between align-items-center mb-3">
+      <h5 class="fw-bold mb-0 text-dark" id="adminActiveTitle">Riwayat — Form Pengamatan Distribusi Buah MD2</h5>
+      <span class="badge bg-success bg-opacity-10 text-success border border-success-subtle px-3 py-2 rounded-pill" id="adminDbBadge">
+        Database_Pengamatan_Buah_MD2
+      </span>
+    </div>
+
+    <div class="row g-3 mb-4">
+      <div class="col-md-4">
+        <div class="card stat-card bg-success text-white">
+          <div class="card-body p-4">
+            <div class="small opacity-75 fw-semibold">Data Masuk Hari Ini</div>
+            <h2 class="fw-bold mb-0 mt-1" id="statToday">0</h2>
+          </div>
+        </div>
+      </div>
+      <div class="col-md-4">
+        <div class="card stat-card bg-dark text-white">
+          <div class="card-body p-4">
+            <div class="small opacity-75 fw-semibold">Total Keseluruhan Data</div>
+            <h2 class="fw-bold mb-0 mt-1" id="statAll">0</h2>
+          </div>
+        </div>
+      </div>
+      <div class="col-md-4">
+        <div class="card stat-card bg-white">
+          <div class="card-body p-4 d-flex flex-column justify-content-center">
+            <button class="btn btn-outline-dark rounded-pill fw-bold" data-bs-toggle="modal" data-bs-target="#modalSettings">
+              <i class="fa-solid fa-sliders me-1"></i> Ubah Doc, Rev, Page & Date
+            </button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="card stat-card bg-white">
+      <div class="card-header bg-white py-3 px-4 border-bottom d-flex flex-wrap justify-content-between align-items-center gap-2">
+        <h6 class="fw-bold mb-0"><i class="fa-solid fa-clock-rotate-left text-success me-2"></i>Riwayat Pengisian Mandor</h6>
+        <div class="d-flex flex-wrap gap-2">
+          <input type="text" id="searchInput" class="form-control form-control-sm rounded-pill px-3" style="width: 230px;" placeholder="Cari Lokasi / Tanggal / Percobaan..." onkeyup="filterHistory()">
+          <button class="btn btn-success btn-sm rounded-pill text-nowrap fw-bold px-3" onclick="downloadAllExcel()">
+            <i class="fa-solid fa-file-excel me-1"></i> Unduh Semua (.xlsx)
+          </button>
+          <button class="btn btn-danger btn-sm rounded-pill text-nowrap fw-bold px-3" onclick="confirmClearAllData()">
+            <i class="fa-solid fa-trash me-1"></i> Hapus Semua Data
+          </button>
+        </div>
+      </div>
+      <div class="table-responsive">
+        <table class="table table-hover align-middle mb-0" style="font-size: 13px;">
+          <thead class="table-light">
+            <tr>
+              <th class="ps-4">Waktu Input</th>
+              <th>Lokasi</th>
+              <th>Tgl Pengamatan</th>
+              <th>Percobaan</th>
+              <th>Umur</th>
+              <th>Jml Data</th>
+              <th class="text-end pe-4">Aksi</th>
+            </tr>
+          </thead>
+          <tbody id="historyTableBody"></tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- MODAL PENGATURAN DOC, REV, PAGE, DATE -->
+<div class="modal fade" id="modalSettings" tabindex="-1">
+  <div class="modal-dialog modal-dialog-centered">
+    <div class="modal-content border-0 shadow" style="border-radius: 18px;">
+      <div class="modal-header border-0 pb-0">
+        <h6 class="modal-title fw-bold">Pengaturan Header Dokumen Formulir</h6>
+        <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+      </div>
+      <div class="modal-body">
+        <div class="mb-2"><label class="small fw-bold">Doc.</label><input type="text" id="setDoc" class="form-control rounded-3"></div>
+        <div class="mb-2"><label class="small fw-bold">Rev.</label><input type="text" id="setRev" class="form-control rounded-3"></div>
+        <div class="mb-2"><label class="small fw-bold">Page</label><input type="text" id="setPage" class="form-control rounded-3"></div>
+        <div class="mb-2"><label class="small fw-bold">Date</label><input type="text" id="setDate" class="form-control rounded-3"></div>
+      </div>
+      <div class="modal-footer border-0 pt-0">
+        <button class="btn btn-success rounded-pill px-4 fw-bold" onclick="saveDocSettings()">Simpan Perubahan</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+  var activeAdminType = 'distribusi';
+  var allSubmissions = [];
+
+  function updateAdminTabUI(formType) {
+    const isDest = formType === 'destructive';
+    const btnDist = document.getElementById('tabBtnDistribusi');
+    const btnDest = document.getElementById('tabBtnDestructive');
+
+    btnDist.classList.toggle('active', !isDest);
+    btnDest.classList.toggle('active', isDest);
+
+    document.getElementById('adminActiveTitle').innerText = isDest
+      ? 'Riwayat — Pengamatan Destructive Generative (Saat Panen)'
+      : 'Riwayat — Form Pengamatan Distribusi Buah MD2';
+    document.getElementById('adminDbBadge').innerText = isDest
+      ? 'Database_Destructive_Panen'
+      : 'Database_Pengamatan_Buah_MD2';
+  }
+  function applyDashboardBundle(bundle, formType) {
+    const type = formType || (bundle && bundle.formType) || activeAdminType || 'distribusi';
+    activeAdminType = type;
+    updateAdminTabUI(type);
+
+    const b = bundle || {};
+    const s = b.settings || {};
+    document.getElementById('setDoc').value = s.Doc || '';
+    document.getElementById('setRev').value = s.Rev || '';
+    document.getElementById('setPage').value = s.Page || '';
+    document.getElementById('setDate').value = s.Date || '';
+
+    document.getElementById('statToday').innerText = b.totalToday || 0;
+    document.getElementById('statAll').innerText = b.totalAll || 0;
+    document.getElementById('searchInput').value = '';
+    allSubmissions = b.submissions || [];
+    renderHistoryTable(allSubmissions);
+    showLoader(false);
+  }
+
+  function switchAdminTab(formType) {
+    activeAdminType = formType || 'distribusi';
+    updateAdminTabUI(activeAdminType);
+    showLoader(true, 'Memuat data riwayat...');
+    google.script.run
+      .withFailureHandler(handleServerError)
+      .withSuccessHandler(bundle => applyDashboardBundle(bundle, activeAdminType))
+      .getDashboardBundle(activeAdminType);
+  }
+
+  function loadAdminDashboard() {
+    switchAdminTab(activeAdminType || 'distribusi');
+  }
+
+  function renderHistoryTable(list) {
+    const tbody = document.getElementById('historyTableBody');
+    tbody.innerHTML = '';
+    if (!list || list.length === 0) {
+      tbody.innerHTML = '<tr><td colspan="7" class="text-center py-4 text-muted">Belum ada data pengamatan masuk.</td></tr>';
+      return;
+    }
+    list.forEach(item => {
+      const tr = document.createElement('tr');
+      tr.innerHTML = `
+        <td class="ps-4">${item.timestamp}</td>
+        <td class="fw-bold text-success">${item.lokasi}</td>
+        <td>${cleanDateText(item.tglPengamatan)}</td>
+        <td>${item.percobaan || '-'}</td>
+        <td>${item.umurTanaman || '-'}</td>
+        <td><span class="badge bg-secondary rounded-pill">${item.totalBaris} baris</span></td>
+        <td class="text-end pe-4">
+          <button class="btn btn-sm btn-outline-success rounded-pill px-3" onclick="downloadSingleExcel('${item.subId}')">
+            <i class="fa-solid fa-download me-1"></i> Excel
+          </button>
+        </td>
+      `;
+      tbody.appendChild(tr);
+    });
+  }
+
+  function filterHistory() {
+    const kw = document.getElementById('searchInput').value.toLowerCase();
+    const filtered = allSubmissions.filter(s =>
+      String(s.lokasi || '').toLowerCase().includes(kw) ||
+      String(s.tglPengamatan || '').toLowerCase().includes(kw) ||
+      String(s.percobaan || '').toLowerCase().includes(kw)
+    );
+    renderHistoryTable(filtered);
+  }
+
+  function saveDocSettings() {
+    const newSet = {
+      Doc: document.getElementById('setDoc').value,
+      Rev: document.getElementById('setRev').value,
+      Page: document.getElementById('setPage').value,
+      Date: document.getElementById('setDate').value
+    };
+    showLoader(true, 'Menyimpan pengaturan dokumen...');
+    google.script.run
+      .withFailureHandler(handleServerError)
+      .withSuccessHandler(res => {
+        showLoader(false);
+        alert(res.message);
+        bootstrap.Modal.getInstance(document.getElementById('modalSettings')).hide();
+      })
+      .updateDocSettings(newSet, activeAdminType);
+  }
+
+  function downloadSingleExcel(subId) {
+  processExcelDownload([String(subId || '').trim()], false);
+}
+
+function downloadAllExcel() {
+  if (!allSubmissions || allSubmissions.length === 0) {
+    return alert('Tidak ada data untuk diunduh.');
+  }
+  const ids = allSubmissions
+    .map(s => String(s.subId || '').trim())
+    .filter(Boolean);
+
+  if (ids.length === 0) {
+    return alert('ID data tidak ditemukan.');
+  }
+  processExcelDownload(ids, true);
+}
+
+function sanitizeSheetName(raw, fallbackIdx) {
+  let s = String(raw || '')
+    .replace(/[\\\/\?\*\[\]:']/g, '-')
+    .replace(/\s+/g, '_')
+    .trim();
+  if (!s) s = `Data_${fallbackIdx + 1}`;
+  return s.substring(0, 28);
+}
+
+function fetchSingleExportRecord(subId, formType) {
+  return new Promise(resolve => {
+    google.script.run
+      .withFailureHandler(() => resolve(null))
+      .withSuccessHandler(res => {
+        if (res && res.success && Array.isArray(res.records) && res.records.length > 0) {
+          resolve(res.records[0]);
+        } else {
+          resolve(null);
+        }
+      })
+      .getExportDataPayload([String(subId || '').trim()], formType);
+  });
+}
+
+async function processExcelDownload(subIds, isAllMode) {
+  const idList = Array.isArray(subIds) ? subIds.map(x => String(x || '').trim()).filter(Boolean) : [];
+  if (idList.length === 0) {
+    return alert('Data tidak ditemukan untuk diunduh.');
+  }
+
+  showLoader(true, isAllMode ? 'Mengambil & menyusun semua data Excel (.xlsx)...' : 'Menyusun file Excel (.xlsx)...');
+
+  try {
+    const logoInfo = await new Promise(resolve => {
+      google.script.run
+        .withFailureHandler(() => resolve({ found: false }))
+        .withSuccessHandler(resLogo => resolve(resLogo || { found: false }))
+        .getLogoBase64();
+    });
+
+    const records = [];
+    for (let i = 0; i < idList.length; i++) {
+      if (isAllMode) {
+        showLoader(true, `Menyusun laporan ${i + 1} dari ${idList.length}...`);
+      }
+      const rec = await fetchSingleExportRecord(idList[i], activeAdminType);
+      if (rec) records.push(rec);
+    }
+
+    if (records.length === 0) {
+      showLoader(false);
+      return alert('Data tidak ditemukan untuk diunduh.');
+    }
+
+    const isDest = activeAdminType === 'destructive';
+    const wb = new ExcelJS.Workbook();
+    const usedNames = new Set();
+    const thinBlack = { style: 'thin', color: { argb: 'FF000000' } };
+    const allBorders = { top: thinBlack, bottom: thinBlack, left: thinBlack, right: thinBlack };
+
+    let excelImageId = null;
+    if (logoInfo && logoInfo.found && logoInfo.base64) {
+      const ext = String(logoInfo.mimeType || '').toLowerCase().includes('png') ? 'png' : 'jpeg';
+      excelImageId = wb.addImage({
+        base64: logoInfo.base64,
+        extension: ext
+      });
+    }
+
+    for (let idx = 0; idx < records.length; idx++) {
+      const rec = records[idx];
+      const tglBersih = cleanDateText(rec.tglPengamatan);
+      const docDateBersih = cleanDateText(rec.docDate);
+
+      const baseName = sanitizeSheetName(`${rec.lokasi || 'Lokasi'}_${tglBersih || (idx + 1)}`, idx);
+      let sheetName = baseName;
+      let counter = 1;
+      while (usedNames.has(sheetName)) {
+        sheetName = `${baseName.substring(0, 24)}_${counter++}`;
+      }
+      usedNames.add(sheetName);
+
+      const ws = wb.addWorksheet(sheetName);
+      const recRows = Array.isArray(rec.rows) ? rec.rows : [];
+
+      if (!isDest) {
+        ws.columns = [
+          { width: 11 }, { width: 6 }, { width: 10 }, { width: 10 },
+          { width: 10 }, { width: 10 }, { width: 11 }, { width: 13 },
+          { width: 9 }, { width: 9 }, { width: 10 }, { width: 12 }, { width: 24 }
+        ];
+
+        ws.mergeCells('A1:B4');
+        if (excelImageId !== null) {
+          ws.addImage(excelImageId, {
+            tl: { col: 0.2, row: 0.2 },
+            ext: { width: 82, height: 70 }
+          });
+        }
+
+        ws.mergeCells('C1:J1');
+        ws.mergeCells('C2:J2');
+        ws.mergeCells('C3:J4');
+
+        ws.getCell('C1').value = 'PT. GREAT GIANT PINEAPPLE';
+        ws.getCell('C2').value = 'Research And Development Department';
+        ws.getCell('C3').value = 'FORM PENGAMATAN DISTRIBUSI BUAH MD2';
+
+        ws.getCell('C1').font = { bold: true, size: 13 };
+        ws.getCell('C2').font = { bold: true, italic: true, size: 11 };
+        ws.getCell('C3').font = { bold: true, size: 13 };
+        ws.getCell('C3').alignment = { horizontal: 'center', vertical: 'middle' };
+
+        const metaRows = [
+          ['Doc.', ': ' + (rec.doc || '')],
+          ['Rev.', ': ' + (rec.rev || '')],
+          ['Page', ': ' + (rec.page || '')],
+          ['Date', ': ' + docDateBersih]
+        ];
+        for (let r = 1; r <= 4; r++) {
+          ws.getCell(r, 11).value = metaRows[r - 1][0];
+          ws.mergeCells(r, 12, r, 13);
+          ws.getCell(r, 12).value = metaRows[r - 1][1];
+          ws.getCell(r, 11).font = { size: 9 };
+          ws.getCell(r, 12).font = { size: 9 };
+        }
+
+        for (let r = 1; r <= 4; r++) {
+          for (let c = 1; c <= 13; c++) {
+            ws.getCell(r, c).border = allBorders;
+          }
+        }
+
+        ws.mergeCells('A6:B6'); ws.mergeCells('C6:G6');
+        ws.mergeCells('A7:B7'); ws.mergeCells('C7:G7');
+        ws.mergeCells('I6:K6'); ws.mergeCells('L6:M6');
+        ws.mergeCells('I7:K7'); ws.mergeCells('L7:M7');
+
+        ws.getCell('A6').value = 'PERCOBAAN';
+        ws.getCell('C6').value = ': ' + (rec.percobaan || '');
+        ws.getCell('A7').value = 'LOKASI';
+        ws.getCell('C7').value = ': ' + (rec.lokasi || '');
+        ws.getCell('I6').value = 'TGL. PENGAMATAN';
+        ws.getCell('L6').value = ': ' + tglBersih;
+        ws.getCell('I7').value = 'UMUR TANAMAN';
+        ws.getCell('L7').value = ': ' + (rec.umurTanaman || '');
+
+        ['A6', 'A7', 'I6', 'I7'].forEach(ref => { ws.getCell(ref).font = { bold: true, size: 9 }; });
+        ['C6', 'C7', 'L6', 'L7'].forEach(ref => { ws.getCell(ref).font = { size: 9 }; });
+
+        ws.mergeCells('A9:A10'); ws.mergeCells('B9:B10');
+        ws.mergeCells('C9:D9'); ws.mergeCells('E9:F9');
+        ws.mergeCells('G9:G10'); ws.mergeCells('H9:H10');
+        ws.mergeCells('I9:I10'); ws.mergeCells('J9:J10');
+        ws.mergeCells('K9:K10'); ws.mergeCells('L9:L10');
+        ws.mergeCells('M9:M10');
+
+        ws.getCell('A9').value = 'Treat';
+        ws.getCell('B9').value = 'No';
+        ws.getCell('C9').value = 'Berat';
+        ws.getCell('C10').value = 'Buah';
+        ws.getCell('D10').value = 'Crown';
+        ws.getCell('E9').value = 'Panjang';
+        ws.getCell('E10').value = 'Buah';
+        ws.getCell('F10').value = 'Crown';
+        ws.getCell('G9').value = 'Diameter';
+        ws.getCell('H9').value = 'Kemasakan';
+        ws.getCell('I9').value = 'Σ Mata';
+        ws.getCell('J9').value = 'Grade';
+        ws.getCell('K9').value = 'Apung';
+        ws.getCell('L9').value = 'Tenggelam';
+        ws.getCell('M9').value = 'Keterangan';
+
+        for (let r = 9; r <= 10; r++) {
+          for (let c = 1; c <= 13; c++) {
+            const cell = ws.getCell(r, c);
+            cell.font = { bold: true, size: 9 };
+            cell.alignment = { horizontal: 'center', vertical: 'middle', wrapText: true };
+            cell.border = allBorders;
+          }
+        }
+
+        const totalRows = Math.max(37, recRows.length);
+        for (let i = 0; i < totalRows; i++) {
+          const rowNum = 11 + i;
+          const item = recRows.find(r => Number(r.no) === (i + 1)) || recRows[i];
+          const vals = item
+            ? [
+                item.treat || '', item.no || (i + 1),
+                item.beratBuah || '', item.beratCrown || '',
+                item.panjangBuah || '', item.panjangCrown || '',
+                item.diameter || '', item.kemasakan || '',
+                item.sigmaMata || '', item.grade || '',
+                item.apung || '', item.tenggelam || '', item.keterangan || ''
+              ]
+            : ['', i + 1, '', '', '', '', '', '', '', '', '', '', ''];
+
+          for (let c = 1; c <= 13; c++) {
+            const cell = ws.getCell(rowNum, c);
+            cell.value = vals[c - 1];
+            cell.font = { size: 9 };
+            cell.alignment = { horizontal: 'center', vertical: 'middle', wrapText: true };
+            cell.border = allBorders;
+          }
+        }
+      } else {
+        ws.columns = [
+          { width: 10 }, { width: 6 },
+          { width: 8 }, { width: 8 }, { width: 9 }, { width: 9 }, { width: 8 },
+          { width: 11 }, { width: 8 },
+          { width: 8 }, { width: 8 },
+          { width: 9 }, { width: 8 },
+          { width: 9 }, { width: 9 },
+          { width: 8 }, { width: 8 },
+          { width: 22 }
+        ];
+
+        ws.mergeCells('A1:B4');
+        if (excelImageId !== null) {
+          ws.addImage(excelImageId, {
+            tl: { col: 0.2, row: 0.2 },
+            ext: { width: 82, height: 70 }
+          });
+        }
+
+        ws.mergeCells('C1:O1');
+        ws.mergeCells('C2:O2');
+        ws.mergeCells('C3:O4');
+
+        ws.getCell('C1').value = 'PT. GREAT GIANT PINEAPPLE';
+        ws.getCell('C2').value = 'Research And Development Departement';
+        ws.getCell('C3').value = 'PENGAMATAN DESTRUCTIVE GENERATIVE (SAAT PANEN)';
+
+        ws.getCell('C1').font = { bold: true, size: 13 };
+        ws.getCell('C2').font = { bold: true, italic: true, size: 11 };
+        ws.getCell('C3').font = { bold: true, size: 12 };
+        ws.getCell('C3').alignment = { horizontal: 'center', vertical: 'middle' };
+
+        const metaRows = [
+          ['Doc.', ': ' + (rec.doc || '')],
+          ['Rev.', ': ' + (rec.rev || '')],
+          ['Page', ': ' + (rec.page || '')],
+          ['Date', ': ' + docDateBersih]
+        ];
+        for (let r = 1; r <= 4; r++) {
+          ws.getCell(r, 16).value = metaRows[r - 1][0];
+          ws.mergeCells(r, 17, r, 18);
+          ws.getCell(r, 17).value = metaRows[r - 1][1];
+          ws.getCell(r, 16).font = { size: 9 };
+          ws.getCell(r, 17).font = { size: 9 };
+        }
+
+        for (let r = 1; r <= 4; r++) {
+          for (let c = 1; c <= 18; c++) {
+            ws.getCell(r, c).border = allBorders;
+          }
+        }
+
+        ws.mergeCells('A6:B6'); ws.mergeCells('C6:I6');
+        ws.mergeCells('A7:B7'); ws.mergeCells('C7:I7');
+        ws.mergeCells('K6:M6'); ws.mergeCells('N6:R6');
+        ws.mergeCells('K7:M7'); ws.mergeCells('N7:R7');
+
+        ws.getCell('A6').value = 'Percobaan';
+        ws.getCell('C6').value = ': ' + (rec.percobaan || '');
+        ws.getCell('A7').value = 'Lokasi';
+        ws.getCell('C7').value = ': ' + (rec.lokasi || '');
+        ws.getCell('K6').value = 'Tgl. Obs';
+        ws.getCell('N6').value = ': ' + tglBersih;
+        ws.getCell('K7').value = 'Umur';
+        ws.getCell('N7').value = ': ' + (rec.umurTanaman || '');
+
+        ['A6', 'A7', 'K6', 'K7'].forEach(ref => { ws.getCell(ref).font = { bold: true, size: 9 }; });
+        ['C6', 'C7', 'N6', 'N7'].forEach(ref => { ws.getCell(ref).font = { size: 9 }; });
+
+        ws.mergeCells('A9:A10'); ws.mergeCells('B9:B10');
+        ws.mergeCells('C9:G9');
+        ws.mergeCells('H9:I9');
+        ws.mergeCells('J9:K9');
+        ws.mergeCells('L9:M9');
+        ws.mergeCells('N9:O9');
+        ws.mergeCells('P9:Q9');
+        ws.mergeCells('R9:R10');
+
+        ws.getCell('A9').value = 'Treat';
+        ws.getCell('B9').value = 'No.';
+        ws.getCell('C9').value = 'D-Leaf';
+        ws.getCell('C10').value = 'P';
+        ws.getCell('D10').value = 'L';
+        ws.getCell('E10').value = 'Index';
+        ws.getCell('F10').value = 'Warna';
+        ws.getCell('G10').value = 'Brt';
+        ws.getCell('H9').value = 'Berat';
+        ws.getCell('H10').value = 'Total Tan';
+        ws.getCell('I10').value = 'Btg';
+        ws.getCell('J9').value = 'Daun';
+        ws.getCell('J10').value = 'Brt';
+        ws.getCell('K10').value = 'Jml';
+        ws.getCell('L9').value = 'Buah';
+        ws.getCell('L10').value = 'Berat';
+        ws.getCell('M10').value = 'Msk';
+        ws.getCell('N9').value = 'Crown';
+        ws.getCell('N10').value = 'Berat';
+        ws.getCell('O10').value = 'Ket';
+        ws.getCell('P9').value = 'Sucker';
+        ws.getCell('P10').value = 'Brt';
+        ws.getCell('Q10').value = 'Jml';
+        ws.getCell('R9').value = 'KET';
+
+        for (let r = 9; r <= 10; r++) {
+          for (let c = 1; c <= 18; c++) {
+            const cell = ws.getCell(r, c);
+            cell.font = { bold: true, size: 9 };
+            cell.alignment = { horizontal: 'center', vertical: 'middle', wrapText: true };
+            cell.border = allBorders;
+          }
+        }
+
+        const totalRows = Math.max(24, recRows.length);
+        for (let i = 0; i < totalRows; i++) {
+          const rowNum = 11 + i;
+          const item = recRows.find(r => Number(r.no) === (i + 1)) || recRows[i];
+          const vals = item
+            ? [
+                item.treat || '', item.no || (i + 1),
+                item.dleafP || '', item.dleafL || '', item.dleafIndex || '', item.dleafWarna || '', item.dleafBrt || '',
+                item.beratTotalTan || '', item.beratBtg || '',
+                item.daunBrt || '', item.daunJml || '',
+                item.buahBerat || '', item.buahMsk || '',
+                item.crownBerat || '', item.crownKet || '',
+                item.suckerBrt || '', item.suckerJml || '',
+                item.keterangan || ''
+              ]
+            : ['', i + 1, '', '', '', '', '', '', '', '', '', '', '', '', '', '', '', ''];
+
+          for (let c = 1; c <= 18; c++) {
+            const cell = ws.getCell(rowNum, c);
+            cell.value = vals[c - 1];
+            cell.font = { size: 9 };
+            cell.alignment = { horizontal: 'center', vertical: 'middle', wrapText: true };
+            cell.border = allBorders;
+          }
+        }
+      }
+    }
+
+    const buffer = await wb.xlsx.writeBuffer();
+    const blob = new Blob([buffer], {
+      type: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'
+    });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url;
+    const prefix = isDest ? 'Destructive_Panen' : 'Form_MD2';
+    const allName = isDest ? 'Rekap_Semua_Destructive_Panen.xlsx' : 'Rekap_Semua_Pengamatan_MD2.xlsx';
+    a.download = (!isAllMode && records.length === 1)
+      ? `${prefix}_${sanitizeSheetName(records[0].lokasi, 0)}_${cleanDateText(records[0].tglPengamatan)}.xlsx`
+      : allName;
+    document.body.appendChild(a);
+    a.click();
+    a.remove();
+    URL.revokeObjectURL(url);
+    showLoader(false);
+  } catch (err) {
+    handleServerError(err);
+  }
+}
+
+  function confirmClearAllData() {
+    if (allSubmissions.length === 0) {
+      return alert('Data sudah kosong, tidak ada yang perlu dihapus.');
+    }
+    const ok1 = confirm('PERINGATAN: Anda akan menghapus SEMUA data riwayat pengamatan secara permanen. Lanjutkan?');
+    if (!ok1) return;
+    const ok2 = confirm('Konfirmasi terakhir: benar-benar hapus seluruh data agar penyimpanan tidak membengkak?');
+    if (!ok2) return;
+
+    showLoader(true, 'Menghapus semua data pengamatan...');
+    google.script.run
+      .withFailureHandler(handleServerError)
+      .withSuccessHandler(res => {
+        showLoader(false);
+        alert(res.message || 'Semua data berhasil dihapus.');
+        loadAdminDashboard();
+      })
+      .clearAllSubmissions(activeAdminType);
+  }
+</script>
