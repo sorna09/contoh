@@ -1,364 +1,802 @@
-<!DOCTYPE html>
-<html lang="id">
-<head>
-  <meta charset="UTF-8">
-  <title>PT. Great Giant Pineapple - Sistem Pengamatan MD2</title>
-  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
-  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
-  <script src="https://cdn.jsdelivr.net/npm/exceljs@4.4.0/dist/exceljs.min.js"></script>
-  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
-  <style>
-    :root {
-      --ggp-dark: #14532d;
-      --ggp-primary: #15803d;
-      --ggp-accent: #16a34a;
-      --ggp-soft: #f0fdf4;
-    }
+<div id="viewAdminDashboard">
+<style>
+  .admin-dash-page {
+    --line: #e2e8f0;
+    --ink: #0f172a;
+    --muted: #64748b;
+    min-height: 100vh;
+    background: radial-gradient(circle at top right, #dcfce7 0%, #f1f5f9 45%, #e2e8f0 100%);
+    padding-bottom: 52px;
+  }
 
-    body {
-      background: radial-gradient(circle at top right, #dcfce7 0%, #f1f5f9 45%, #e2e8f0 100%);
-      min-height: 100vh;
-      font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
-      color: #0f172a;
-    }
+  .admin-black-header {
+    background: #0f172a;
+    border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+    box-shadow: 0 8px 24px rgba(15, 23, 42, 0.14);
+  }
 
-    .hidden { display: none !important; }
+  .admin-logo-box {
+    width: 38px;
+    height: 38px;
+    border-radius: 11px;
+    background: linear-gradient(135deg, #22c55e, #15803d);
+    color: #fff;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 16px;
+    flex-shrink: 0;
+  }
 
-    .glass-nav {
-      background: rgba(15, 23, 42, 0.94);
-      backdrop-filter: blur(10px);
-      border-bottom: 1px solid rgba(255,255,255,0.08);
-    }
+  .centered-menu-bar-wrap {
+    display: flex;
+    justify-content: center;
+    margin-top: 22px;
+    margin-bottom: 24px;
+  }
 
-    .hero-box {
-      max-width: 960px;
-      margin: 50px auto;
-      background: #ffffff;
-      border-radius: 22px;
-      box-shadow: 0 22px 50px rgba(15, 23, 42, 0.12);
-      border: 1px solid rgba(22, 163, 74, 0.14);
-      overflow: hidden;
-    }
+  .centered-menu-bar {
+    background: #ffffff;
+    border: 1px solid var(--line);
+    border-radius: 18px;
+    padding: 8px 12px;
+    display: inline-flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 10px;
+    box-shadow: 0 10px 28px rgba(15, 23, 42, 0.06);
+  }
 
-    .hero-header {
-      background: linear-gradient(135deg, #14532d 0%, #15803d 55%, #16a34a 100%);
-      color: #fff;
-      padding: 34px 28px;
-      text-align: center;
-    }
+  .admin-menu-pill {
+    border: 1px solid transparent;
+    background: #f8fafc;
+    color: #334155;
+    font-size: 12.5px;
+    font-weight: 700;
+    padding: 10px 18px;
+    border-radius: 12px;
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    cursor: pointer;
+    transition: all 0.18s ease;
+  }
 
-    .badge-dept {
-      display: inline-block;
-      background: rgba(255,255,255,0.16);
-      border: 1px solid rgba(255,255,255,0.28);
-      padding: 4px 14px;
-      border-radius: 999px;
-      font-size: 12px;
-      letter-spacing: 0.4px;
-      margin-bottom: 10px;
-    }
+  .admin-menu-pill:hover {
+    background: #ecfdf5;
+    border-color: #bbf7d0;
+    color: #15803d;
+  }
 
-    .choice-card {
-      border: 1.5px solid #e2e8f0;
-      border-radius: 16px;
-      padding: 24px 18px;
-      background: #ffffff;
-      transition: all 0.2s ease;
-      cursor: pointer;
-      height: 100%;
-    }
+  .admin-menu-pill.active {
+    background: linear-gradient(135deg, #16a34a, #15803d);
+    color: #ffffff;
+    border-color: transparent;
+    box-shadow: 0 6px 16px rgba(22, 163, 74, 0.28);
+  }
 
-    .choice-card:hover {
-      border-color: var(--ggp-accent);
-      background: var(--ggp-soft);
-      transform: translateY(-4px);
-      box-shadow: 0 12px 26px rgba(21, 128, 61, 0.14);
-    }
+  .panel-card {
+    background: #ffffff;
+    border: 1px solid var(--line);
+    border-radius: 18px;
+    box-shadow: 0 8px 24px rgba(15, 23, 42, 0.04);
+  }
 
-    .icon-ring {
-      width: 64px;
-      height: 64px;
-      border-radius: 18px;
-      display: inline-flex;
-      align-items: center;
-      justify-content: center;
-      margin-bottom: 14px;
-    }
+  .clock-hero-card {
+    background: linear-gradient(135deg, #0f172a 0%, #14532d 100%);
+    color: #ffffff;
+    border-radius: 18px;
+    padding: 20px 22px;
+    box-shadow: 0 12px 28px rgba(20, 83, 45, 0.2);
+  }
 
-    .stat-card {
-      border: none;
-      border-radius: 16px;
-      box-shadow: 0 10px 24px rgba(15, 23, 42, 0.07);
-    }
+  .clock-big-time {
+    font-size: 34px;
+    font-weight: 800;
+    letter-spacing: 1px;
+    line-height: 1.1;
+  }
 
-    #loader {
-      position: fixed;
-      inset: 0;
-      background: rgba(248, 250, 252, 0.88);
-      backdrop-filter: blur(4px);
-      z-index: 9999;
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      justify-content: center;
-    }
-  </style>
-</head>
-<body>
+  .clock-sub-date {
+    font-size: 13px;
+    color: #bbf7d0;
+    font-weight: 600;
+    margin-top: 4px;
+  }
 
-<div id="loader" class="hidden">
-  <div class="spinner-border text-success" style="width: 3rem; height: 3rem;"></div>
-  <p class="mt-3 fw-bold text-success" id="loaderText">Memproses data...</p>
-</div>
+  .cal-box {
+    background: #f8fafc;
+    border: 1px solid var(--line);
+    border-radius: 14px;
+    padding: 12px;
+  }
 
-<!-- 1. HALAMAN AWAL -->
-<div id="viewLanding" class="container px-3">
-  <div class="hero-box">
-    <div class="hero-header">
-      <div class="badge-dept"><i class="fa-solid fa-leaf me-1"></i> RESEARCH AND DEVELOPMENT DEPARTMENT</div>
-      <h3 class="mb-1 fw-bold">PT. GREAT GIANT PINEAPPLE</h3>
-      <p class="mb-0 opacity-90 small">Sistem Pengamatan Buah MD2 — Digitalisasi Lapangan & Rekap Admin</p>
+  .cal-grid-7 {
+    display: grid;
+    grid-template-columns: repeat(7, minmax(0, 1fr));
+    gap: 4px;
+    text-align: center;
+  }
+
+  .cal-head-day {
+    font-size: 11px;
+    font-weight: 700;
+    color: var(--muted);
+    padding: 4px 0;
+  }
+
+  .cal-cell-btn {
+    height: 34px;
+    width: 100%;
+    border: 1px solid transparent;
+    border-radius: 9px;
+    background: #ffffff;
+    font-size: 12.5px;
+    font-weight: 600;
+    color: #334155;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    position: relative;
+    cursor: pointer;
+    transition: all 0.14s ease;
+  }
+
+  .cal-cell-btn:hover:not(.empty) {
+    background: #eff6ff;
+    border-color: #93c5fd;
+    color: #1d4ed8;
+  }
+
+  .cal-cell-btn.empty {
+    background: transparent;
+    cursor: default;
+  }
+
+  .cal-cell-btn.has-entry {
+    background: #f0fdf4;
+    border-color: #86efac;
+    color: #15803d;
+    font-weight: 700;
+  }
+
+  .cal-cell-btn.has-entry::after {
+    content: '';
+    width: 5px;
+    height: 5px;
+    border-radius: 50%;
+    background: #16a34a;
+    position: absolute;
+    bottom: 3px;
+  }
+
+  .cal-cell-btn.selected {
+    background: #2563eb !important;
+    border-color: #2563eb !important;
+    color: #ffffff !important;
+  }
+
+  .cal-cell-btn.selected::after {
+    background: #ffffff;
+  }
+
+  .kpi-tile {
+    background: #ffffff;
+    border: 1px solid var(--line);
+    border-radius: 18px;
+    padding: 18px;
+    box-shadow: 0 8px 24px rgba(15, 23, 42, 0.04);
+    height: 100%;
+  }
+
+  .kpi-icon-box {
+    width: 42px;
+    height: 42px;
+    border-radius: 12px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 17px;
+    flex-shrink: 0;
+  }
+
+  .chart-frame {
+    position: relative;
+    height: 235px;
+    width: 100%;
+  }
+</style>
+
+<div class="admin-dash-page">
+  <!-- KOTAK HEADER HITAM DI ATAS -->
+  <header class="admin-black-header sticky-top">
+    <div class="container py-2 px-3 d-flex justify-content-between align-items-center gap-2">
+      <div class="d-flex align-items-center gap-2 text-white">
+        <div class="admin-logo-box"><i class="fa-solid fa-leaf"></i></div>
+        <div>
+          <div class="fw-bold lh-1" style="font-size: 14.5px;">Admin MD2</div>
+          <div class="text-white-50 lh-1 mt-1" style="font-size: 11px;">PT. Great Giant Pineapple</div>
+        </div>
+      </div>
+
+      <button type="button" class="btn btn-outline-light btn-sm rounded-pill px-3" onclick="exitAdminPage()">
+        <i class="fa-solid fa-right-from-bracket me-1"></i> Keluar
+      </button>
     </div>
-    <div class="p-4 p-md-5">
-      <div class="row g-4">
-        <div class="col-md-6 col-lg-3">
-          <div class="choice-card text-center" onclick="openFormPage('distribusi')">
-            <div class="icon-ring bg-success bg-opacity-10 text-success">
-              <i class="fa-solid fa-clipboard-list fa-2x"></i>
+  </header>
+
+  <div class="container px-3">
+    <!-- MENU DI TENGAH DENGAN JARAK RAPI -->
+    <div class="centered-menu-bar-wrap">
+      <div class="centered-menu-bar" role="tablist">
+        <button id="menuTabDashboard" type="button" class="admin-menu-pill active" onclick="openAdminTab('dashboard')">
+          <i class="fa-solid fa-gauge-high"></i>
+          <span>Dashboard</span>
+        </button>
+        <button id="menuTabDistribusi" type="button" class="admin-menu-pill" onclick="openAdminTab('distribusi')">
+          <i class="fa-solid fa-clipboard-list"></i>
+          <span>PENGAMATAN DISTRIBUSI BUAH MD2</span>
+        </button>
+        <button id="menuTabDestructive" type="button" class="admin-menu-pill" onclick="openAdminTab('destructive')">
+          <i class="fa-solid fa-seedling"></i>
+          <span>PENGAMATAN DESTRUCTIVE GENERATIVE (SAAT PANEN)</span>
+        </button>
+      </div>
+    </div>
+
+    <!-- KONTEN DASHBOARD UTAMA -->
+    <div id="adminHomeContent">
+      <div class="d-flex justify-content-between align-items-center flex-wrap gap-2 mb-3">
+        <div>
+          <h5 class="fw-bold text-dark mb-0">Ringkasan Dashboard Admin</h5>
+          <small class="text-muted">Data valid dari penyimpanan Google Drive &amp; database pengamatan MD2</small>
+        </div>
+        <span class="badge bg-success bg-opacity-10 text-success border border-success-subtle rounded-pill px-3 py-2" id="dbSyncPill">
+          Sinkronisasi Database
+        </span>
+      </div>
+
+      <!-- 4 KARTU RINGKASAN -->
+      <div class="row g-3 mb-4">
+        <div class="col-sm-6 col-xl-3">
+          <div class="kpi-tile d-flex flex-column justify-content-between">
+            <div class="d-flex justify-content-between align-items-start gap-2">
+              <div>
+                <div class="text-muted small fw-semibold">Data Masuk Hari Ini</div>
+                <h2 class="fw-bold text-success mb-0 mt-1" id="homeTodayCount">0</h2>
+              </div>
+              <div class="kpi-icon-box bg-success bg-opacity-10 text-success">
+                <i class="fa-solid fa-calendar-check"></i>
+              </div>
             </div>
-            <h6 class="fw-bold mb-2">Form Distribusi Buah MD2</h6>
-            <p class="text-muted small mb-0">Input data distribusi buah MD2 langsung oleh Mandor lapangan.</p>
+            <small class="text-muted mt-2">Seluruh data masuk hari ini (2 menu)</small>
           </div>
         </div>
-        <div class="col-md-6 col-lg-3">
-          <div class="choice-card text-center" onclick="openFormPage('destructive')">
-            <div class="icon-ring bg-warning bg-opacity-15 text-warning-emphasis">
-              <i class="fa-solid fa-seedling fa-2x"></i>
+
+        <div class="col-sm-6 col-xl-3">
+          <div class="kpi-tile d-flex flex-column justify-content-between">
+            <div class="d-flex justify-content-between align-items-start gap-2">
+              <div>
+                <div class="text-muted small fw-semibold">Semua Data Penyimpanan</div>
+                <h2 class="fw-bold text-primary mb-0 mt-1" id="homeTotalAllCount">0</h2>
+              </div>
+              <div class="kpi-icon-box bg-primary bg-opacity-10 text-primary">
+                <i class="fa-solid fa-database"></i>
+              </div>
             </div>
-            <h6 class="fw-bold mb-2">Destructive Generative (Panen)</h6>
-            <p class="text-muted small mb-0">Input data pengamatan destructive saat panen.</p>
+            <small class="text-muted mt-2" id="homeTotalSampleRows">0 total baris sampel tersimpan</small>
           </div>
         </div>
-        <div class="col-md-6 col-lg-3">
-          <div class="choice-card text-center" onclick="openEditPage()">
-            <div class="icon-ring bg-info bg-opacity-15 text-info-emphasis">
-              <i class="fa-solid fa-pen-to-square fa-2x"></i>
+
+        <div class="col-sm-6 col-xl-3">
+          <div class="kpi-tile d-flex flex-column justify-content-between">
+            <div class="d-flex justify-content-between align-items-start gap-2">
+              <div>
+                <div class="text-muted small fw-semibold">Besar Penyimpanan</div>
+                <h3 class="fw-bold text-dark mb-0 mt-1" id="homeStorageTotal">0 KB</h3>
+              </div>
+              <div class="kpi-icon-box bg-info bg-opacity-15 text-info-emphasis">
+                <i class="fa-solid fa-hard-drive"></i>
+              </div>
             </div>
-            <h6 class="fw-bold mb-2">Koreksi / Edit Data</h6>
-            <p class="text-muted small mb-0">Cari lokasi &amp; tanggal data terkirim lalu perbaiki angka yang salah.</p>
+            <small class="text-muted mt-2" id="homeStorageDetail">MD2: 0 KB • Panen: 0 KB</small>
           </div>
         </div>
-        <div class="col-md-6 col-lg-3">
-          <div class="choice-card text-center" onclick="showView('viewAdminLogin')">
-            <div class="icon-ring bg-primary bg-opacity-10 text-primary">
-              <i class="fa-solid fa-user-shield fa-2x"></i>
+
+        <div class="col-sm-6 col-xl-3">
+          <div class="kpi-tile d-flex flex-column justify-content-between">
+            <div class="text-muted small fw-semibold mb-2">Jumlah Data Masing-Masing Menu</div>
+            <div class="d-flex justify-content-between align-items-center py-1 border-bottom">
+              <span class="small fw-semibold text-dark">Distribusi Buah MD2</span>
+              <span class="badge bg-success rounded-pill px-3" id="homeDistCount">0</span>
             </div>
-            <h6 class="fw-bold mb-2">Login Admin</h6>
-            <p class="text-muted small mb-0">Kelola riwayat, ubah header, unduh Excel &amp; hapus data.</p>
+            <div class="d-flex justify-content-between align-items-center pt-2">
+              <span class="small fw-semibold text-dark">Destructive Generative (Panen)</span>
+              <span class="badge bg-dark rounded-pill px-3" id="homeDestCount">0</span>
+            </div>
           </div>
         </div>
       </div>
+
+      <!-- JAM BESAR + KALENDER + GRAFIK -->
+      <div class="row g-3 mb-4">
+        <div class="col-lg-4 d-flex flex-column gap-3">
+          <div class="clock-hero-card">
+            <div class="small text-white-50 fw-semibold"><i class="fa-regular fa-clock me-1"></i> Waktu Sistem Aktif</div>
+            <div class="clock-big-time mt-1" id="bigClockTime">00.00.00</div>
+            <div class="clock-sub-date" id="bigClockDate">-</div>
+          </div>
+
+          <div class="panel-card p-3">
+            <div class="d-flex justify-content-between align-items-center mb-2">
+              <div>
+                <h6 class="fw-bold mb-0" style="font-size: 14px;"><i class="fa-solid fa-calendar-days text-success me-1"></i> Kalender Aktivitas</h6>
+                <small class="text-muted" style="font-size: 11px;" id="homeCalLabel">-</small>
+              </div>
+              <div class="d-flex align-items-center gap-1">
+                <button type="button" class="btn btn-sm btn-light border rounded-circle" style="width:28px;height:28px;padding:0;" onclick="shiftHomeCalendar(-1)">
+                  <i class="fa-solid fa-chevron-left" style="font-size:10px;"></i>
+                </button>
+                <button type="button" class="btn btn-sm btn-light border rounded-circle" style="width:28px;height:28px;padding:0;" onclick="shiftHomeCalendar(1)">
+                  <i class="fa-solid fa-chevron-right" style="font-size:10px;"></i>
+                </button>
+              </div>
+            </div>
+
+            <div class="cal-box">
+              <div class="cal-grid-7 mb-1">
+                <div class="cal-head-day">Min</div><div class="cal-head-day">Sen</div><div class="cal-head-day">Sel</div>
+                <div class="cal-head-day">Rab</div><div class="cal-head-day">Kam</div><div class="cal-head-day">Jum</div><div class="cal-head-day">Sab</div>
+              </div>
+              <div class="cal-grid-7" id="homeCalDays"></div>
+            </div>
+
+            <div class="d-flex justify-content-between align-items-center mt-2 pt-1">
+              <span class="badge bg-primary bg-opacity-10 text-primary rounded-pill px-2 py-1" style="font-size: 11px;" id="homeSelectedDateLabel">
+                Semua Tanggal
+              </span>
+              <button type="button" class="btn btn-link btn-sm text-decoration-none p-0 fw-semibold" style="font-size: 11.5px;" onclick="clearHomeCalendarDate()">
+                Reset Tanggal
+              </button>
+            </div>
+          </div>
+        </div>
+
+        <div class="col-lg-8">
+          <div class="panel-card p-3 p-md-4 h-100 d-flex flex-column justify-content-between">
+            <div>
+              <div class="d-flex justify-content-between align-items-center flex-wrap gap-2 mb-3">
+                <div>
+                  <h6 class="fw-bold mb-0"><i class="fa-solid fa-chart-column text-primary me-2"></i>Grafik Perbandingan &amp; Volume Data per Menu</h6>
+                  <small class="text-muted">Berdasarkan data aktual yang tersimpan di Google Drive</small>
+                </div>
+                <span class="badge bg-light text-dark border px-3 py-2" id="homeChartScopeBadge">Keseluruhan Penyimpanan</span>
+              </div>
+
+              <div class="row g-3">
+                <div class="col-md-5">
+                  <div class="p-3 rounded-4 bg-light border h-100">
+                    <div class="small fw-bold text-dark mb-1">Distribusi Sesi per Menu</div>
+                    <div class="small text-muted mb-2" style="font-size: 11px;">Jumlah pengamatan tersimpan</div>
+                    <div class="chart-frame"><canvas id="homeMenuDonutCanvas"></canvas></div>
+                  </div>
+                </div>
+                <div class="col-md-7">
+                  <div class="p-3 rounded-4 bg-light border h-100">
+                    <div class="small fw-bold text-dark mb-1">Jumlah Baris Sampel per Sesi Terbaru</div>
+                    <div class="small text-muted mb-2" style="font-size: 11px;">Data valid dari database Distribusi &amp; Destructive</div>
+                    <div class="chart-frame"><canvas id="homeRowsBarCanvas"></canvas></div>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- RIWAYAT AKTIVITAS VALID DARI DATABASE -->
+      <div class="panel-card">
+        <div class="p-3 p-md-4 border-bottom d-flex justify-content-between align-items-center flex-wrap gap-2">
+          <div>
+            <h6 class="fw-bold mb-0"><i class="fa-solid fa-list-check text-success me-2"></i>Riwayat Aktivitas Database</h6>
+            <small class="text-muted" id="homeActivitySubtitle">Menampilkan catatan input valid dari Google Drive</small>
+          </div>
+          <span class="badge bg-primary rounded-pill px-3 py-2" id="homeActivityCountBadge">0 aktivitas</span>
+        </div>
+
+        <div class="table-responsive">
+          <table class="table table-hover align-middle mb-0" style="font-size: 13px;">
+            <thead class="table-light">
+              <tr>
+                <th class="ps-4">Waktu Input</th>
+                <th>Menu Pengamatan</th>
+                <th>Lokasi</th>
+                <th>Tgl Pengamatan</th>
+                <th>Percobaan</th>
+                <th class="text-end pe-4">Jumlah Baris</th>
+              </tr>
+            </thead>
+            <tbody id="homeActivityTableBody"></tbody>
+          </table>
+        </div>
+      </div>
     </div>
+
+    <!-- WADAH FILE TERPISAH (AdminDistribusi / AdminDestructive) -->
+    <div id="adminSubPageView" style="display: none;"></div>
   </div>
 </div>
 
-<!-- 2. HALAMAN LOGIN ADMIN -->
-<div id="viewAdminLogin" class="hidden container px-3">
-  <div class="card stat-card mx-auto" style="max-width: 410px; margin-top: 85px; border-radius: 20px;">
-    <div class="card-body p-4 p-md-5">
-      <div class="text-center mb-4">
-        <div class="icon-ring bg-primary bg-opacity-10 text-primary mb-2" style="width: 58px; height: 58px;">
-          <i class="fa-solid fa-lock fa-lg"></i>
-        </div>
-        <h5 class="fw-bold mb-1">Login Admin</h5>
-        <p class="text-muted small mb-0">Masuk ke panel pengelola data MD2</p>
-      </div>
-      <div class="mb-3">
-        <label class="form-label small fw-bold">Username</label>
-        <input type="text" id="adminUser" class="form-control rounded-3" placeholder="Masukkan username">
-      </div>
-      <div class="mb-4">
-        <label class="form-label small fw-bold">Password</label>
-        <input type="password" id="adminPass" class="form-control rounded-3" placeholder="Masukkan password" onkeypress="if(event.key==='Enter') doAdminLogin()">
-      </div>
-      <button type="button" class="btn btn-primary w-100 rounded-pill fw-bold py-2 mb-2 shadow-sm" onclick="doAdminLogin()">Masuk Dashboard</button>
-      <button type="button" class="btn btn-outline-secondary w-100 rounded-pill btn-sm" onclick="showView('viewLanding')">Kembali ke Halaman Awal</button>
-    </div>
-  </div>
-</div>
-
-<!-- 3. WADAH HALAMAN DINAMIS -->
-<div id="viewDynamic" class="hidden">
-  <div id="dynamicPageHost"></div>
-</div>
-
-<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
 <script>
-  const pageCache = {};
-  let currentLoadedPage = '';
+  var homeDistBundle = null;
+  var homeDestBundle = null;
+  var homeClockInterval = null;
+  var homeCalYear = new Date().getFullYear();
+  var homeCalMonth = new Date().getMonth();
+  var homeSelectedIsoDate = '';
+  var homeDonutChart = null;
+  var homeBarChart = null;
 
-  function showLoader(show, text = 'Memproses data...') {
-    document.getElementById('loaderText').innerText = text;
-    document.getElementById('loader').classList.toggle('hidden', !show);
+  function formatSizeLabel(bytes) {
+    const n = Number(bytes) || 0;
+    if (n <= 0) return '0 KB';
+    if (n < 1024) return `${n} B`;
+    if (n < 1024 * 1024) return `${(n / 1024).toFixed(1)} KB`;
+    return `${(n / (1024 * 1024)).toFixed(2)} MB`;
   }
 
-  function handleServerError(err) {
-    showLoader(false);
-    alert('Terjadi kesalahan koneksi/server: ' + (err && err.message ? err.message : err));
+  function safeText(v) {
+    return String(v || '').replace(/&/g, '&amp;').replace(/"/g, '&quot;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
   }
 
-  function showView(viewId) {
-    ['viewLanding', 'viewAdminLogin', 'viewDynamic'].forEach(id => {
-      const el = document.getElementById(id);
-      if (el) el.classList.add('hidden');
-    });
-    const targetId = viewId === 'viewAdminDashboard' ? 'viewDynamic' : viewId;
-    const target = document.getElementById(targetId);
-    if (target) target.classList.remove('hidden');
-  }
-
-  function cleanDateText(val) {
+  function toIsoDateStr(val) {
     if (!val) return '';
+    if (val instanceof Date && !isNaN(val.getTime())) {
+      return `${val.getFullYear()}-${String(val.getMonth() + 1).padStart(2, '0')}-${String(val.getDate()).padStart(2, '0')}`;
+    }
     const s = String(val).trim();
-    if (s.includes('T')) return s.split('T')[0];
-    return s;
+    if (/^\d{4}-\d{2}-\d{2}/.test(s)) return s.substring(0, 10);
+    const dmy = s.match(/^(\d{2})-(\d{2})-(\d{4})$/);
+    if (dmy) return `${dmy[3]}-${dmy[2]}-${dmy[1]}`;
+    return '';
   }
 
-  function executeInlineScripts(container) {
-    const scripts = container.querySelectorAll('script');
-    scripts.forEach(oldScript => {
-      const newScript = document.createElement('script');
-      if (oldScript.src) {
-        newScript.src = oldScript.src;
-      } else {
-        newScript.textContent = oldScript.textContent;
+  function getLocalTodayIso() {
+    const now = new Date();
+    return `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, '0')}-${String(now.getDate()).padStart(2, '0')}`;
+  }
+
+  function startBigClock() {
+    if (homeClockInterval) clearInterval(homeClockInterval);
+    const hari = ['Minggu', 'Senin', 'Selasa', 'Rabu', 'Kamis', 'Jumat', 'Sabtu'];
+    const bulan = ['Januari', 'Februari', 'Maret', 'April', 'Mei', 'Juni', 'Juli', 'Agustus', 'September', 'Oktober', 'November', 'Desember'];
+    const pad = n => String(n).padStart(2, '0');
+
+    const renderNow = () => {
+      const now = new Date();
+      const tEl = document.getElementById('bigClockTime');
+      const dEl = document.getElementById('bigClockDate');
+      if (tEl) tEl.innerText = `${pad(now.getHours())}.${pad(now.getMinutes())}.${pad(now.getSeconds())} WIB`;
+      if (dEl) dEl.innerText = `${hari[now.getDay()]}, ${pad(now.getDate())} ${bulan[now.getMonth()]} ${now.getFullYear()}`;
+    };
+
+    renderNow();
+    homeClockInterval = setInterval(renderNow, 1000);
+  }
+
+  function getCombinedActivities() {
+    const dList = (homeDistBundle && Array.isArray(homeDistBundle.submissions)) ? homeDistBundle.submissions : [];
+    const pList = (homeDestBundle && Array.isArray(homeDestBundle.submissions)) ? homeDestBundle.submissions : [];
+
+    const mappedDist = dList.map(item => Object.assign({}, item, {
+      _menuKey: 'distribusi',
+      _menuLabel: 'PENGAMATAN DISTRIBUSI BUAH MD2',
+      _badgeClass: 'bg-success',
+      _isoDate: toIsoDateStr(item.tglPengamatan || item.timestamp)
+    }));
+
+    const mappedDest = pList.map(item => Object.assign({}, item, {
+      _menuKey: 'destructive',
+      _menuLabel: 'PENGAMATAN DESTRUCTIVE GENERATIVE (SAAT PANEN)',
+      _badgeClass: 'bg-dark',
+      _isoDate: toIsoDateStr(item.tglPengamatan || item.timestamp)
+    }));
+
+    return mappedDist.concat(mappedDest).sort((a, b) => String(b.timestamp || '').localeCompare(String(a.timestamp || '')));
+  }
+
+  function renderHomeCalendar() {
+    const bulan = ['Januari', 'Februari', 'Maret', 'April', 'Mei', 'Juni', 'Juli', 'Agustus', 'September', 'Oktober', 'November', 'Desember'];
+    const lbl = document.getElementById('homeCalLabel');
+    const grid = document.getElementById('homeCalDays');
+    if (!lbl || !grid) return;
+
+    lbl.innerText = `${bulan[homeCalMonth]} ${homeCalYear}`;
+    const acts = getCombinedActivities();
+    const activeDates = new Set(acts.map(x => x._isoDate).filter(Boolean));
+    const firstDow = new Date(homeCalYear, homeCalMonth, 1).getDay();
+    const totalDays = new Date(homeCalYear, homeCalMonth + 1, 0).getDate();
+
+    let html = '';
+    for (let i = 0; i < firstDow; i++) html += '<div class="cal-cell-btn empty"></div>';
+    for (let d = 1; d <= totalDays; d++) {
+      const iso = `${homeCalYear}-${String(homeCalMonth + 1).padStart(2, '0')}-${String(d).padStart(2, '0')}`;
+      const hasEntry = activeDates.has(iso);
+      const isSel = homeSelectedIsoDate === iso;
+      html += `<button type="button" class="cal-cell-btn ${hasEntry ? 'has-entry' : ''} ${isSel ? 'selected' : ''}" onclick="toggleHomeCalendarDate('${iso}')">${d}</button>`;
+    }
+    grid.innerHTML = html;
+  }
+
+  function shiftHomeCalendar(step) {
+    homeCalMonth += step;
+    if (homeCalMonth < 0) { homeCalMonth = 11; homeCalYear--; }
+    else if (homeCalMonth > 11) { homeCalMonth = 0; homeCalYear++; }
+    renderHomeCalendar();
+  }
+
+  function toggleHomeCalendarDate(iso) {
+    homeSelectedIsoDate = homeSelectedIsoDate === iso ? '' : iso;
+    updateSelectedDateBadge();
+    renderHomeCalendar();
+    renderHomeActivitiesAndCharts();
+  }
+
+  function clearHomeCalendarDate() {
+    homeSelectedIsoDate = '';
+    updateSelectedDateBadge();
+    renderHomeCalendar();
+    renderHomeActivitiesAndCharts();
+  }
+
+  function updateSelectedDateBadge() {
+    const el = document.getElementById('homeSelectedDateLabel');
+    const scopeEl = document.getElementById('homeChartScopeBadge');
+    if (!homeSelectedIsoDate) {
+      if (el) el.innerText = 'Semua Tanggal';
+      if (scopeEl) scopeEl.innerText = 'Keseluruhan Penyimpanan';
+      return;
+    }
+    const [y, m, d] = homeSelectedIsoDate.split('-');
+    if (el) el.innerText = `Tanggal: ${d}-${m}-${y}`;
+    if (scopeEl) scopeEl.innerText = `Filter: ${d}-${m}-${y}`;
+  }
+
+  function renderHomeActivitiesAndCharts() {
+    const allActs = getCombinedActivities();
+    const visibleActs = homeSelectedIsoDate
+      ? allActs.filter(x => x._isoDate === homeSelectedIsoDate || toIsoDateStr(x.timestamp) === homeSelectedIsoDate)
+      : allActs;
+
+    const dCount = visibleActs.filter(x => x._menuKey === 'distribusi').length;
+    const pCount = visibleActs.filter(x => x._menuKey === 'destructive').length;
+
+    document.getElementById('homeActivityCountBadge').innerText = `${visibleActs.length} aktivitas`;
+    document.getElementById('homeActivitySubtitle').innerText = homeSelectedIsoDate
+      ? `Catatan input valid pada tanggal ${homeSelectedIsoDate}`
+      : 'Menampilkan seluruh catatan input valid dari Google Drive';
+
+    const tbody = document.getElementById('homeActivityTableBody');
+    tbody.innerHTML = '';
+
+    if (visibleActs.length === 0) {
+      tbody.innerHTML = '<tr><td colspan="6" class="text-center py-4 text-muted">Belum ada catatan aktivitas di database untuk filter ini.</td></tr>';
+    } else {
+      visibleActs.slice(0, 15).forEach(act => {
+        const tr = document.createElement('tr');
+        tr.innerHTML = `
+          <td class="ps-4 text-nowrap">${safeText(act.timestamp || '-')}</td>
+          <td><span class="badge ${act._badgeClass} rounded-pill px-3">${safeText(act._menuLabel)}</span></td>
+          <td class="fw-bold text-dark">${safeText(act.lokasi || '-')}</td>
+          <td>${safeText(cleanDateText(act.tglPengamatan) || '-')}</td>
+          <td>${safeText(act.percobaan || '-')}</td>
+          <td class="text-end pe-4"><span class="badge bg-light text-dark border rounded-pill px-3">${Number(act.totalBaris) || 0} baris</span></td>
+        `;
+        tbody.appendChild(tr);
+      });
+    }
+
+    if (typeof Chart !== 'undefined') {
+      const donutCanvas = document.getElementById('homeMenuDonutCanvas');
+      const barCanvas = document.getElementById('homeRowsBarCanvas');
+      if (homeDonutChart) homeDonutChart.destroy();
+      if (homeBarChart) homeBarChart.destroy();
+
+      if (donutCanvas) {
+        homeDonutChart = new Chart(donutCanvas.getContext('2d'), {
+          type: 'doughnut',
+          data: {
+            labels: ['Distribusi Buah MD2', 'Destructive Generative (Panen)'],
+            datasets: [{
+              data: (dCount + pCount) > 0 ? [dCount, pCount] : [0, 0],
+              backgroundColor: ['#16a34a', '#0f172a'],
+              borderWidth: 2,
+              borderColor: '#ffffff'
+            }]
+          },
+          options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            cutout: '62%',
+            plugins: { legend: { position: 'bottom', labels: { boxWidth: 11, font: { size: 11 } } } }
+          }
+        });
       }
-      document.body.appendChild(newScript);
-      oldScript.remove();
-    });
-  }
 
-  function mountHtmlToHost(pageName, html, forceRemount = false) {
-    const host = document.getElementById('dynamicPageHost');
-    if (forceRemount || currentLoadedPage !== pageName) {
-      host.innerHTML = html;
-      executeInlineScripts(host);
-      currentLoadedPage = pageName;
-    }
-    showView('viewDynamic');
-  }
-
-  function openFormPage(formType) {
-    const isDestructive = formType === 'destructive';
-    const pageName = isDestructive ? 'FormDestructivePanen' : 'FormInputDistribusi';
-    showLoader(true, 'Memuat formulir terbaru...');
-
-    const pagePromise = new Promise((resolve, reject) => {
-      if (pageCache[pageName]) return resolve(pageCache[pageName]);
-      google.script.run
-        .withFailureHandler(reject)
-        .withSuccessHandler(html => {
-          pageCache[pageName] = html;
-          resolve(html);
-        })
-        .getPageContent(pageName);
-    });
-
-    const settingsPromise = new Promise((resolve, reject) => {
-      google.script.run
-        .withFailureHandler(reject)
-        .withSuccessHandler(resolve)
-        .getDocSettings(formType);
-    });
-
-    Promise.all([pagePromise, settingsPromise])
-      .then(([html, settings]) => {
-        mountHtmlToHost(pageName, html);
-        if (isDestructive && typeof initDestructiveForm === 'function') {
-          initDestructiveForm(settings);
-        } else if (!isDestructive && typeof initMandorForm === 'function') {
-          initMandorForm(settings);
-        } else {
-          showLoader(false);
-        }
-      })
-      .catch(handleServerError);
-  }
-
-  function enterAdminViewInstant(html, bundle) {
-    mountHtmlToHost('Admin', html, true);
-    showLoader(false);
-
-    if (typeof loadAdminOverview === 'function') {
-      loadAdminOverview(bundle || null);
-    } else if (typeof loadAdminDashboard === 'function') {
-      loadAdminDashboard();
+      if (barCanvas) {
+        const chartSeries = visibleActs.slice(0, 8).reverse();
+        homeBarChart = new Chart(barCanvas.getContext('2d'), {
+          type: 'bar',
+          data: {
+            labels: chartSeries.length > 0
+              ? chartSeries.map(x => `${x.lokasi || '-'} (${cleanDateText(x.tglPengamatan) || '-'})`)
+              : ['Belum ada data'],
+            datasets: [{
+              label: 'Baris Sampel',
+              data: chartSeries.length > 0 ? chartSeries.map(x => Number(x.totalBaris) || 0) : [0],
+              backgroundColor: chartSeries.length > 0
+                ? chartSeries.map(x => x._menuKey === 'destructive' ? 'rgba(15, 23, 42, 0.82)' : 'rgba(22, 163, 74, 0.82)')
+                : ['#cbd5e1'],
+              borderRadius: 6
+            }]
+          },
+          options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            plugins: { legend: { display: false } },
+            scales: {
+              x: { ticks: { maxRotation: 25, font: { size: 10.5 } } },
+              y: { beginAtZero: true, ticks: { font: { size: 11 } } }
+            }
+          }
+        });
+      }
     }
   }
 
-  function doAdminLogin() {
-    const u = document.getElementById('adminUser').value.trim();
-    const p = document.getElementById('adminPass').value.trim();
-    if (!u || !p) return alert('Silakan isi username dan password terlebih dahulu.');
+  function refreshDashboardSummaryCards() {
+    const dSubs = (homeDistBundle && Array.isArray(homeDistBundle.submissions)) ? homeDistBundle.submissions : [];
+    const pSubs = (homeDestBundle && Array.isArray(homeDestBundle.submissions)) ? homeDestBundle.submissions : [];
 
-    showLoader(true, 'Masuk...');
+    const todayIso = getLocalTodayIso();
+    const calcToday = (bundle, list) => {
+      const fromServer = Number(bundle && bundle.totalToday) || 0;
+      const fromLocal = list.filter(x => toIsoDateStr(x.tglPengamatan) === todayIso || toIsoDateStr(x.timestamp) === todayIso).length;
+      return Math.max(fromServer, fromLocal);
+    };
 
-    google.script.run
-      .withFailureHandler(handleServerError)
-      .withSuccessHandler(function(authRes) {
-        if (!authRes || !authRes.success) {
-          showLoader(false);
-          return alert(authRes && authRes.message ? authRes.message : 'Username atau password salah!');
-        }
+    const todayTotal = calcToday(homeDistBundle, dSubs) + calcToday(homeDestBundle, pSubs);
+    const allTotal = dSubs.length + pSubs.length;
+    const rowsTotal = dSubs.reduce((a, b) => a + (Number(b.totalBaris) || 0), 0)
+      + pSubs.reduce((a, b) => a + (Number(b.totalBaris) || 0), 0);
 
-        if (pageCache['Admin']) {
-          enterAdminViewInstant(pageCache['Admin'], authRes.bundle || null);
-          return;
-        }
+    const dBytes = Number(homeDistBundle && homeDistBundle.storageBytes) || 0;
+    const pBytes = Number(homeDestBundle && homeDestBundle.storageBytes) || 0;
+    const sumBytes = dBytes + pBytes;
 
-        google.script.run
-          .withFailureHandler(handleServerError)
-          .withSuccessHandler(function(html) {
-            pageCache['Admin'] = html;
-            enterAdminViewInstant(html, authRes.bundle || null);
-          })
-          .getPageContent('Admin');
-      })
-      .loginAndGetDashboard(u, p, 'distribusi');
+    document.getElementById('homeTodayCount').innerText = todayTotal;
+    document.getElementById('homeTotalAllCount').innerText = allTotal;
+    document.getElementById('homeTotalSampleRows').innerText = `${rowsTotal} total baris sampel tersimpan`;
+    document.getElementById('homeDistCount').innerText = dSubs.length;
+    document.getElementById('homeDestCount').innerText = pSubs.length;
+
+    document.getElementById('homeStorageTotal').innerText = formatSizeLabel(sumBytes);
+    document.getElementById('homeStorageDetail').innerText =
+      `MD2: ${formatSizeLabel(dBytes)} • Panen: ${formatSizeLabel(pBytes)}`;
+
+    renderHomeCalendar();
+    renderHomeActivitiesAndCharts();
   }
 
-  function openEditPage() {
-    showLoader(true, 'Memuat halaman koreksi data...');
-    const pageName = 'EditData';
+  function setMenuTabActive(tabName) {
+    document.getElementById('menuTabDashboard').classList.toggle('active', tabName === 'dashboard');
+    document.getElementById('menuTabDistribusi').classList.toggle('active', tabName === 'distribusi');
+    document.getElementById('menuTabDestructive').classList.toggle('active', tabName === 'destructive');
 
-    const pagePromise = new Promise((resolve, reject) => {
-      if (pageCache[pageName]) return resolve(pageCache[pageName]);
+    const homeBox = document.getElementById('adminHomeContent');
+    const subBox = document.getElementById('adminSubPageView');
+    if (tabName === 'dashboard') {
+      homeBox.style.display = 'block';
+      subBox.style.display = 'none';
+      refreshDashboardSummaryCards();
+    } else {
+      homeBox.style.display = 'none';
+      subBox.style.display = 'block';
+    }
+  }
+
+  function loadAdminDashboard() {
+    if (typeof showLoader === 'function') showLoader(false);
+    startBigClock();
+    setMenuTabActive('dashboard');
+    refreshDashboardSummaryCards();
+
+    const syncPill = document.getElementById('dbSyncPill');
+    if (syncPill) syncPill.innerText = 'Memuat dari Drive...';
+
+    if (typeof google !== 'undefined' && google.script && google.script.run) {
+      let completed = 0;
+      const doneStep = () => {
+        completed++;
+        refreshDashboardSummaryCards();
+        if (completed >= 2 && syncPill) syncPill.innerText = 'Terhubung Google Drive';
+      };
+
       google.script.run
-        .withFailureHandler(reject)
-        .withSuccessHandler(html => {
-          pageCache[pageName] = html;
-          resolve(html);
+        .withSuccessHandler(function(bundle) {
+          homeDistBundle = bundle || null;
+          doneStep();
         })
-        .getPageContent(pageName);
-    });
+        .getDashboardBundle('distribusi', false);
 
-    const initialListPromise = new Promise((resolve, reject) => {
       google.script.run
-        .withFailureHandler(reject)
-        .withSuccessHandler(resolve)
-        .searchSubmissionsForEdit('distribusi', '');
-    });
+        .withSuccessHandler(function(bundle) {
+          homeDestBundle = bundle || null;
+          doneStep();
+        })
+        .getDashboardBundle('destructive', false);
+    }
+  }
 
-    Promise.all([pagePromise, initialListPromise])
-      .then(([html, res]) => {
-        mountHtmlToHost(pageName, html);
-        if (typeof initEditPage === 'function') {
-          initEditPage('distribusi', res && res.items ? res.items : []);
-        }
-        showLoader(false);
-      })
-      .catch(handleServerError);
+  function openAdminTab(tabName) {
+    if (tabName === 'dashboard') {
+      setMenuTabActive('dashboard');
+      return;
+    }
+
+    setMenuTabActive(tabName);
+    const isDest = tabName === 'destructive';
+    const fileName = isDest ? 'AdminDestructive' : 'AdminDistribusi';
+    const subBox = document.getElementById('adminSubPageView');
+    const cachedBundle = isDest ? homeDestBundle : homeDistBundle;
+
+    if (typeof showLoader === 'function') showLoader(true, 'Membuka modul...');
+
+    if (typeof google !== 'undefined' && google.script && google.script.run) {
+      google.script.run
+        .withFailureHandler(handleServerError)
+        .withSuccessHandler(function(html) {
+          subBox.innerHTML = html;
+          Array.from(subBox.querySelectorAll('script')).forEach(function(oldScript) {
+            var s = document.createElement('script');
+            s.textContent = oldScript.textContent;
+            oldScript.replaceWith(s);
+          });
+
+          const initMod = (b) => {
+            if (isDest && typeof initDestructiveModule === 'function') {
+              initDestructiveModule(b);
+            } else if (!isDest && typeof initDistribusiModule === 'function') {
+              initDistribusiModule(b);
+            }
+            if (typeof showLoader === 'function') showLoader(false);
+          };
+
+          if (cachedBundle) {
+            initMod(cachedBundle);
+          } else {
+            google.script.run
+              .withFailureHandler(handleServerError)
+              .withSuccessHandler(function(b) {
+                if (isDest) homeDestBundle = b;
+                else homeDistBundle = b;
+                initMod(b);
+              })
+              .getDashboardBundle(tabName, false);
+          }
+        })
+        .getAdminSubPageHtml(fileName);
+    } else if (typeof showLoader === 'function') {
+      showLoader(false);
+    }
+  }
+
+  function exitAdminPage() {
+    if (homeClockInterval) {
+      clearInterval(homeClockInterval);
+      homeClockInterval = null;
+    }
+    if (typeof showView === 'function') showView('viewLanding');
   }
 </script>
-</body>
-</html>
+</div>
