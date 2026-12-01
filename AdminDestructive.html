@@ -1,0 +1,1454 @@
+<div id="moduleDestructive">
+<style>
+  .ui-card {
+    background: #ffffff;
+    border: 1px solid #e2e8f0;
+    border-radius: 18px;
+    box-shadow: 0 8px 24px rgba(15, 23, 42, 0.04);
+  }
+
+  .kpi-box {
+    background: #ffffff;
+    border: 1px solid #e2e8f0;
+    border-radius: 18px;
+    padding: 20px;
+    box-shadow: 0 8px 24px rgba(15, 23, 42, 0.04);
+    height: 100%;
+    transition: transform 0.2s ease, box-shadow 0.2s ease;
+  }
+
+  .kpi-box:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 12px 28px rgba(15, 23, 42, 0.07);
+  }
+
+  .kpi-icon {
+    width: 44px;
+    height: 44px;
+    border-radius: 13px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 18px;
+  }
+
+  .cal-clock-label {
+    font-size: 11.5px;
+    font-weight: 700;
+    color: #0f172a;
+    background: #f0fdf4;
+    border: 1px solid #bbf7d0;
+    border-radius: 999px;
+    padding: 4px 10px;
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    white-space: nowrap;
+  }
+
+  .cal-wrapper {
+    background: #f8fafc;
+    border: 1px solid #e2e8f0;
+    border-radius: 14px;
+    padding: 10px 10px 8px;
+  }
+
+  .cal-header-title {
+    font-weight: 700;
+    font-size: 13px;
+    color: #0f172a;
+    min-width: 112px;
+    text-align: center;
+  }
+
+  .cal-grid {
+    display: grid;
+    grid-template-columns: repeat(7, minmax(0, 1fr));
+    gap: 3px;
+    text-align: center;
+  }
+
+  .cal-dow {
+    font-size: 10.5px;
+    font-weight: 700;
+    color: #64748b;
+    padding: 3px 0;
+  }
+
+  .cal-day {
+    height: 31px;
+    width: 100%;
+    padding: 0;
+    border: 1px solid transparent;
+    border-radius: 8px;
+    background: #ffffff;
+    font-size: 12px;
+    font-weight: 600;
+    color: #334155;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    position: relative;
+    cursor: pointer;
+    transition: all 0.14s ease;
+  }
+
+  .cal-day:hover:not(.empty) {
+    background: #eff6ff;
+    border-color: #93c5fd;
+    color: #1d4ed8;
+  }
+
+  .cal-day.empty {
+    background: transparent;
+    cursor: default;
+  }
+
+  .cal-day.has-data {
+    border-color: #bbf7d0;
+    background: #f0fdf4;
+    color: #15803d;
+    font-weight: 700;
+  }
+
+  .cal-day.has-data::after {
+    content: '';
+    width: 4px;
+    height: 4px;
+    border-radius: 50%;
+    background: #16a34a;
+    position: absolute;
+    bottom: 3px;
+  }
+
+  .cal-day.today-ring {
+    border-color: #16a34a;
+    box-shadow: inset 0 0 0 1px #16a34a;
+  }
+
+  .cal-day.active-date {
+    background: #2563eb !important;
+    border-color: #2563eb !important;
+    color: #ffffff !important;
+    box-shadow: 0 3px 8px rgba(37, 99, 235, 0.3);
+  }
+
+  .cal-day.active-date::after {
+    background: #ffffff;
+  }
+
+  .side-chart-wrap {
+    position: relative;
+    height: 175px;
+    width: 100%;
+  }
+
+  .mini-stat-pill {
+    background: #f8fafc;
+    border: 1px solid #e2e8f0;
+    border-radius: 12px;
+    padding: 9px 12px;
+  }
+
+  .chart-panel {
+    background: #f8fafc;
+    border: 1px solid #e2e8f0;
+    border-radius: 15px;
+    padding: 14px;
+    height: 100%;
+    transition: border-color 0.2s ease, background 0.2s ease;
+  }
+
+  .chart-panel:hover {
+    background: #ffffff;
+    border-color: #cbd5e1;
+  }
+
+  .chart-canvas-wrap {
+    position: relative;
+    height: 215px;
+    width: 100%;
+  }
+
+  .chart-canvas-wrap-sm {
+    position: relative;
+    height: 205px;
+    width: 100%;
+  }
+
+  .inspector-box {
+    background: linear-gradient(135deg, #f8fafc 0%, #f1f5f9 100%);
+    border: 1px solid #cbd5e1;
+    border-radius: 16px;
+    padding: 16px;
+  }
+
+  .metric-chip {
+    background: #ffffff;
+    border: 1px solid #e2e8f0;
+    border-radius: 12px;
+    padding: 10px 12px;
+    height: 100%;
+    transition: transform 0.15s ease, border-color 0.15s ease;
+  }
+
+  .metric-chip:hover {
+    transform: translateY(-2px);
+    border-color: #93c5fd;
+  }
+
+  .metric-chip-cat {
+    background: linear-gradient(180deg, #ffffff 0%, #f0fdf4 100%);
+    border-color: #bbf7d0;
+  }
+
+  .rnd-summary-card {
+    background: linear-gradient(135deg, #ffffff 0%, #f8fafc 100%);
+    border: 1px solid #dbeafe;
+    border-radius: 18px;
+    padding: 18px 20px;
+    box-shadow: 0 8px 24px rgba(15, 23, 42, 0.04);
+  }
+
+  .rnd-stage-box {
+    background: #ffffff;
+    border: 1px solid #e2e8f0;
+    border-radius: 14px;
+    padding: 14px 16px;
+    height: 100%;
+  }
+</style>
+
+<!-- KPI CARDS -->
+<div class="row g-3 mb-4">
+  <div class="col-md-4">
+    <div class="kpi-box d-flex justify-content-between align-items-center">
+      <div>
+        <div class="text-muted small fw-semibold">Data Masuk Hari Ini</div>
+        <h2 class="fw-bold mb-0 mt-1 text-success" id="destStatToday">0</h2>
+        <div class="text-muted mt-1" style="font-size: 11.5px;">Laporan lapangan hari ini</div>
+      </div>
+      <div class="kpi-icon bg-success bg-opacity-10 text-success">
+        <i class="fa-solid fa-calendar-check"></i>
+      </div>
+    </div>
+  </div>
+
+  <div class="col-md-4">
+    <div class="kpi-box d-flex justify-content-between align-items-center">
+      <div>
+        <div class="text-muted small fw-semibold">Total Keseluruhan Data</div>
+        <h2 class="fw-bold mb-0 mt-1 text-dark" id="destStatAll">0</h2>
+        <div class="text-muted mt-1" style="font-size: 11.5px;" id="destStatTotalRowsSub">0 total baris sampel</div>
+      </div>
+      <div class="kpi-icon bg-primary bg-opacity-10 text-primary">
+        <i class="fa-solid fa-database"></i>
+      </div>
+    </div>
+  </div>
+
+  <div class="col-md-4">
+    <div class="kpi-box d-flex flex-column justify-content-between">
+      <div>
+        <div class="text-muted small fw-semibold">Pengaturan Header Dokumen</div>
+        <div class="small text-dark fw-semibold mt-1" id="destDocHeaderSummary">Doc: F/RD/20 • Rev: - • Page: 1 of 1</div>
+      </div>
+      <button type="button" class="btn btn-outline-primary btn-sm rounded-pill fw-semibold mt-3" data-bs-toggle="modal" data-bs-target="#modalDestSettings">
+        <i class="fa-solid fa-sliders me-1"></i> Ubah Doc, Rev, Page &amp; Date
+      </button>
+    </div>
+  </div>
+</div>
+
+<!-- KOLOM KIRI & KOLOM KANAN -->
+<div class="row g-3 mb-4">
+  <div class="col-lg-4 d-flex flex-column gap-3">
+    <div class="ui-card p-3">
+      <div class="d-flex justify-content-between align-items-center gap-2 mb-2 pb-2 border-bottom flex-wrap">
+        <span class="cal-clock-label" id="destLiveClock">
+          <i class="fa-regular fa-clock text-success"></i> Memuat waktu...
+        </span>
+        <button type="button" class="btn btn-link btn-sm text-decoration-none p-0 fw-semibold" style="font-size: 11.5px;" onclick="destClearSelectedDate()">
+          Semua Tanggal
+        </button>
+      </div>
+
+      <div class="d-flex justify-content-between align-items-center mb-2">
+        <div>
+          <h6 class="fw-bold mb-0" style="font-size: 14px;"><i class="fa-solid fa-calendar-days text-primary me-1"></i>Kalender Pengamatan</h6>
+          <small class="text-muted" style="font-size: 11px;">Tanggal hijau menandakan ada data masuk</small>
+        </div>
+        <div class="d-flex align-items-center gap-1">
+          <button type="button" class="btn btn-sm btn-light border rounded-circle" style="width:27px;height:27px;padding:0;" onclick="destChangeCalendarMonth(-1)">
+            <i class="fa-solid fa-chevron-left" style="font-size:10px;"></i>
+          </button>
+          <span class="cal-header-title" id="destCalMonthLabel">-</span>
+          <button type="button" class="btn btn-sm btn-light border rounded-circle" style="width:27px;height:27px;padding:0;" onclick="destChangeCalendarMonth(1)">
+            <i class="fa-solid fa-chevron-right" style="font-size:10px;"></i>
+          </button>
+        </div>
+      </div>
+
+      <div class="cal-wrapper">
+        <div class="cal-grid mb-1">
+          <div class="cal-dow">Min</div><div class="cal-dow">Sen</div><div class="cal-dow">Sel</div>
+          <div class="cal-dow">Rab</div><div class="cal-dow">Kam</div><div class="cal-dow">Jum</div><div class="cal-dow">Sab</div>
+        </div>
+        <div class="cal-grid" id="destCalDaysGrid"></div>
+      </div>
+
+      <div class="mt-2 pt-1">
+        <span class="badge bg-primary bg-opacity-10 text-primary rounded-pill px-2 py-1 text-truncate" style="font-size: 11px;" id="destSelectedDateBadge">
+          Filter Tanggal: Keseluruhan Pemantauan
+        </span>
+      </div>
+    </div>
+
+    <div class="ui-card p-3">
+      <div class="d-flex justify-content-between align-items-center mb-1">
+        <div>
+          <h6 class="fw-bold mb-0" style="font-size: 13.5px;"><i class="fa-solid fa-ranking-star text-warning me-1"></i>Komparasi Antar Lokasi</h6>
+          <small class="text-muted" style="font-size: 11px;" id="destLocRankSubtitle">Rata-rata nilai per lokasi (klik batang)</small>
+        </div>
+        <span class="badge bg-light text-secondary border" style="font-size: 10px;">Interaktif</span>
+      </div>
+      <div class="side-chart-wrap">
+        <canvas id="destChartLocationRank"></canvas>
+      </div>
+    </div>
+
+    <div class="ui-card p-3 flex-grow-1 d-flex flex-column justify-content-between">
+      <div class="d-flex justify-content-between align-items-center mb-2">
+        <h6 class="fw-bold mb-0" style="font-size: 13.5px;"><i class="fa-solid fa-bolt text-success me-1"></i>Ringkasan Cepat Bulan Ini</h6>
+        <span class="text-muted" style="font-size: 11px;" id="destMonthPulsePeriod">-</span>
+      </div>
+      <div class="row g-2">
+        <div class="col-6"><div class="mini-stat-pill"><div class="text-muted" style="font-size: 10.5px;">Hari Aktif Input</div><div class="fw-bold text-dark" style="font-size: 15px;" id="destPulseActiveDays">0 hari</div></div></div>
+        <div class="col-6"><div class="mini-stat-pill"><div class="text-muted" style="font-size: 10.5px;">Rata-rata Baris/Form</div><div class="fw-bold text-primary" style="font-size: 15px;" id="destPulseAvgRows">0 baris</div></div></div>
+        <div class="col-6"><div class="mini-stat-pill"><div class="text-muted" style="font-size: 10.5px;">Lokasi Terbanyak</div><div class="fw-bold text-success text-truncate" style="font-size: 13.5px;" id="destPulseTopLocation">-</div></div></div>
+        <div class="col-6"><div class="mini-stat-pill"><div class="text-muted" style="font-size: 10.5px;">Total Lokasi Terdata</div><div class="fw-bold text-dark" style="font-size: 15px;" id="destPulseTotalLocations">0 lokasi</div></div></div>
+      </div>
+    </div>
+  </div>
+
+  <div class="col-lg-8">
+    <div class="ui-card p-3 p-md-4 h-100 d-flex flex-column justify-content-between">
+      <div>
+        <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3 pb-2 border-bottom">
+          <div>
+            <h6 class="fw-bold mb-0"><i class="fa-solid fa-chart-line text-success me-2"></i>Analisis Grafik &amp; Rata-Rata per Wilayah</h6>
+            <small class="text-muted" style="font-size: 11.5px;" id="destScopeSummaryText">Menampilkan keseluruhan pemantauan dari database aktif</small>
+          </div>
+
+          <div class="d-flex flex-wrap gap-2 align-items-center">
+            <div class="input-group input-group-sm" style="width: 195px;">
+              <span class="input-group-text bg-light border-end-0 rounded-start-pill"><i class="fa-solid fa-location-dot text-success"></i></span>
+              <input list="destLocationDatalist" id="destChartLocationInput" class="form-control border-start-0 rounded-end-pill" placeholder="Cari / pilih lokasi..." oninput="destHandleLocationChange()" onchange="destHandleLocationChange()">
+              <datalist id="destLocationDatalist"></datalist>
+            </div>
+
+            <select id="destDateScopeSelect" class="form-select form-select-sm rounded-pill" style="width: 215px;" onchange="destHandleDateScopeChange()">
+              <option value="ALL">Keseluruhan Pemantauan</option>
+            </select>
+
+            <button type="button" class="btn btn-sm btn-outline-secondary rounded-pill px-3" onclick="destResetFilter()">
+              Reset Filter
+            </button>
+          </div>
+        </div>
+
+        <div class="row g-3 mb-3">
+          <div class="col-md-6">
+            <div class="chart-panel">
+              <div class="d-flex justify-content-between align-items-center mb-1">
+                <span class="small fw-bold text-dark"><i class="fa-solid fa-bars-progress text-success me-1"></i>Volume Baris &amp; Tren Kumulatif</span>
+                <span class="badge bg-success bg-opacity-10 text-success" style="font-size: 10px;">Klik Batang</span>
+              </div>
+              <div class="small text-muted mb-2" style="font-size: 11px;">Jumlah baris per sesi (batang) &amp; akumulasi baris (garis).</div>
+              <div class="chart-canvas-wrap"><canvas id="destChartCount"></canvas></div>
+            </div>
+          </div>
+
+          <div class="col-md-6">
+            <div class="chart-panel">
+              <div class="d-flex justify-content-between align-items-center gap-1 mb-1">
+                <span class="small fw-bold text-dark"><i class="fa-solid fa-wave-square text-primary me-1"></i>Tren Rata-Rata Nilai</span>
+                <select id="destAvgMetricSelect" class="form-select form-select-sm py-0" style="width: auto; font-size: 11.5px;" onchange="destRenderCharts()"></select>
+              </div>
+              <div class="small text-muted mb-2" style="font-size: 11px;">Rata-rata metrik terpilih per sesi dibanding rata-rata keseluruhan.</div>
+              <div class="chart-canvas-wrap"><canvas id="destChartAvg"></canvas></div>
+            </div>
+          </div>
+        </div>
+
+        <div class="row g-3 mb-3">
+          <div class="col-md-7">
+            <div class="chart-panel">
+              <div class="d-flex justify-content-between align-items-center mb-1">
+                <span class="small fw-bold text-dark"><i class="fa-solid fa-bullseye me-1" style="color:#6366f1;"></i>Profil Karakteristik Multikolom (Radar)</span>
+                <span class="text-muted" style="font-size: 11px;" id="destRadarSubtitle">Perbandingan sampel vs rata-rata</span>
+              </div>
+              <div class="small text-muted mb-2" style="font-size: 11px;">Persentase relatif (100% = rata-rata pembanding; 0 bila kosong/non-angka).</div>
+              <div class="chart-canvas-wrap-sm"><canvas id="destChartRadar"></canvas></div>
+            </div>
+          </div>
+
+          <div class="col-md-5">
+            <div class="chart-panel">
+              <div class="d-flex justify-content-between align-items-center mb-1">
+                <span class="small fw-bold text-dark"><i class="fa-solid fa-chart-pie text-warning me-1"></i>Komposisi Kemasakan Buah</span>
+                <span class="text-muted" style="font-size: 11px;" id="destDonutSubtitle">Proporsi sampel</span>
+              </div>
+              <div class="small text-muted mb-2" style="font-size: 11px;">Sebaran kategori sesuai warna pada legenda grafik.</div>
+              <div class="chart-canvas-wrap-sm"><canvas id="destChartDonut"></canvas></div>
+              <div id="destDonutBreakdown" class="mt-2 pt-2 border-top small" style="font-size: 11px;"></div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="inspector-box">
+        <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-2">
+          <span class="fw-bold small text-primary" id="destInspectorTitle"><i class="fa-solid fa-circle-info me-1"></i> Rincian Data Keseluruhan</span>
+          <span class="badge bg-primary text-white rounded-pill px-3" id="destInspectorSubId">ALL</span>
+        </div>
+        <div class="row g-2" id="destInspectorMetricsGrid"></div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- KESIMPULAN SINGKAT R&D (MUNCUL SAAT LOKASI/TANGGAL/SESI DIPILIH, HILANG SAAT RESET FILTER) -->
+<div class="rnd-summary-card mb-4" id="destRndSummarySection" style="display: none;">
+  <div class="d-flex flex-wrap justify-content-between align-items-start gap-2 mb-3">
+    <div>
+      <span class="badge bg-primary bg-opacity-10 text-primary rounded-pill px-3 py-1 mb-2" style="font-size: 11px;">PENGAMATAN DESTRUCTIVE GENERATIVE (SAAT PANEN)</span>
+      <h6 class="fw-bold mb-1 text-dark" id="destRndTitle">Kesimpulan Singkat</h6>
+      <p class="text-muted small mb-0">
+        Pengamatan destructive saat panen mengukur pembagian biomassa tanaman nanas MD2 secara menyeluruh untuk menilai efisiensi penyerapan nutrisi ke buah, keseimbangan vegetatif-generatif, serta ketersediaan dan kualitas bibit.
+      </p>
+    </div>
+    <span class="badge bg-light text-dark border px-3 py-2" style="font-size: 11px;" id="destRndSnapshot">-</span>
+  </div>
+
+  <div class="row g-3">
+    <div class="col-md-6">
+      <div class="rnd-stage-box">
+        <div class="fw-bold small text-primary mb-2">1. Hasil Berupa Angka (Perhitungan Efisiensi &amp; Produksi)</div>
+        <ul class="small text-secondary mb-0 ps-3" id="destRndStage1" style="line-height: 1.55;"></ul>
+      </div>
+    </div>
+    <div class="col-md-6">
+      <div class="rnd-stage-box">
+        <div class="fw-bold small text-success mb-2">2. Hasil Berupa Keterangan (Keputusan Agronomi)</div>
+        <ul class="small text-secondary mb-0 ps-3" style="line-height: 1.55;">
+          <li><strong>Efektivitas Nutrisi/Pupuk:</strong> Menentukan perlakuan yang paling efisien menyalurkan nutrisi ke buah dibanding pertumbuhan daun berlebih.</li>
+          <li><strong>Ketersediaan Bibit:</strong> Menilai kecukupan sucker dan crown ideal untuk kebutuhan bibit tanam ulang kebun.</li>
+          <li><strong>Abnormalitas:</strong> Mencatat temuan seperti crown ganda (multiple crown) agar dosis hormon atau perlakuan agronomis disesuaikan.</li>
+        </ul>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- TABEL RIWAYAT -->
+<div class="ui-card">
+  <div class="p-3 p-md-4 border-bottom d-flex flex-wrap justify-content-between align-items-center gap-2">
+    <h6 class="fw-bold mb-0"><i class="fa-solid fa-clock-rotate-left text-success me-2"></i>Riwayat Pengisian Mandor</h6>
+    <div class="d-flex flex-wrap gap-2">
+      <input type="text" id="destSearchInput" class="form-control form-control-sm rounded-pill px-3" style="width: 240px;" placeholder="Cari Lokasi / Tanggal / Percobaan..." onkeyup="destRenderFilteredView()">
+      <button type="button" class="btn btn-success btn-sm rounded-pill text-nowrap fw-bold px-3" onclick="destDownloadAllExcel()">
+        <i class="fa-solid fa-file-excel me-1"></i> Unduh Semua (.xlsx)
+      </button>
+      <button type="button" class="btn btn-danger btn-sm rounded-pill text-nowrap fw-bold px-3" onclick="destConfirmClearAll()">
+        <i class="fa-solid fa-trash me-1"></i> Hapus Semua Data
+      </button>
+    </div>
+  </div>
+  <div class="table-responsive">
+    <table class="table table-hover align-middle mb-0" style="font-size: 13px;">
+      <thead class="table-light">
+        <tr>
+          <th class="ps-4">Waktu Input</th>
+          <th>Lokasi</th>
+          <th>Tgl Pengamatan</th>
+          <th>Percobaan</th>
+          <th>Umur</th>
+          <th>Jml Data</th>
+          <th class="text-end pe-4">Aksi</th>
+        </tr>
+      </thead>
+      <tbody id="destHistoryTableBody"></tbody>
+    </table>
+  </div>
+</div>
+
+<div class="modal fade" id="modalDestSettings" tabindex="-1">
+  <div class="modal-dialog modal-dialog-centered">
+    <div class="modal-content border-0 shadow" style="border-radius: 18px;">
+      <div class="modal-header border-0 pb-0">
+        <h6 class="modal-title fw-bold">Pengaturan Header Dokumen — Destructive Panen</h6>
+        <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+      </div>
+      <div class="modal-body">
+        <div class="mb-2"><label class="small fw-bold">Doc.</label><input type="text" id="destSetDoc" class="form-control rounded-3"></div>
+        <div class="mb-2"><label class="small fw-bold">Rev.</label><input type="text" id="destSetRev" class="form-control rounded-3"></div>
+        <div class="mb-2"><label class="small fw-bold">Page</label><input type="text" id="destSetPage" class="form-control rounded-3"></div>
+        <div class="mb-2"><label class="small fw-bold">Date</label><input type="text" id="destSetDate" class="form-control rounded-3"></div>
+      </div>
+      <div class="modal-footer border-0 pt-0">
+        <button type="button" class="btn btn-success rounded-pill px-4 fw-bold" onclick="destSaveDocSettings()">Simpan Perubahan</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+  var destSubmissions = [];
+  var destDetailMap = {};
+  var destSelectedDate = '';
+  var destSelectedLocation = '';
+  var destSelectedSubId = '';
+  var destCalYear = new Date().getFullYear();
+  var destCalMonth = new Date().getMonth();
+  var destClockTimer = null;
+
+  var destCountChart = null;
+  var destAvgChart = null;
+  var destRadarChart = null;
+  var destDonutChart = null;
+  var destLocRankChart = null;
+  var destChartRecords = [];
+
+  var DEST_METRICS = [
+    { key: 'dleafP', label: 'D-Leaf P', unit: 'cm', type: 'number', radar: true },
+    { key: 'dleafL', label: 'D-Leaf L', unit: 'cm', type: 'number', radar: true },
+    { key: 'dleafIndex', label: 'D-Leaf Index', unit: '', type: 'number', radar: false },
+    { key: 'dleafBrt', label: 'D-Leaf Brt', unit: 'g', type: 'number', radar: false },
+    { key: 'beratTotalTan', label: 'Berat Total Tan', unit: 'g', type: 'number', radar: true },
+    { key: 'beratBtg', label: 'Berat Btg', unit: 'g', type: 'number', radar: false },
+    { key: 'daunBrt', label: 'Daun Brt', unit: 'g', type: 'number', radar: true },
+    { key: 'buahBerat', label: 'Buah Berat', unit: 'g', type: 'number', radar: true },
+    { key: 'crownBerat', label: 'Crown Berat', unit: 'g', type: 'number', radar: true },
+    { key: 'suckerBrt', label: 'Sucker Brt', unit: 'g', type: 'number', radar: false },
+    { key: 'dleafWarna', label: 'D-Leaf Warna', unit: '', type: 'category', radar: false },
+    { key: 'buahMsk', label: 'Buah Msk', unit: '', type: 'category', radar: false }
+  ];
+
+  function destIsGas() {
+    return typeof google !== 'undefined' && google.script && typeof google.script.run === 'object';
+  }
+
+  function destHasChart() {
+    return typeof Chart !== 'undefined';
+  }
+
+  function destSafeDateLabel(val) {
+    if (typeof cleanDateText === 'function') return cleanDateText(val);
+    return val ? String(val).trim() : '-';
+  }
+
+  function destSafeSheetSlug(val, idx) {
+    if (typeof sanitizeSheetName === 'function') return sanitizeSheetName(val, idx);
+    return String(val || ('Data_' + ((idx || 0) + 1))).replace(/[\\\/\?\*\[\]:']/g, '-').replace(/\s+/g, '_').trim().substring(0, 28) || ('Data_' + ((idx || 0) + 1));
+  }
+
+  function destMountChart(canvasId, prevInstance, cfg, onReady, attempt) {
+    var tries = attempt || 0;
+    var el = document.getElementById(canvasId);
+    if (!el || !destHasChart()) {
+      if (tries < 25) {
+        setTimeout(function() {
+          destMountChart(canvasId, prevInstance, cfg, onReady, tries + 1);
+        }, 120);
+      }
+      return prevInstance;
+    }
+    try {
+      if (prevInstance && typeof prevInstance.destroy === 'function') {
+        prevInstance.destroy();
+      }
+      var ctx = el.getContext('2d');
+      var inst = new Chart(ctx, cfg);
+      if (typeof onReady === 'function') onReady(inst);
+      return inst;
+    } catch (e) {
+      console.error('Chart error [' + canvasId + ']:', e);
+      return null;
+    }
+  }
+
+  function destEsc(str) {
+    return String(str || '').replace(/&/g, '&amp;').replace(/"/g, '&quot;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+  }
+
+  function destFormatClock(d) {
+    const days = ['Min', 'Sen', 'Sel', 'Rab', 'Kam', 'Jum', 'Sab'];
+    const months = ['Jan', 'Feb', 'Mar', 'Apr', 'Mei', 'Jun', 'Jul', 'Agu', 'Sep', 'Okt', 'Nov', 'Des'];
+    const pad = n => String(n).padStart(2, '0');
+    return `${days[d.getDay()]}, ${pad(d.getDate())} ${months[d.getMonth()]} ${d.getFullYear()} • ${pad(d.getHours())}.${pad(d.getMinutes())}.${pad(d.getSeconds())}`;
+  }
+
+  function destStartClock() {
+    if (destClockTimer) clearInterval(destClockTimer);
+    const tick = () => {
+      const el = document.getElementById('destLiveClock');
+      if (el) el.innerHTML = `<i class="fa-regular fa-clock text-success"></i> ${destFormatClock(new Date())}`;
+    };
+    tick();
+    destClockTimer = setInterval(tick, 1000);
+  }
+
+  function destToIso(val) {
+    if (!val) return '';
+    if (val instanceof Date && !isNaN(val.getTime())) {
+      return `${val.getFullYear()}-${String(val.getMonth() + 1).padStart(2, '0')}-${String(val.getDate()).padStart(2, '0')}`;
+    }
+    const s = String(val).trim();
+    if (/^\d{4}-\d{2}-\d{2}/.test(s)) return s.substring(0, 10);
+    const dmy = s.match(/^(\d{2})-(\d{2})-(\d{4})$/);
+    if (dmy) return `${dmy[3]}-${dmy[2]}-${dmy[1]}`;
+    const p = new Date(s);
+    if (!isNaN(p.getTime())) {
+      return `${p.getFullYear()}-${String(p.getMonth() + 1).padStart(2, '0')}-${String(p.getDate()).padStart(2, '0')}`;
+    }
+    return '';
+  }
+
+  function destTodayIso() {
+    const now = new Date();
+    return `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, '0')}-${String(now.getDate()).padStart(2, '0')}`;
+  }
+
+  function initDestructiveModule(bundle) {
+    destStartClock();
+    const sel = document.getElementById('destAvgMetricSelect');
+    const prevMetric = sel.value;
+    sel.innerHTML = DEST_METRICS.filter(m => m.type === 'number').map(m => `<option value="${m.key}">${m.label}</option>`).join('');
+    if (prevMetric && Array.from(sel.options).some(o => o.value === prevMetric)) {
+      sel.value = prevMetric;
+    }
+
+    const b = bundle || {};
+    const s = b.settings || {};
+    document.getElementById('destSetDoc').value = s.Doc || '';
+    document.getElementById('destSetRev').value = s.Rev !== undefined ? s.Rev : '';
+    document.getElementById('destSetPage').value = s.Page || '';
+    document.getElementById('destSetDate').value = s.Date || '';
+    const revTxt = (s.Rev !== undefined && s.Rev !== null && String(s.Rev).trim() !== '') ? s.Rev : '-';
+    const pageTxt = (s.Page !== undefined && s.Page !== null && String(s.Page).trim() !== '') ? s.Page : '1 of 1';
+    document.getElementById('destDocHeaderSummary').innerText = `Doc: ${s.Doc || 'F/RD/20'} • Rev: ${revTxt} • Page: ${pageTxt}`;
+
+    destSubmissions = Array.isArray(b.submissions) ? b.submissions : [];
+    destDetailMap = (b.detailsBySubId && typeof b.detailsBySubId === 'object') ? b.detailsBySubId : {};
+
+    const todayIso = destTodayIso();
+    const matchedToday = destSubmissions.filter(x => destToIso(x.tglPengamatan) === todayIso || destToIso(x.timestamp) === todayIso).length;
+    const totalRows = destSubmissions.reduce((acc, x) => acc + (Number(x.totalBaris) || 0), 0);
+    document.getElementById('destStatToday').innerText = Math.max(Number(b.totalToday) || 0, matchedToday);
+    document.getElementById('destStatAll').innerText = Math.max(Number(b.totalAll) || 0, destSubmissions.length);
+    document.getElementById('destStatTotalRowsSub').innerText = `${totalRows} total baris sampel`;
+
+    const now = new Date();
+    const latestIso = destSubmissions.length > 0 ? (destToIso(destSubmissions[0].tglPengamatan || destSubmissions[0].timestamp) || todayIso) : todayIso;
+    const parts = latestIso.split('-');
+    destCalYear = destSubmissions.length > 0 ? Number(parts[0]) : now.getFullYear();
+    destCalMonth = destSubmissions.length > 0 ? (Number(parts[1]) - 1) : now.getMonth();
+
+    destSelectedDate = '';
+    destSelectedLocation = '';
+    destSelectedSubId = '';
+    document.getElementById('destChartLocationInput').value = '';
+    document.getElementById('destSearchInput').value = '';
+    document.getElementById('destSelectedDateBadge').innerText = 'Filter Tanggal: Keseluruhan Pemantauan';
+
+    destPopulateFilters(destSubmissions);
+    destRenderCalendar();
+    setTimeout(function() { destRenderFilteredView(); }, 30);
+  }
+
+  function destPopulateFilters(list) {
+    const locs = Array.from(new Set((list || []).map(x => String(x.lokasi || '').trim()).filter(Boolean)));
+    document.getElementById('destLocationDatalist').innerHTML = locs.map(l => `<option value="${destEsc(l)}"></option>`).join('');
+
+    const locScoped = destSelectedLocation
+      ? list.filter(x => String(x.lokasi || '').toLowerCase().includes(destSelectedLocation.toLowerCase()))
+      : list;
+    const dates = Array.from(new Set(locScoped.map(x => destToIso(x.tglPengamatan || x.timestamp)).filter(Boolean))).sort().reverse();
+    const scopeSelect = document.getElementById('destDateScopeSelect');
+    const prev = destSelectedDate || scopeSelect.value || 'ALL';
+    let html = '<option value="ALL">Keseluruhan Pemantauan</option>';
+    dates.forEach(iso => {
+      const [y, m, d] = iso.split('-');
+      html += `<option value="${iso}">Tanggal: ${d}-${m}-${y}</option>`;
+    });
+    scopeSelect.innerHTML = html;
+    if (prev !== 'ALL' && dates.includes(prev)) {
+      scopeSelect.value = prev;
+      destSelectedDate = prev;
+    } else {
+      scopeSelect.value = 'ALL';
+      destSelectedDate = '';
+    }
+  }
+
+  function destRenderCalendar() {
+    const months = ['Januari', 'Februari', 'Maret', 'April', 'Mei', 'Juni', 'Juli', 'Agustus', 'September', 'Oktober', 'November', 'Desember'];
+    document.getElementById('destCalMonthLabel').innerText = `${months[destCalMonth]} ${destCalYear}`;
+    const activeSet = new Set(destSubmissions.map(s => destToIso(s.tglPengamatan || s.timestamp)).filter(Boolean));
+    const todayIso = destTodayIso();
+    const firstDay = new Date(destCalYear, destCalMonth, 1).getDay();
+    const daysInMonth = new Date(destCalYear, destCalMonth + 1, 0).getDate();
+    let html = '';
+    for (let i = 0; i < firstDay; i++) html += '<div class="cal-day empty"></div>';
+    for (let d = 1; d <= daysInMonth; d++) {
+      const iso = `${destCalYear}-${String(destCalMonth + 1).padStart(2, '0')}-${String(d).padStart(2, '0')}`;
+      html += `<button type="button" class="cal-day ${activeSet.has(iso) ? 'has-data' : ''} ${destSelectedDate === iso ? 'active-date' : ''} ${iso === todayIso ? 'today-ring' : ''}" onclick="destToggleDate('${iso}')"><span>${d}</span></button>`;
+    }
+    document.getElementById('destCalDaysGrid').innerHTML = html;
+
+    const shortM = ['Jan', 'Feb', 'Mar', 'Apr', 'Mei', 'Jun', 'Jul', 'Agu', 'Sep', 'Okt', 'Nov', 'Des'];
+    const ym = `${destCalYear}-${String(destCalMonth + 1).padStart(2, '0')}`;
+    document.getElementById('destMonthPulsePeriod').innerText = `${shortM[destCalMonth]} ${destCalYear}`;
+    const mItems = destSubmissions.filter(s => destToIso(s.tglPengamatan || s.timestamp).startsWith(ym));
+    const uDays = new Set(mItems.map(s => destToIso(s.tglPengamatan || s.timestamp)).filter(Boolean));
+    const locFreq = {};
+    let mRows = 0;
+    mItems.forEach(s => {
+      mRows += Number(s.totalBaris) || 0;
+      const loc = String(s.lokasi || '').trim();
+      if (loc) locFreq[loc] = (locFreq[loc] || 0) + 1;
+    });
+    let topLoc = '-', topCnt = 0;
+    Object.keys(locFreq).forEach(k => { if (locFreq[k] > topCnt) { topCnt = locFreq[k]; topLoc = k; } });
+    document.getElementById('destPulseActiveDays').innerText = `${uDays.size} hari`;
+    document.getElementById('destPulseAvgRows').innerText = mItems.length > 0 ? `${(mRows / mItems.length).toFixed(1)} baris` : '0 baris';
+    document.getElementById('destPulseTopLocation').innerText = topLoc;
+    document.getElementById('destPulseTotalLocations').innerText = `${Object.keys(locFreq).length} lokasi`;
+  }
+
+  function destChangeCalendarMonth(delta) {
+    destCalMonth += delta;
+    if (destCalMonth < 0) { destCalMonth = 11; destCalYear--; }
+    else if (destCalMonth > 11) { destCalMonth = 0; destCalYear++; }
+    destRenderCalendar();
+  }
+
+  function destSyncDateBadge() {
+    const sel = document.getElementById('destDateScopeSelect');
+    if (destSelectedDate) {
+      sel.value = destSelectedDate;
+      const [y, m, d] = destSelectedDate.split('-');
+      document.getElementById('destSelectedDateBadge').innerText = `Filter Tanggal: ${d}-${m}-${y}`;
+    } else {
+      sel.value = 'ALL';
+      document.getElementById('destSelectedDateBadge').innerText = 'Filter Tanggal: Keseluruhan Pemantauan';
+    }
+  }
+
+  function destToggleDate(iso) {
+    destSelectedDate = destSelectedDate === iso ? '' : iso;
+    destSelectedSubId = '';
+    destSyncDateBadge();
+    destRenderCalendar();
+    destRenderFilteredView();
+  }
+
+  function destHandleDateScopeChange() {
+    const v = document.getElementById('destDateScopeSelect').value;
+    destSelectedDate = (v && v !== 'ALL') ? v : '';
+    destSelectedSubId = '';
+    destSyncDateBadge();
+    destRenderCalendar();
+    destRenderFilteredView();
+  }
+
+  function destClearSelectedDate() {
+    destSelectedDate = '';
+    destSelectedSubId = '';
+    destSyncDateBadge();
+    destRenderCalendar();
+    destRenderFilteredView();
+  }
+
+  function destHandleLocationChange() {
+    destSelectedLocation = document.getElementById('destChartLocationInput').value.trim();
+    destSelectedSubId = '';
+    destPopulateFilters(destSubmissions);
+    destRenderFilteredView();
+  }
+
+  function destResetFilter() {
+    destSelectedLocation = '';
+    destSelectedDate = '';
+    destSelectedSubId = '';
+    document.getElementById('destChartLocationInput').value = '';
+    document.getElementById('destSearchInput').value = '';
+    destSyncDateBadge();
+    destPopulateFilters(destSubmissions);
+    destRenderCalendar();
+    destRenderFilteredView();
+  }
+
+  function destGetFiltered() {
+    const kw = (document.getElementById('destSearchInput').value || '').trim().toLowerCase();
+    return destSubmissions.filter(s => {
+      const mText = !kw || String(s.lokasi || '').toLowerCase().includes(kw) || String(s.tglPengamatan || '').toLowerCase().includes(kw) || String(s.percobaan || '').toLowerCase().includes(kw);
+      const mDate = !destSelectedDate || destToIso(s.tglPengamatan || s.timestamp) === destSelectedDate;
+      const mLoc = !destSelectedLocation || String(s.lokasi || '').toLowerCase().includes(destSelectedLocation.toLowerCase());
+      return mText && mDate && mLoc;
+    });
+  }
+
+  function destGetRows(rec) {
+    if (!rec) return [];
+    const d = destDetailMap[rec.subId];
+    if (Array.isArray(d) && d.length > 0) return d;
+    return Array.from({ length: Math.max(1, Number(rec.totalBaris) || 1) }, () => ({}));
+  }
+
+  function destCollectRows(list) {
+    const out = [];
+    (list || []).forEach(r => destGetRows(r).forEach(item => out.push(item)));
+    return out;
+  }
+
+  function destComputeStats(rows) {
+    const out = {};
+    DEST_METRICS.forEach(m => {
+      let filled = 0, numCnt = 0, sum = 0, minV = Infinity, maxV = -Infinity;
+      const freq = {};
+      (rows || []).forEach(r => {
+        const raw = r[m.key];
+        if (raw !== undefined && raw !== null && String(raw).trim() !== '') {
+          const txt = String(raw).trim();
+          filled++;
+          freq[txt] = (freq[txt] || 0) + 1;
+          const n = parseFloat(txt.replace(',', '.'));
+          if (!isNaN(n) && isFinite(n)) {
+            numCnt++;
+            sum += n;
+            if (n < minV) minV = n;
+            if (n > maxV) maxV = n;
+          }
+        }
+      });
+      let topCat = '-', topC = 0;
+      Object.keys(freq).forEach(k => { if (freq[k] > topC) { topC = freq[k]; topCat = k; } });
+      out[m.key] = {
+        key: m.key, label: m.label, unit: m.unit, type: m.type, radar: m.radar,
+        filledCount: filled, numericCount: numCnt,
+        avg: numCnt > 0 ? Number((sum / numCnt).toFixed(2)) : 0,
+        min: minV === Infinity ? 0 : minV, max: maxV === -Infinity ? 0 : maxV,
+        topCategory: topCat, freqMap: freq
+      };
+    });
+    return out;
+  }
+
+  function destApplySelection(pickedRec) {
+    if (!pickedRec) return;
+    destSelectedSubId = destSelectedSubId === pickedRec.subId ? '' : pickedRec.subId;
+    destRenderFilteredView();
+  }
+
+  function destRenderFilteredView() {
+    const filtered = destGetFiltered();
+    document.getElementById('destScopeSummaryText').innerText =
+      `${destSelectedLocation ? 'Wilayah "' + destSelectedLocation + '"' : 'Semua Wilayah'} • ${destSelectedDate ? 'Tanggal ' + destSelectedDate : 'Keseluruhan Pemantauan'} (${filtered.length} sesi data)`;
+
+    const tbody = document.getElementById('destHistoryTableBody');
+    tbody.innerHTML = '';
+    if (filtered.length === 0) {
+      tbody.innerHTML = '<tr><td colspan="7" class="text-center py-4 text-muted">Belum ada data pengamatan yang sesuai filter.</td></tr>';
+    } else {
+      filtered.forEach(item => {
+        const isActiveRow = destSelectedSubId && destSelectedSubId === item.subId;
+        const tr = document.createElement('tr');
+        if (isActiveRow) tr.classList.add('table-primary');
+        tr.innerHTML = `
+          <td class="ps-4">${destEsc(item.timestamp)}</td>
+          <td class="fw-bold text-success">${destEsc(item.lokasi)}</td>
+          <td>${destEsc(destSafeDateLabel(item.tglPengamatan))}</td>
+          <td>${destEsc(item.percobaan || '-')}</td>
+          <td>${destEsc(item.umurTanaman || '-')}</td>
+          <td><span class="badge bg-secondary rounded-pill">${Number(item.totalBaris || 0)} baris</span></td>
+          <td class="text-end pe-4">
+            <button type="button" class="btn btn-sm ${isActiveRow ? 'btn-primary' : 'btn-outline-primary'} rounded-pill px-3 me-1" onclick="destInspectById('${destEsc(item.subId)}')"><i class="fa-solid fa-chart-pie me-1"></i> Analisa</button>
+            <button type="button" class="btn btn-sm btn-outline-success rounded-pill px-3" onclick="destDownloadSingle('${destEsc(item.subId)}')"><i class="fa-solid fa-download me-1"></i> Excel</button>
+          </td>`;
+        tbody.appendChild(tr);
+      });
+    }
+
+    const activeRec = destSelectedSubId ? (filtered.find(x => x.subId === destSelectedSubId) || null) : null;
+    const hasFilterFocus = Boolean(destSelectedLocation || destSelectedDate || activeRec);
+
+    const runDraw = () => {
+      destRenderCharts(filtered);
+      destRenderInspectorAndSecondary(activeRec, filtered, hasFilterFocus);
+      destToggleRnd(hasFilterFocus, activeRec, filtered);
+    };
+
+    if (typeof requestAnimationFrame === 'function') {
+      requestAnimationFrame(runDraw);
+    } else {
+      runDraw();
+    }
+  }
+
+  function destInspectById(subId) {
+    const filtered = destGetFiltered();
+    const rec = filtered.find(x => x.subId === subId) || destSubmissions.find(x => x.subId === subId);
+    if (rec) {
+      destSelectedSubId = destSelectedSubId === rec.subId ? '' : rec.subId;
+      destRenderFilteredView();
+    }
+  }
+
+  function destRenderCharts(sourceList) {
+    const list = Array.isArray(sourceList) ? sourceList : destGetFiltered();
+    destChartRecords = list.slice().reverse();
+    const mKey = (document.getElementById('destAvgMetricSelect') && document.getElementById('destAvgMetricSelect').value) || 'buahBerat';
+    const mInfo = DEST_METRICS.find(m => m.key === mKey) || { label: 'Buah Berat', unit: 'g' };
+
+    const locMap = {};
+    destSubmissions.forEach(rec => {
+      const loc = String(rec.lokasi || 'Tanpa Lokasi').trim();
+      if (!locMap[loc]) locMap[loc] = [];
+      destGetRows(rec).forEach(r => locMap[loc].push(r));
+    });
+    const locEntries = Object.keys(locMap).map(loc => ({
+      lokasi: loc,
+      avg: destComputeStats(locMap[loc])[mKey] ? destComputeStats(locMap[loc])[mKey].avg : 0
+    })).sort((a, b) => b.avg - a.avg);
+
+    const rankSub = document.getElementById('destLocRankSubtitle');
+    if (rankSub) rankSub.innerText = `Avg ${mInfo.label}${mInfo.unit ? ' (' + mInfo.unit + ')' : ''} per lokasi`;
+
+    destLocRankChart = destMountChart('destChartLocationRank', destLocRankChart, {
+      type: 'bar',
+      data: {
+        labels: locEntries.length > 0 ? locEntries.map(x => x.lokasi) : ['Belum ada data'],
+        datasets: [{
+          label: `Avg ${mInfo.label}`,
+          data: locEntries.length > 0 ? locEntries.map(x => x.avg) : [0],
+          backgroundColor: locEntries.length > 0
+            ? locEntries.map(x => destSelectedLocation && x.lokasi.toLowerCase().includes(destSelectedLocation.toLowerCase()) ? '#2563eb' : 'rgba(16,185,129,0.8)')
+            : ['#cbd5e1'],
+          borderRadius: 6,
+          barThickness: 18
+        }]
+      },
+      options: {
+        indexAxis: 'y',
+        responsive: true,
+        maintainAspectRatio: false,
+        interaction: { mode: 'nearest', axis: 'y', intersect: false },
+        onClick: (_, els) => {
+          if (els && els.length > 0 && locEntries[els[0].index]) {
+            const clickedLoc = locEntries[els[0].index].lokasi;
+            destSelectedLocation = (destSelectedLocation.toLowerCase() === clickedLoc.toLowerCase()) ? '' : clickedLoc;
+            destSelectedSubId = '';
+            document.getElementById('destChartLocationInput').value = destSelectedLocation;
+            destPopulateFilters(destSubmissions);
+            destRenderFilteredView();
+          }
+        },
+        plugins: {
+          legend: { display: false },
+          tooltip: { enabled: true }
+        },
+        scales: {
+          x: { beginAtZero: true, ticks: { font: { size: 10 } } },
+          y: { ticks: { font: { size: 10.5, weight: '600' } } }
+        }
+      }
+    });
+
+    const hasRecs = destChartRecords.length > 0;
+    const labels = hasRecs ? destChartRecords.map(r => `${r.lokasi || 'Lokasi'} (${distSafeDateLabel(r.tglPengamatan) || r.subId})`) : ['Belum ada data'];
+    const counts = hasRecs ? destChartRecords.map(r => Math.max(1, Number(r.totalBaris) || 1)) : [0];
+    let runSum = 0;
+    const kum = counts.map(v => (runSum += v));
+    const avgs = hasRecs ? destChartRecords.map(r => {
+      const st = destComputeStats(destGetRows(r));
+      return st[mKey] ? st[mKey].avg : 0;
+    }) : [0];
+    const overallAvg = avgs.length > 0 ? Number((avgs.reduce((a, b) => a + b, 0) / avgs.length).toFixed(2)) : 0;
+
+    const onSeriesClick = (_, els) => {
+      if (els && els.length > 0 && destChartRecords[els[0].index]) {
+        destApplySelection(destChartRecords[els[0].index]);
+      }
+    };
+
+    destCountChart = destMountChart('destChartCount', destCountChart, {
+      data: {
+        labels,
+        datasets: [
+          { type: 'bar', label: 'Baris Pengamatan', data: counts, backgroundColor: 'rgba(22,163,74,0.8)', borderColor: '#15803d', borderWidth: 1, borderRadius: 6, order: 2 },
+          { type: 'line', label: 'Kumulatif Baris', data: kum, borderColor: '#f59e0b', backgroundColor: 'rgba(245,158,11,0.15)', borderWidth: 2, tension: 0.35, pointRadius: 4, pointHoverRadius: 6, order: 1 }
+        ]
+      },
+      options: {
+        responsive: true,
+        maintainAspectRatio: false,
+        interaction: { mode: 'index', intersect: false },
+        onClick: onSeriesClick,
+        plugins: {
+          legend: { display: true, labels: { boxWidth: 10, font: { size: 10.5 } } },
+          tooltip: { enabled: true, mode: 'index', intersect: false }
+        },
+        scales: {
+          x: { ticks: { maxRotation: 30, font: { size: 10 } } },
+          y: { beginAtZero: true, ticks: { font: { size: 10 } } }
+        }
+      }
+    });
+
+    destAvgChart = destMountChart('destChartAvg', destAvgChart, {
+      type: 'line',
+      data: {
+        labels,
+        datasets: [
+          { label: `Rata-Rata ${mInfo.label}${mInfo.unit ? ' (' + mInfo.unit + ')' : ''}`, data: avgs, borderColor: '#2563eb', backgroundColor: 'rgba(37,99,235,0.14)', borderWidth: 2.5, fill: true, tension: 0.32, pointRadius: 5, pointHoverRadius: 7 },
+          { label: `Rata-Rata Keseluruhan (${overallAvg})`, data: avgs.map(() => overallAvg), borderColor: '#94a3b8', borderDash: [5, 5], borderWidth: 1.5, pointRadius: 0, fill: false }
+        ]
+      },
+      options: {
+        responsive: true,
+        maintainAspectRatio: false,
+        interaction: { mode: 'index', intersect: false },
+        onClick: onSeriesClick,
+        plugins: {
+          legend: { display: true, labels: { boxWidth: 10, font: { size: 10.5 } } },
+          tooltip: { enabled: true, mode: 'index', intersect: false }
+        },
+        scales: {
+          x: { ticks: { maxRotation: 30, font: { size: 10 } } },
+          y: { beginAtZero: true, ticks: { font: { size: 10 } } }
+        }
+      }
+    });
+  }
+
+  function destRenderInspectorAndSecondary(activeRec, list, hasFilterFocus) {
+    const rows = activeRec ? destGetRows(activeRec) : destCollectRows(list);
+    const stats = destComputeStats(rows);
+    const baseSource = (list && list.length > 0) ? destCollectRows(list) : destCollectRows(destSubmissions);
+    const baseStats = destComputeStats(baseSource.length > 0 ? baseSource : rows);
+
+    const rMetrics = DEST_METRICS.filter(m => m.radar);
+    const scopeLbl = activeRec
+      ? `${activeRec.lokasi} (${rows.length} baris)`
+      : (destSelectedLocation ? `${destSelectedLocation} (${rows.length} baris)` : `Keseluruhan (${rows.length} baris)`);
+    document.getElementById('destRadarSubtitle').innerText = `${scopeLbl} vs Rata-rata`;
+
+    destRadarChart = destMountChart('destChartRadar', destRadarChart, {
+      type: 'radar',
+      data: {
+        labels: rMetrics.map(m => m.label),
+        datasets: [
+          {
+            label: `${scopeLbl} (% thd rata-rata)`,
+            data: rMetrics.map(m => baseStats[m.key].avg > 0 ? Number(((stats[m.key].avg / baseStats[m.key].avg) * 100).toFixed(1)) : (stats[m.key].avg > 0 ? 100 : 0)),
+            borderColor: '#6366f1',
+            backgroundColor: 'rgba(99,102,241,0.2)',
+            borderWidth: 2,
+            pointRadius: 3.5,
+            pointHoverRadius: 6
+          },
+          {
+            label: 'Standar Rata-Rata (100%)',
+            data: rMetrics.map(() => 100),
+            borderColor: '#94a3b8',
+            backgroundColor: 'rgba(148,163,184,0.08)',
+            borderDash: [4, 4],
+            borderWidth: 1.5,
+            pointRadius: 0
+          }
+        ]
+      },
+      options: {
+        responsive: true,
+        maintainAspectRatio: false,
+        interaction: { mode: 'nearest', intersect: false },
+        plugins: {
+          legend: { labels: { boxWidth: 10, font: { size: 10 } } },
+          tooltip: { enabled: true }
+        },
+        scales: { r: { beginAtZero: true, ticks: { display: false }, pointLabels: { font: { size: 10 } } } }
+      }
+    });
+
+    const freq = stats.buahMsk ? stats.buahMsk.freqMap : {};
+    const keys = Object.keys(freq);
+    const donutColors = ['#16a34a', '#2563eb', '#f59e0b', '#8b5cf6', '#ec4899', '#06b6d4'];
+    document.getElementById('destDonutSubtitle').innerText = activeRec ? activeRec.lokasi : (destSelectedLocation || 'Keseluruhan data');
+
+    destDonutChart = destMountChart('destChartDonut', destDonutChart, {
+      type: 'doughnut',
+      data: {
+        labels: keys.length > 0 ? keys : ['Belum ada data'],
+        datasets: [{
+          data: keys.length > 0 ? keys.map(k => freq[k]) : [1],
+          backgroundColor: keys.length > 0 ? keys.map((_, i) => donutColors[i % donutColors.length]) : ['#e2e8f0'],
+          borderWidth: 2,
+          borderColor: '#ffffff'
+        }]
+      },
+      options: {
+        responsive: true,
+        maintainAspectRatio: false,
+        cutout: '62%',
+        interaction: { mode: 'nearest', intersect: true },
+        plugins: {
+          legend: {
+            position: 'right',
+            labels: {
+              boxWidth: 10,
+              font: { size: 10.5 },
+              generateLabels: function(chart) {
+                const data = chart.data;
+                if (!data.labels || !data.labels.length || !data.datasets.length) return [];
+                const ds = data.datasets[0];
+                const total = (ds.data || []).reduce((a, b) => a + (Number(b) || 0), 0);
+                return data.labels.map((label, i) => {
+                  const val = Number((ds.data && ds.data[i]) || 0);
+                  const pct = total > 0 ? ((val / total) * 100).toFixed(1) : '0.0';
+                  const bg = Array.isArray(ds.backgroundColor) ? ds.backgroundColor[i] : ds.backgroundColor;
+                  return {
+                    text: keys.length > 0 ? `${label} (${val} • ${pct}%)` : label,
+                    fillStyle: bg,
+                    strokeStyle: ds.borderColor || '#ffffff',
+                    lineWidth: ds.borderWidth || 1,
+                    hidden: typeof chart.getDataVisibility === 'function' ? !chart.getDataVisibility(i) : false,
+                    index: i
+                  };
+                });
+              }
+            }
+          },
+          tooltip: {
+            enabled: true,
+            callbacks: {
+              label: function(ctx) {
+                if (!keys.length) return ' Belum ada data';
+                const val = Number(ctx.parsed || 0);
+                const arr = (ctx.dataset && ctx.dataset.data) || [];
+                const total = arr.reduce((a, b) => a + (Number(b) || 0), 0);
+                const pct = total > 0 ? ((val / total) * 100).toFixed(1) : '0.0';
+                return ` ${ctx.label}: ${val} sampel (${pct}%)`;
+              }
+            }
+          }
+        }
+      }
+    });
+
+    const bdEl = document.getElementById('destDonutBreakdown');
+    if (bdEl) {
+      const totalFreq = keys.reduce((acc, k) => acc + (Number(freq[k]) || 0), 0);
+      bdEl.innerHTML = keys.length > 0
+        ? keys.map((k, idx) => {
+            const cVal = Number(freq[k] || 0);
+            const cPct = totalFreq > 0 ? ((cVal / totalFreq) * 100).toFixed(1) : '0.0';
+            const dot = donutColors[idx % donutColors.length];
+            return `<span class="d-inline-flex align-items-center me-2 mb-1"><span style="width:8px;height:8px;border-radius:50%;background:${dot};display:inline-block;margin-right:4px;"></span><strong>${destEsc(k)}</strong>: ${cVal} (${cPct}%)</span>`;
+          }).join('')
+        : '<span class="text-muted">Belum ada kategori kemasakan terdata.</span>';
+    }
+
+    const totalB = activeRec ? Math.max(Number(activeRec.totalBaris) || 0, rows.length) : (list || []).reduce((a, b) => a + Math.max(1, Number(b.totalBaris) || 1), 0);
+    document.getElementById('destInspectorTitle').innerHTML = activeRec
+      ? `<i class="fa-solid fa-circle-info me-1"></i> Rincian Data: <strong>${destEsc(activeRec.lokasi)}</strong> (${destEsc(distSafeDateLabel(activeRec.tglPengamatan))}) — Total ${totalB} baris`
+      : `<i class="fa-solid fa-circle-info me-1"></i> Rincian Data ${hasFilterFocus && destSelectedLocation ? destEsc(destSelectedLocation) : 'Keseluruhan'} (${(list || []).length} sesi) — Total ${totalB} baris`;
+    document.getElementById('destInspectorSubId').innerText = activeRec ? activeRec.subId : 'ALL';
+
+    document.getElementById('destInspectorMetricsGrid').innerHTML = Object.keys(stats).map(k => {
+      const it = stats[k];
+      if (it.type === 'category') {
+        const bd = Object.keys(it.freqMap).map(c => `${destEsc(c)}: ${it.freqMap[c]}`).join(' • ');
+        return `<div class="col-6 col-sm-4 col-md-3"><div class="metric-chip metric-chip-cat"><div class="text-muted" style="font-size:11px;">${destEsc(it.label)} (Kategori)</div><div class="fw-bold text-dark" style="font-size:13.5px;">Dominan: ${destEsc(it.topCategory)}</div><div class="text-success fw-semibold" style="font-size:10.5px;">${bd || 'Belum terisi'}</div></div></div>`;
+      }
+      const fl = it.numericCount > 0 ? `Terisi: ${it.numericCount} angka` : (it.filledCount > 0 ? `Teks: ${it.filledCount} kolom` : '0 kolom');
+      return `<div class="col-6 col-sm-4 col-md-3"><div class="metric-chip"><div class="text-muted" style="font-size:11px;">${destEsc(it.label)}</div><div class="fw-bold text-dark" style="font-size:14px;">Avg: ${it.avg}${it.unit ? ' ' + it.unit : ''}</div><div class="d-flex justify-content-between align-items-center mt-1" style="font-size:10.5px;"><span class="text-success fw-semibold">${fl}</span><span class="text-muted">${it.min}–${it.max}</span></div></div></div>`;
+    }).join('');
+  }
+
+  function destToggleRnd(show, activeRec, list) {
+    const sec = document.getElementById('destRndSummarySection');
+    if (!show) { sec.style.display = 'none'; return; }
+    sec.style.display = 'block';
+    const st = destComputeStats(activeRec ? destGetRows(activeRec) : destCollectRows(list));
+    const lbl = activeRec
+      ? `${activeRec.lokasi} (${distSafeDateLabel(activeRec.tglPengamatan)})`
+      : (destSelectedLocation ? destSelectedLocation : `Tanggal ${destSelectedDate}`);
+    const avgBuah = st.buahBerat ? st.buahBerat.avg : 0;
+    const avgTan = st.beratTotalTan ? st.beratTotalTan.avg : 0;
+    const hiPct = avgTan > 0 ? ((avgBuah / avgTan) * 100).toFixed(1) : '0.0';
+    document.getElementById('destRndTitle').innerText = `Kesimpulan Singkat — ${lbl}`;
+    document.getElementById('destRndSnapshot').innerText = `${lbl} • Buah ${avgBuah} g / Total ${avgTan} g (HI ${hiPct}%)`;
+    document.getElementById('destRndStage1').innerHTML = `
+      <li><strong>Indeks Panen (Harvest Index):</strong> Perbandingan Berat Buah (${avgBuah} g) terhadap Berat Total Tanaman (${avgTan} g) = ${hiPct}%.</li>
+      <li><strong>Rasio Vegetatif vs Generatif:</strong> Perbandingan bobot daun/batang terhadap bobot buah/mahkota.</li>
+      <li><strong>Produktivitas Bibit &amp; D-Leaf:</strong> Rata-rata sucker/crown serta dimensi daun aktif (D-Leaf).</li>`;
+  }
+
+  function destSaveDocSettings() {
+    const newSet = {
+      Doc: document.getElementById('destSetDoc').value,
+      Rev: document.getElementById('destSetRev').value,
+      Page: document.getElementById('destSetPage').value,
+      Date: document.getElementById('destSetDate').value
+    };
+    if (typeof showLoader === 'function') showLoader(true, 'Menyimpan pengaturan dokumen...');
+    if (!destIsGas()) { if (typeof showLoader === 'function') showLoader(false); return; }
+    google.script.run.withFailureHandler(handleServerError).withSuccessHandler(res => {
+      if (typeof showLoader === 'function') showLoader(false);
+      document.getElementById('destDocHeaderSummary').innerText = `Doc: ${newSet.Doc || '-'} • Rev: ${newSet.Rev !== '' ? newSet.Rev : '-'} • Page: ${newSet.Page || '-'}`;
+      alert(res.message);
+      const inst = bootstrap.Modal.getInstance(document.getElementById('modalDestSettings'));
+      if (inst) inst.hide();
+    }).updateDocSettings(newSet, 'destructive');
+  }
+
+  function destDownloadSingle(subId) { destProcessExcel([String(subId || '').trim()], false); }
+  function destDownloadAllExcel() {
+    if (!destSubmissions.length) return alert('Tidak ada data untuk diunduh.');
+    destProcessExcel(destSubmissions.map(s => String(s.subId || '').trim()).filter(Boolean), true);
+  }
+
+  function destFetchRecord(subId) {
+    if (!destIsGas()) return Promise.resolve(null);
+    return new Promise(resolve => {
+      google.script.run.withFailureHandler(() => resolve(null)).withSuccessHandler(res => {
+        resolve(res && res.success && Array.isArray(res.records) && res.records[0] ? res.records[0] : null);
+      }).getExportDataPayload([subId], 'destructive');
+    });
+  }
+
+  async function destProcessExcel(subIds, isAllMode) {
+    if (!subIds || !subIds.length) return alert('Data tidak ditemukan untuk diunduh.');
+    if (typeof showLoader === 'function') showLoader(true, isAllMode ? 'Menyusun semua data Excel (.xlsx)...' : 'Menyusun file Excel (.xlsx)...');
+    try {
+      let logoInfo = { found: false };
+      if (destIsGas()) {
+        logoInfo = await new Promise(resolve => {
+          google.script.run
+            .withFailureHandler(() => resolve({ found: false }))
+            .withSuccessHandler(resLogo => resolve(resLogo || { found: false }))
+            .getLogoBase64();
+        });
+      }
+
+      const records = [];
+      for (let i = 0; i < subIds.length; i++) {
+        if (isAllMode && typeof showLoader === 'function') showLoader(true, `Menyusun laporan ${i + 1} dari ${subIds.length}...`);
+        const r = await destFetchRecord(subIds[i]);
+        if (r) records.push(r);
+      }
+      if (!records.length) {
+        if (typeof showLoader === 'function') showLoader(false);
+        return alert('Data tidak ditemukan untuk diunduh.');
+      }
+
+      const wb = new ExcelJS.Workbook();
+      const used = new Set();
+      const thin = { style: 'thin', color: { argb: 'FF000000' } };
+      const borders = { top: thin, bottom: thin, left: thin, right: thin };
+
+      let excelImageId = null;
+      if (logoInfo && logoInfo.found && logoInfo.base64) {
+        const ext = String(logoInfo.mimeType || '').toLowerCase().includes('png') ? 'png' : 'jpeg';
+        excelImageId = wb.addImage({ base64: logoInfo.base64, extension: ext });
+      }
+
+      for (let idx = 0; idx < records.length; idx++) {
+        const rec = records[idx];
+        const tgl = distSafeDateLabel(rec.tglPengamatan);
+        const docDateBersih = distSafeDateLabel(rec.docDate);
+
+        let base = `${rec.lokasi || 'Lokasi'}_${tgl || (idx + 1)}`
+          .replace(/[\\\/\?\*\[\]:']/g, '-')
+          .replace(/\s+/g, '_')
+          .trim()
+          .substring(0, 28) || `Data_${idx + 1}`;
+        let sName = base, c = 1;
+        while (used.has(sName)) sName = `${base.substring(0, 24)}_${c++}`;
+        used.add(sName);
+
+        const ws = wb.addWorksheet(sName);
+        ws.columns = [
+          { width: 10 }, { width: 6 },
+          { width: 8 }, { width: 8 }, { width: 9 }, { width: 9 }, { width: 8 },
+          { width: 11 }, { width: 8 },
+          { width: 8 }, { width: 8 },
+          { width: 9 }, { width: 8 },
+          { width: 9 }, { width: 9 },
+          { width: 8 }, { width: 8 },
+          { width: 22 }
+        ];
+
+        // Logo & Judul (Baris 1-4, Kolom A-O)
+        ws.mergeCells('A1:B4');
+        if (excelImageId !== null) {
+          ws.addImage(excelImageId, {
+            tl: { col: 0.2, row: 0.2 },
+            ext: { width: 82, height: 70 }
+          });
+        }
+        ws.mergeCells('C1:O1');
+        ws.mergeCells('C2:O2');
+        ws.mergeCells('C3:O4');
+        ws.getCell('C1').value = 'PT. GREAT GIANT PINEAPPLE';
+        ws.getCell('C2').value = 'Research And Development Departement';
+        ws.getCell('C3').value = 'PENGAMATAN DESTRUCTIVE GENERATIVE (SAAT PANEN)';
+        ws.getCell('C1').font = { bold: true, size: 13 };
+        ws.getCell('C2').font = { bold: true, italic: true, size: 11 };
+        ws.getCell('C3').font = { bold: true, size: 12 };
+        ws.getCell('C3').alignment = { horizontal: 'center', vertical: 'middle' };
+
+        // Metadata Dokumen (Baris 1-4, Kolom P-R)
+        const metaRows = [
+          ['Doc.', ': ' + (rec.doc || '')],
+          ['Rev.', ': ' + (rec.rev !== undefined && rec.rev !== null ? rec.rev : '')],
+          ['Page', ': ' + (rec.page || '')],
+          ['Date', ': ' + docDateBersih]
+        ];
+        for (let r = 1; r <= 4; r++) {
+          ws.getCell(r, 16).value = metaRows[r - 1][0];
+          ws.mergeCells(r, 17, r, 18);
+          ws.getCell(r, 17).value = metaRows[r - 1][1];
+          ws.getCell(r, 16).font = { size: 9 };
+          ws.getCell(r, 17).font = { size: 9 };
+        }
+        for (let r = 1; r <= 4; r++) {
+          for (let col = 1; col <= 18; col++) {
+            ws.getCell(r, col).border = borders;
+          }
+        }
+
+        // Info Percobaan, Lokasi, Tanggal, Umur (Baris 6-7)
+        ws.mergeCells('A6:B6'); ws.mergeCells('C6:I6');
+        ws.mergeCells('A7:B7'); ws.mergeCells('C7:I7');
+        ws.mergeCells('K6:M6'); ws.mergeCells('N6:R6');
+        ws.mergeCells('K7:M7'); ws.mergeCells('N7:R7');
+
+        ws.getCell('A6').value = 'Percobaan';
+        ws.getCell('C6').value = ': ' + (rec.percobaan || '');
+        ws.getCell('A7').value = 'Lokasi';
+        ws.getCell('C7').value = ': ' + (rec.lokasi || '');
+        ws.getCell('K6').value = 'Tgl. Obs';
+        ws.getCell('N6').value = ': ' + tgl;
+        ws.getCell('K7').value = 'Umur';
+        ws.getCell('N7').value = ': ' + (rec.umurTanaman || '');
+
+        ['A6', 'A7', 'K6', 'K7'].forEach(ref => { ws.getCell(ref).font = { bold: true, size: 9 }; });
+        ['C6', 'C7', 'N6', 'N7'].forEach(ref => { ws.getCell(ref).font = { size: 9 }; });
+
+        // Header Tabel (Baris 9-10)
+        ws.mergeCells('A9:A10'); ws.mergeCells('B9:B10');
+        ws.mergeCells('C9:G9');
+        ws.mergeCells('H9:I9');
+        ws.mergeCells('J9:K9');
+        ws.mergeCells('L9:M9');
+        ws.mergeCells('N9:O9');
+        ws.mergeCells('P9:Q9');
+        ws.mergeCells('R9:R10');
+
+        ws.getCell('A9').value = 'Treat';
+        ws.getCell('B9').value = 'No.';
+        ws.getCell('C9').value = 'D-Leaf';
+        ws.getCell('C10').value = 'P';
+        ws.getCell('D10').value = 'L';
+        ws.getCell('E10').value = 'Index';
+        ws.getCell('F10').value = 'Warna';
+        ws.getCell('G10').value = 'Brt';
+        ws.getCell('H9').value = 'Berat';
+        ws.getCell('H10').value = 'Total Tan';
+        ws.getCell('I10').value = 'Btg';
+        ws.getCell('J9').value = 'Daun';
+        ws.getCell('J10').value = 'Brt';
+        ws.getCell('K10').value = 'Jml';
+        ws.getCell('L9').value = 'Buah';
+        ws.getCell('L10').value = 'Berat';
+        ws.getCell('M10').value = 'Msk';
+        ws.getCell('N9').value = 'Crown';
+        ws.getCell('N10').value = 'Berat';
+        ws.getCell('O10').value = 'Ket';
+        ws.getCell('P9').value = 'Sucker';
+        ws.getCell('P10').value = 'Brt';
+        ws.getCell('Q10').value = 'Jml';
+        ws.getCell('R9').value = 'KET';
+
+        for (let r = 9; r <= 10; r++) {
+          for (let col = 1; col <= 18; c++) {
+            const cell = ws.getCell(r, col);
+            cell.font = { bold: true, size: 9 };
+            cell.alignment = { horizontal: 'center', vertical: 'middle', wrapText: true };
+            cell.border = borders;
+          }
+        }
+
+        // Isi Data (Mulai Baris 11)
+        const recRows = Array.isArray(rec.rows) ? rec.rows : [];
+        const tot = Math.max(24, recRows.length);
+        for (let i = 0; i < tot; i++) {
+          const item = recRows.find(r => Number(r.no) === (i + 1)) || recRows[i];
+          const vals = item
+            ? [
+                item.treat || '', item.no || (i + 1),
+                item.dleafP || '', item.dleafL || '', item.dleafIndex || '', item.dleafWarna || '', item.dleafBrt || '',
+                item.beratTotalTan || '', item.beratBtg || '',
+                item.daunBrt || '', item.daunJml || '',
+                item.buahBerat || '', item.buahMsk || '',
+                item.crownBerat || '', item.crownKet || '',
+                item.suckerBrt || '', item.suckerJml || '',
+                item.keterangan || ''
+              ]
+            : ['', i + 1, '', '', '', '', '', '', '', '', '', '', '', '', '', '', '', ''];
+          for (let col = 1; col <= 18; col++) {
+            const cell = ws.getCell(11 + i, col);
+            cell.value = vals[col - 1];
+            cell.font = { size: 9 };
+            cell.alignment = { horizontal: 'center', vertical: 'middle', wrapText: true };
+            cell.border = borders;
+          }
+        }
+      }
+
+      const buf = await wb.xlsx.writeBuffer();
+      const blob = new Blob([buf], { type: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = (!isAllMode && records.length === 1)
+        ? `Destructive_Panen_${distSafeSheetSlug(records[0].lokasi, 0)}_${distSafeDateLabel(records[0].tglPengamatan)}.xlsx`
+        : 'Rekap_Semua_Destructive_Panen.xlsx';
+      document.body.appendChild(a);
+      a.click();
+      a.remove();
+      URL.revokeObjectURL(url);
+      if (typeof showLoader === 'function') showLoader(false);
+    } catch (err) {
+      if (typeof handleServerError === 'function') handleServerError(err);
+      else console.error(err);
+    }
+  }
+
+  function destConfirmClearAll() {
+    if (!destSubmissions.length) return alert('Data sudah kosong.');
+    if (!confirm('PERINGATAN: Hapus SEMUA data riwayat Destructive Panen secara permanen?')) return;
+    if (!confirm('Konfirmasi terakhir: benar-benar hapus seluruh data Destructive Panen?')) return;
+    if (typeof showLoader === 'function') showLoader(true, 'Menghapus semua data...');
+    if (!destIsGas()) { if (typeof showLoader === 'function') showLoader(false); return; }
+    google.script.run.withFailureHandler(handleServerError).withSuccessHandler(res => {
+      if (typeof showLoader === 'function') showLoader(false);
+      alert(res.message || 'Semua data berhasil dihapus.');
+      loadAdminDashboard();
+    }).clearAllSubmissions('destructive');
+  }
+</script>
+</div>
