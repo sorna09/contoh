@@ -1,0 +1,352 @@
+<style>
+  .paper-sheet {
+    background: #fff;
+    max-width: 1280px;
+    margin: 24px auto 40px;
+    padding: 28px;
+    border-radius: 18px;
+    border: 1px solid #cbd5e1;
+    box-shadow: 0 16px 38px rgba(15, 23, 42, 0.08);
+  }
+
+  .kop-table { width: 100%; border-collapse: collapse; margin-bottom: 14px; }
+  .kop-table td { border: 1.5px solid #0f172a; padding: 7px 12px; }
+
+  /* table-layout: auto agar sel/kolom bisa melebar mengikuti isi input */
+  .form-grid {
+    width: max-content;
+    min-width: 100%;
+    border-collapse: collapse;
+    font-size: 13px;
+    table-layout: auto;
+  }
+
+  .form-grid th, .form-grid td {
+    border: 1px solid #0f172a;
+    text-align: center;
+    padding: 3px 4px;
+    height: 34px;
+    white-space: nowrap;
+  }
+
+  .form-grid th {
+    background: linear-gradient(180deg, #f8fafc 0%, #e2e8f0 100%);
+    font-weight: 700;
+    color: #0f172a;
+    padding: 4px 8px;
+  }
+
+  .form-grid tbody tr:hover { background-color: #f8fafc; }
+
+  .cell-input {
+    min-width: 68px;
+    width: 68px;
+    max-width: 170px;
+    height: 28px;
+    border: none;
+    text-align: center;
+    font-size: 13px;
+    background: transparent;
+    outline: none;
+    padding: 0 5px;
+    transition: width 0.12s ease;
+  }
+
+  .cell-input.wide-col {
+    min-width: 86px;
+    width: 86px;
+  }
+
+  .cell-input.ket-input {
+    min-width: 165px;
+    width: 165px;
+    max-width: 280px;
+    text-align: left;
+    padding: 0 8px;
+  }
+
+  .cell-input:focus {
+    background: #fef9c3;
+    border-radius: 4px;
+  }
+
+  .meta-input {
+    border: none;
+    border-bottom: 1.5px dashed #334155;
+    outline: none;
+    font-size: 13px;
+    padding: 2px 6px;
+    width: 220px;
+    background: transparent;
+    transition: border-color 0.2s;
+  }
+  .meta-input:focus { border-bottom-color: var(--ggp-accent); background: #f0fdf4; }
+
+  .check-box-btn {
+    width: 24px;
+    height: 24px;
+    border: 1.5px solid #64748b;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    border-radius: 6px;
+    font-weight: 700;
+    color: #15803d;
+    user-select: none;
+    transition: all 0.15s ease;
+    margin: 0 auto;
+  }
+  .check-box-btn:hover { border-color: #15803d; }
+  .check-box-btn.checked { background: #dcfce7; border-color: #15803d; box-shadow: inset 0 0 0 1px #15803d; }
+
+  @media (max-width: 768px) {
+    .paper-sheet {
+      padding: 14px;
+      margin: 12px auto 28px;
+      border-radius: 14px;
+    }
+    .form-grid {
+      font-size: 13px;
+    }
+    .cell-input {
+      font-size: 13.5px;
+      min-width: 72px;
+      width: 72px;
+    }
+    .cell-input.wide-col {
+      min-width: 92px;
+      width: 92px;
+    }
+  }
+</style>
+
+<div id="viewMandor">
+  <div class="container-fluid glass-nav text-white py-2 px-3 px-md-4 d-flex justify-content-between align-items-center sticky-top">
+    <button class="btn btn-outline-light btn-sm rounded-pill px-3" onclick="showView('viewLanding')">
+      <i class="fa-solid fa-arrow-left me-1"></i> Kembali
+    </button>
+    <span class="fw-bold small d-none d-md-inline">MODE INPUT MANDOR — FORM PENGAMATAN DISTRIBUSI BUAH MD2</span>
+    <button class="btn btn-success btn-sm rounded-pill fw-bold px-3 shadow-sm" onclick="confirmSubmitForm()">
+      <i class="fa-solid fa-paper-plane me-1"></i> KIRIM DATA
+    </button>
+  </div>
+
+  <div class="paper-sheet">
+    <table class="kop-table">
+      <tr>
+        <td style="width: 110px; text-align: center;">
+          <i class="fa-solid fa-seedling fa-3x text-success"></i>
+          <div style="font-size: 9px; font-weight: bold;">GGP LOGO</div>
+        </td>
+        <td>
+          <div style="font-size: 17px; font-weight: bold;">PT. GREAT GIANT PINEAPPLE</div>
+          <div style="font-size: 13px; font-weight: bold; font-style: italic;">Research And Development Department</div>
+          <div style="font-size: 16px; font-weight: bold; text-align: center; margin-top: 6px; border-top: 1px solid #000; padding-top: 4px;">
+            FORM PENGAMATAN DISTRIBUSI BUAH MD2
+          </div>
+        </td>
+        <td style="width: 215px; font-size: 12px; line-height: 1.55;">
+          <div>Doc. &nbsp;: <strong id="dispDoc">F/RD/20</strong></div>
+          <div>Rev. &nbsp;: <strong id="dispRev">0</strong></div>
+          <div>Page : <strong id="dispPage">1 of 1</strong></div>
+          <div>Date : <strong id="dispDate">13 Juli 2017</strong></div>
+        </td>
+      </tr>
+    </table>
+
+    <div class="row mb-3 px-1" style="font-size: 13px;">
+      <div class="col-md-6">
+        <div class="mb-2"><strong>PERCOBAAN &nbsp;:</strong> <input type="text" id="inPercobaan" class="meta-input" placeholder="Isi percobaan..."></div>
+        <div><strong>LOKASI &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;:</strong> <input type="text" id="inLokasi" class="meta-input" placeholder="Contoh: 90 D (Wajib diisi)" required></div>
+      </div>
+      <div class="col-md-6 text-md-end mt-2 mt-md-0">
+        <div class="mb-2"><strong>TGL. PENGAMATAN :</strong> <input type="date" id="inTgl" class="meta-input" style="width: 165px;"></div>
+        <div><strong>UMUR TANAMAN &nbsp;&nbsp;&nbsp;&nbsp;:</strong> <input type="text" id="inUmur" class="meta-input" style="width: 165px;" placeholder="Isi umur..."></div>
+      </div>
+    </div>
+
+    <div class="table-responsive">
+      <table class="form-grid" id="observationTable">
+        <thead>
+          <tr>
+            <th rowspan="2">Treat</th>
+            <th rowspan="2" style="min-width: 44px;">No</th>
+            <th colspan="2">Berat</th>
+            <th colspan="2">Panjang</th>
+            <th rowspan="2">Diameter</th>
+            <th rowspan="2">Kemasakan</th>
+            <th rowspan="2">&Sigma;<br>Mata</th>
+            <th rowspan="2">Grade</th>
+            <th rowspan="2" style="min-width: 64px;">Apung</th>
+            <th rowspan="2" style="min-width: 76px;">Tenggelam</th>
+            <th rowspan="2">Keterangan</th>
+          </tr>
+          <tr>
+            <th>Buah</th>
+            <th>Crown</th>
+            <th>Buah</th>
+            <th>Crown</th>
+          </tr>
+        </thead>
+        <tbody id="tableBody"></tbody>
+      </table>
+    </div>
+
+    <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mt-3">
+      <button type="button" class="btn btn-outline-success btn-sm rounded-pill px-3 fw-semibold" onclick="addMoreRows(10)">
+        <i class="fa-solid fa-plus me-1"></i> Tambah 10 Baris
+      </button>
+      <button type="button" class="btn btn-success rounded-pill px-4 fw-bold shadow-sm" onclick="confirmSubmitForm()">
+        <i class="fa-solid fa-check-circle me-1"></i> Simpan & Kirim Formulir
+      </button>
+    </div>
+  </div>
+</div>
+
+<script>
+  var rowCounter = 0;
+
+  function autoResizeCell(inputEl) {
+    if (!inputEl) return;
+    const len = String(inputEl.value || '').length;
+    const isKet = inputEl.classList.contains('ket-input');
+    const isWide = inputEl.classList.contains('wide-col');
+
+    const baseWidth = isKet ? 165 : (isWide ? 92 : 72);
+    const maxWidth = isKet ? 280 : 175;
+    // Sekitar 9.5px per karakter + ruang padding agar 5-7 karakter tetap lega terlihat
+    const calculated = Math.max(baseWidth, Math.min(maxWidth, len * 9.5 + 18));
+    inputEl.style.width = calculated + 'px';
+    inputEl.scrollLeft = inputEl.scrollWidth;
+  }
+
+  function initMandorForm() {
+    showLoader(true, 'Memuat formulir terbaru...');
+    google.script.run
+      .withFailureHandler(handleServerError)
+      .withSuccessHandler(settings => {
+        document.getElementById('dispDoc').innerText = settings.Doc || 'F/RD/20';
+        document.getElementById('dispRev').innerText = settings.Rev || '0';
+        document.getElementById('dispPage').innerText = settings.Page || '1 of 1';
+        document.getElementById('dispDate').innerText = settings.Date || '13 Juli 2017';
+
+        document.getElementById('inPercobaan').value = '';
+        document.getElementById('inLokasi').value = '';
+        document.getElementById('inUmur').value = '';
+        document.getElementById('inTgl').valueAsDate = new Date();
+
+        document.getElementById('tableBody').innerHTML = '';
+        rowCounter = 0;
+        addMoreRows(75);
+
+        showLoader(false);
+      })
+      .getDocSettings();
+  }
+
+  function addMoreRows(count) {
+    const tbody = document.getElementById('tableBody');
+    const rowsHtml = [];
+    for (let i = 0; i < count; i++) {
+      rowCounter++;
+      const r = rowCounter;
+      rowsHtml.push(`
+        <tr>
+          <td><input type="text" class="cell-input" data-field="treat" oninput="autoResizeCell(this)" onfocus="autoResizeCell(this)"></td>
+          <td class="fw-bold bg-light">${r}</td>
+          <td><input type="text" class="cell-input" data-field="beratBuah" oninput="autoResizeCell(this)" onfocus="autoResizeCell(this)"></td>
+          <td><input type="text" class="cell-input" data-field="beratCrown" oninput="autoResizeCell(this)" onfocus="autoResizeCell(this)"></td>
+          <td><input type="text" class="cell-input" data-field="panjangBuah" oninput="autoResizeCell(this)" onfocus="autoResizeCell(this)"></td>
+          <td><input type="text" class="cell-input" data-field="panjangCrown" oninput="autoResizeCell(this)" onfocus="autoResizeCell(this)"></td>
+          <td><input type="text" class="cell-input" data-field="diameter" oninput="autoResizeCell(this)" onfocus="autoResizeCell(this)"></td>
+          <td><input type="text" class="cell-input wide-col" data-field="kemasakan" oninput="autoResizeCell(this)" onfocus="autoResizeCell(this)"></td>
+          <td><input type="text" class="cell-input" data-field="sigmaMata" oninput="autoResizeCell(this)" onfocus="autoResizeCell(this)"></td>
+          <td><input type="text" class="cell-input" data-field="grade" oninput="autoResizeCell(this)" onfocus="autoResizeCell(this)"></td>
+          <td><div class="check-box-btn" id="apung_${r}" onclick="toggleExclusive(${r}, 'apung')"></div></td>
+          <td><div class="check-box-btn" id="tenggelam_${r}" onclick="toggleExclusive(${r}, 'tenggelam')"></div></td>
+          <td><input type="text" class="cell-input ket-input" data-field="keterangan" placeholder="Keterangan..." oninput="autoResizeCell(this)" onfocus="autoResizeCell(this)"></td>
+        </tr>
+      `);
+    }
+    tbody.insertAdjacentHTML('beforeend', rowsHtml.join(''));
+  }
+
+  function toggleExclusive(rowNum, type) {
+    const apungEl = document.getElementById(`apung_${rowNum}`);
+    const tenggelamEl = document.getElementById(`tenggelam_${rowNum}`);
+
+    if (type === 'apung') {
+      const willCheck = !apungEl.classList.contains('checked');
+      apungEl.classList.toggle('checked', willCheck);
+      apungEl.innerText = willCheck ? '✓' : '';
+      if (willCheck) {
+        tenggelamEl.classList.remove('checked');
+        tenggelamEl.innerText = '';
+      }
+    } else {
+      const willCheck = !tenggelamEl.classList.contains('checked');
+      tenggelamEl.classList.toggle('checked', willCheck);
+      tenggelamEl.innerText = willCheck ? '✓' : '';
+      if (willCheck) {
+        apungEl.classList.remove('checked');
+        apungEl.innerText = '';
+      }
+    }
+  }
+
+  function confirmSubmitForm() {
+    const lokasi = document.getElementById('inLokasi').value.trim();
+    if (!lokasi) {
+      alert('Kolom LOKASI wajib diisi sebagai identitas wilayah pengamatan!');
+      document.getElementById('inLokasi').focus();
+      return;
+    }
+
+    if (!confirm('Apakah Anda sudah yakin semua data yang diisi benar dan siap dikirim?')) return;
+
+    const rowsData = [];
+    const trs = document.querySelectorAll('#tableBody tr');
+    trs.forEach((tr, idx) => {
+      const rowNum = idx + 1;
+      const getVal = (f) => tr.querySelector(`[data-field="${f}"]`).value.trim();
+      rowsData.push({
+        no: rowNum,
+        treat: getVal('treat'),
+        beratBuah: getVal('beratBuah'),
+        beratCrown: getVal('beratCrown'),
+        panjangBuah: getVal('panjangBuah'),
+        panjangCrown: getVal('panjangCrown'),
+        diameter: getVal('diameter'),
+        kemasakan: getVal('kemasakan'),
+        sigmaMata: getVal('sigmaMata'),
+        grade: getVal('grade'),
+        apung: document.getElementById(`apung_${rowNum}`).classList.contains('checked'),
+        tenggelam: document.getElementById(`tenggelam_${rowNum}`).classList.contains('checked'),
+        keterangan: getVal('keterangan')
+      });
+    });
+
+    const payload = {
+      percobaan: document.getElementById('inPercobaan').value.trim(),
+      lokasi: lokasi,
+      tglPengamatan: document.getElementById('inTgl').value,
+      umurTanaman: document.getElementById('inUmur').value.trim(),
+      rows: rowsData
+    };
+
+    showLoader(true, 'Menyimpan data ke Database_Pengamatan_Buah_MD2...');
+    google.script.run
+      .withFailureHandler(handleServerError)
+      .withSuccessHandler(res => {
+        showLoader(false);
+        if (res.success) {
+          alert('Data berhasil terkirim dan tersimpan di database!');
+          showView('viewLanding');
+        } else {
+          alert(res.message);
+        }
+      })
+      .submitFormObservation(payload);
+  }
+</script>

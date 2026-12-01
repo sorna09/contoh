@@ -1,0 +1,365 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <title>PT. Great Giant Pineapple - Sistem Pengamatan MD2</title>
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+  <script src="https://cdn.jsdelivr.net/npm/exceljs@4.4.0/dist/exceljs.min.js"></script>
+  <style>
+    :root {
+      --ggp-dark: #14532d;
+      --ggp-primary: #15803d;
+      --ggp-accent: #16a34a;
+      --ggp-soft: #f0fdf4;
+    }
+
+    body {
+      background: radial-gradient(circle at top right, #dcfce7 0%, #f1f5f9 45%, #e2e8f0 100%);
+      min-height: 100vh;
+      font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
+      color: #0f172a;
+    }
+
+    .hidden { display: none !important; }
+
+    .glass-nav {
+      background: rgba(15, 23, 42, 0.94);
+      backdrop-filter: blur(10px);
+      border-bottom: 1px solid rgba(255,255,255,0.08);
+    }
+
+    .hero-box {
+      max-width: 960px;
+      margin: 50px auto;
+      background: #ffffff;
+      border-radius: 22px;
+      box-shadow: 0 22px 50px rgba(15, 23, 42, 0.12);
+      border: 1px solid rgba(22, 163, 74, 0.14);
+      overflow: hidden;
+    }
+
+    .hero-header {
+      background: linear-gradient(135deg, #14532d 0%, #15803d 55%, #16a34a 100%);
+      color: #fff;
+      padding: 34px 28px;
+      text-align: center;
+    }
+
+    .badge-dept {
+      display: inline-block;
+      background: rgba(255,255,255,0.16);
+      border: 1px solid rgba(255,255,255,0.28);
+      padding: 4px 14px;
+      border-radius: 999px;
+      font-size: 12px;
+      letter-spacing: 0.4px;
+      margin-bottom: 10px;
+    }
+
+    .choice-card {
+      border: 1.5px solid #e2e8f0;
+      border-radius: 16px;
+      padding: 24px 18px;
+      background: #ffffff;
+      transition: all 0.2s ease;
+      cursor: pointer;
+      height: 100%;
+    }
+
+    .choice-card:hover {
+      border-color: var(--ggp-accent);
+      background: var(--ggp-soft);
+      transform: translateY(-4px);
+      box-shadow: 0 12px 26px rgba(21, 128, 61, 0.14);
+    }
+
+    .icon-ring {
+      width: 64px;
+      height: 64px;
+      border-radius: 18px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      margin-bottom: 14px;
+    }
+
+    .stat-card {
+      border: none;
+      border-radius: 16px;
+      box-shadow: 0 10px 24px rgba(15, 23, 42, 0.07);
+    }
+
+    #loader {
+      position: fixed;
+      inset: 0;
+      background: rgba(248, 250, 252, 0.88);
+      backdrop-filter: blur(4px);
+      z-index: 9999;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+    }
+  </style>
+</head>
+<body>
+
+<div id="loader" class="hidden">
+  <div class="spinner-border text-success" style="width: 3rem; height: 3rem;"></div>
+  <p class="mt-3 fw-bold text-success" id="loaderText">Memproses data...</p>
+</div>
+
+<!-- 1. HALAMAN AWAL (3 MENU) -->
+<div id="viewLanding" class="container px-3">
+  <div class="hero-box">
+    <div class="hero-header">
+      <div class="badge-dept"><i class="fa-solid fa-leaf me-1"></i> RESEARCH AND DEVELOPMENT DEPARTMENT</div>
+      <h3 class="mb-1 fw-bold">PT. GREAT GIANT PINEAPPLE</h3>
+      <p class="mb-0 opacity-90 small">Sistem Pengamatan Buah MD2 — Digitalisasi Lapangan & Rekap Admin</p>
+    </div>
+    <div class="p-4 p-md-5">
+          <div class="row g-4">
+            <div class="col-md-6 col-lg-3">
+              <div class="choice-card text-center" onclick="openFormPage('distribusi')">
+                <div class="icon-ring bg-success bg-opacity-10 text-success">
+                  <i class="fa-solid fa-clipboard-list fa-2x"></i>
+                </div>
+                <h6 class="fw-bold mb-2">Form Distribusi Buah MD2</h6>
+                <p class="text-muted small mb-0">Input data distribusi buah MD2 langsung oleh Mandor lapangan.</p>
+              </div>
+            </div>
+            <div class="col-md-6 col-lg-3">
+              <div class="choice-card text-center" onclick="openFormPage('destructive')">
+                <div class="icon-ring bg-warning bg-opacity-15 text-warning-emphasis">
+                  <i class="fa-solid fa-seedling fa-2x"></i>
+                </div>
+                <h6 class="fw-bold mb-2">Destructive Generative (Panen)</h6>
+                <p class="text-muted small mb-0">Input data pengamatan destructive saat panen.</p>
+              </div>
+            </div>
+            <div class="col-md-6 col-lg-3">
+              <div class="choice-card text-center" onclick="openEditPage()">
+                <div class="icon-ring bg-info bg-opacity-15 text-info-emphasis">
+                  <i class="fa-solid fa-pen-to-square fa-2x"></i>
+                </div>
+                <h6 class="fw-bold mb-2">Koreksi / Edit Data</h6>
+                <p class="text-muted small mb-0">Cari lokasi &amp; tanggal data terkirim lalu perbaiki angka yang salah.</p>
+              </div>
+            </div>
+            <div class="col-md-6 col-lg-3">
+              <div class="choice-card text-center" onclick="showView('viewAdminLogin')">
+                <div class="icon-ring bg-primary bg-opacity-10 text-primary">
+                  <i class="fa-solid fa-user-shield fa-2x"></i>
+                </div>
+                <h6 class="fw-bold mb-2">Login Admin</h6>
+                <p class="text-muted small mb-0">Kelola riwayat, ubah header, unduh Excel &amp; hapus data.</p>
+              </div>
+            </div>
+          </div>
+        </div>
+  </div>
+</div>
+
+<!-- 2. HALAMAN LOGIN ADMIN -->
+<div id="viewAdminLogin" class="hidden container px-3">
+  <div class="card stat-card mx-auto" style="max-width: 410px; margin-top: 85px; border-radius: 20px;">
+    <div class="card-body p-4 p-md-5">
+      <div class="text-center mb-4">
+        <div class="icon-ring bg-primary bg-opacity-10 text-primary mb-2" style="width: 58px; height: 58px;">
+          <i class="fa-solid fa-lock fa-lg"></i>
+        </div>
+        <h5 class="fw-bold mb-1">Login Admin</h5>
+        <p class="text-muted small mb-0">Masuk ke panel pengelola data MD2</p>
+      </div>
+      <div class="mb-3">
+        <label class="form-label small fw-bold">Username</label>
+        <input type="text" id="adminUser" class="form-control rounded-3" placeholder="Masukkan username">
+      </div>
+      <div class="mb-4">
+        <label class="form-label small fw-bold">Password</label>
+        <input type="password" id="adminPass" class="form-control rounded-3" placeholder="Masukkan password" onkeypress="if(event.key==='Enter') doAdminLogin()">
+      </div>
+      <button class="btn btn-primary w-100 rounded-pill fw-bold py-2 mb-2 shadow-sm" onclick="doAdminLogin()">Masuk Dashboard</button>
+      <button class="btn btn-outline-secondary w-100 rounded-pill btn-sm" onclick="showView('viewLanding')">Kembali ke Halaman Awal</button>
+    </div>
+  </div>
+</div>
+
+<!-- 3. WADAH HALAMAN DINAMIS -->
+<div id="viewDynamic" class="hidden">
+  <div id="dynamicPageHost"></div>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+<script>
+  const pageCache = {};
+  let currentLoadedPage = '';
+
+  function showLoader(show, text = 'Memproses data...') {
+    document.getElementById('loaderText').innerText = text;
+    document.getElementById('loader').classList.toggle('hidden', !show);
+  }
+
+  function handleServerError(err) {
+    showLoader(false);
+    alert('Terjadi kesalahan koneksi/server: ' + (err && err.message ? err.message : err));
+  }
+
+  function showView(viewId) {
+    ['viewLanding', 'viewAdminLogin', 'viewDynamic'].forEach(id => {
+      document.getElementById(id).classList.add('hidden');
+    });
+    document.getElementById(viewId).classList.remove('hidden');
+  }
+
+  function cleanDateText(val) {
+    if (!val) return '';
+    const s = String(val).trim();
+    if (s.includes('T')) return s.split('T')[0];
+    return s;
+  }
+
+  function executeInlineScripts(container) {
+    const scripts = container.querySelectorAll('script');
+    scripts.forEach(oldScript => {
+      const newScript = document.createElement('script');
+      if (oldScript.src) {
+        newScript.src = oldScript.src;
+      } else {
+        newScript.textContent = oldScript.textContent;
+      }
+      document.body.appendChild(newScript);
+      oldScript.remove();
+    });
+  }
+
+  function mountHtmlToHost(pageName, html) {
+    const host = document.getElementById('dynamicPageHost');
+    if (currentLoadedPage !== pageName) {
+      host.innerHTML = html;
+      executeInlineScripts(host);
+      currentLoadedPage = pageName;
+    }
+    showView('viewDynamic');
+  }
+
+  function openFormPage(formType) {
+    const isDestructive = formType === 'destructive';
+    const pageName = isDestructive ? 'FormDestructivePanen' : 'FormInputDistribusi';
+    showLoader(true, 'Memuat formulir terbaru...');
+
+    const pagePromise = new Promise((resolve, reject) => {
+      if (pageCache[pageName]) return resolve(pageCache[pageName]);
+      google.script.run
+        .withFailureHandler(reject)
+        .withSuccessHandler(html => {
+          pageCache[pageName] = html;
+          resolve(html);
+        })
+        .getPageContent(pageName);
+    });
+
+    const settingsPromise = new Promise((resolve, reject) => {
+      google.script.run
+        .withFailureHandler(reject)
+        .withSuccessHandler(resolve)
+        .getDocSettings(formType);
+    });
+
+    Promise.all([pagePromise, settingsPromise])
+      .then(([html, settings]) => {
+        mountHtmlToHost(pageName, html);
+        if (isDestructive && typeof initDestructiveForm === 'function') {
+          initDestructiveForm(settings);
+        } else if (!isDestructive && typeof initMandorForm === 'function') {
+          initMandorForm(settings);
+        } else {
+          showLoader(false);
+        }
+      })
+      .catch(handleServerError);
+  }
+
+  function doAdminLogin() {
+    const u = document.getElementById('adminUser').value.trim();
+    const p = document.getElementById('adminPass').value.trim();
+    if (!u || !p) return alert('Silakan isi username dan password terlebih dahulu.');
+
+    showLoader(true, 'Memverifikasi akun & memuat dashboard...');
+
+    const pagePromise = new Promise((resolve, reject) => {
+      if (pageCache['Admin']) return resolve(pageCache['Admin']);
+      google.script.run
+        .withFailureHandler(reject)
+        .withSuccessHandler(html => {
+          pageCache['Admin'] = html;
+          resolve(html);
+        })
+        .getPageContent('Admin');
+    });
+
+    const loginPromise = new Promise((resolve, reject) => {
+      google.script.run
+        .withFailureHandler(reject)
+        .withSuccessHandler(resolve)
+        .loginAndGetDashboard(u, p, 'distribusi');
+    });
+
+    Promise.all([pagePromise, loginPromise])
+      .then(([html, res]) => {
+        if (!res) {
+          showLoader(false);
+          return alert('Respons server kosong (null). Coba muat ulang halaman.');
+        }
+        if (!res.success) {
+          showLoader(false);
+          return alert(res.message || 'Login gagal.');
+        }
+        document.getElementById('adminPass').value = '';
+        mountHtmlToHost('Admin', html);
+        if (typeof applyDashboardBundle === 'function') {
+          applyDashboardBundle(res.bundle, 'distribusi');
+        } else if (typeof switchAdminTab === 'function') {
+          switchAdminTab('distribusi');
+        } else {
+          showLoader(false);
+        }
+      })
+      .catch(handleServerError);
+  }
+  function openEditPage() {
+  showLoader(true, 'Memuat halaman koreksi data...');
+  const pageName = 'EditData';
+
+  const pagePromise = new Promise((resolve, reject) => {
+    if (pageCache[pageName]) return resolve(pageCache[pageName]);
+    google.script.run
+      .withFailureHandler(reject)
+      .withSuccessHandler(html => {
+        pageCache[pageName] = html;
+        resolve(html);
+      })
+      .getPageContent(pageName);
+  });
+
+  const initialListPromise = new Promise((resolve, reject) => {
+    google.script.run
+      .withFailureHandler(reject)
+      .withSuccessHandler(resolve)
+      .searchSubmissionsForEdit('distribusi', '');
+  });
+
+  Promise.all([pagePromise, initialListPromise])
+    .then(([html, res]) => {
+      mountHtmlToHost(pageName, html);
+      if (typeof initEditPage === 'function') {
+        initEditPage('distribusi', res && res.items ? res.items : []);
+      }
+      showLoader(false);
+    })
+    .catch(handleServerError);
+}
+</script>
+</body>
+</html>

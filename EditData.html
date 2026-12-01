@@ -1,0 +1,520 @@
+<style>
+  .edit-sheet {
+    background: #fff;
+    max-width: 1380px;
+    margin: 24px auto 40px;
+    padding: 24px;
+    border-radius: 18px;
+    border: 1px solid #cbd5e1;
+    box-shadow: 0 16px 38px rgba(15, 23, 42, 0.08);
+  }
+
+  .edit-grid {
+    width: max-content;
+    min-width: 100%;
+    border-collapse: collapse;
+    font-size: 12.5px;
+    table-layout: auto;
+  }
+
+  .edit-grid th, .edit-grid td {
+    border: 1px solid #0f172a;
+    text-align: center;
+    padding: 3px 4px;
+    height: 33px;
+    white-space: nowrap;
+  }
+
+  .edit-grid th {
+    background: linear-gradient(180deg, #f8fafc 0%, #e2e8f0 100%);
+    font-weight: 700;
+    color: #0f172a;
+    padding: 4px 7px;
+  }
+
+  .edit-cell-input {
+    min-width: 66px;
+    width: 66px;
+    max-width: 170px;
+    height: 27px;
+    border: none;
+    text-align: center;
+    font-size: 13px;
+    background: transparent;
+    outline: none;
+    padding: 0 5px;
+  }
+
+  .edit-cell-input.ket-input {
+    min-width: 155px;
+    width: 155px;
+    max-width: 270px;
+    text-align: left;
+    padding: 0 8px;
+  }
+
+  .edit-cell-input:focus {
+    background: #fef9c3;
+    border-radius: 4px;
+  }
+
+  .edit-check-btn {
+    width: 24px;
+    height: 24px;
+    border: 1.5px solid #64748b;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    border-radius: 6px;
+    font-weight: 700;
+    color: #15803d;
+    user-select: none;
+    margin: 0 auto;
+  }
+  .edit-check-btn.checked {
+    background: #dcfce7;
+    border-color: #15803d;
+  }
+</style>
+
+<div id="viewEditData">
+  <nav class="navbar navbar-dark glass-nav px-3 px-md-4 py-2 d-flex justify-content-between align-items-center sticky-top">
+    <button class="btn btn-outline-light btn-sm rounded-pill px-3" onclick="showView('viewLanding')">
+      <i class="fa-solid fa-arrow-left me-1"></i> Kembali ke Beranda
+    </button>
+    <span class="fw-bold small text-white d-none d-md-inline">KOREKSI / EDIT DATA PENGAMATAN TERKIRIM</span>
+    <span class="badge bg-info text-dark rounded-pill px-3">Mode Edit Aman</span>
+  </nav>
+
+  <div class="edit-sheet">
+    <!-- LANGKAH 1: PILIH JENIS DATA & CARI LOKASI -->
+    <div id="editSearchSection">
+      <h5 class="fw-bold mb-1">1. Pilih Jenis Data &amp; Cari Lokasi</h5>
+      <p class="text-muted small mb-3">Pilih jenis pengamatan, lalu ketik nama lokasi (atau tanggal/percobaan) untuk menampilkan data di lokasi yang sama.</p>
+
+      <div class="row g-2 align-items-center mb-3">
+        <div class="col-md-4">
+          <select id="editFormType" class="form-select rounded-3 fw-semibold" onchange="triggerSearchEdit()">
+            <option value="distribusi">Pengamatan Buah MD2 (Distribusi)</option>
+            <option value="destructive">Destructive Generative (Saat Panen)</option>
+          </select>
+        </div>
+        <div class="col-md-5">
+          <input type="text" id="editSearchLokasi" class="form-control rounded-3" placeholder="Ketik nama lokasi, contoh: 90 D..." onkeyup="triggerSearchEdit()">
+        </div>
+        <div class="col-md-3">
+          <button class="btn btn-success w-100 rounded-3 fw-bold" onclick="triggerSearchEdit()">
+            <i class="fa-solid fa-magnifying-glass me-1"></i> Cari Data
+          </button>
+        </div>
+      </div>
+
+      <div class="table-responsive border rounded-3">
+        <table class="table table-hover align-middle mb-0" style="font-size: 13px;">
+          <thead class="table-light">
+            <tr>
+              <th class="ps-3">Lokasi</th>
+              <th>Tgl Pengamatan</th>
+              <th>Percobaan</th>
+              <th>Umur</th>
+              <th>Waktu Input</th>
+              <th>Jml Baris</th>
+              <th class="text-end pe-3">Aksi</th>
+            </tr>
+          </thead>
+          <tbody id="editResultsBody"></tbody>
+        </table>
+      </div>
+    </div>
+
+    <!-- LANGKAH 2: FORM EDIT DATA TERPILIH -->
+    <div id="editFormSection" class="hidden mt-2">
+      <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 pb-3 mb-3 border-bottom">
+        <div>
+          <h5 class="fw-bold mb-0 text-success" id="editFormTitle">Edit Data Pengamatan</h5>
+          <small class="text-muted">ID Data: <strong id="editSubIdLabel">-</strong> • Menyimpan akan memperbarui data yang ada (tidak menambah data ganda)</small>
+        </div>
+        <div class="d-flex gap-2">
+          <button class="btn btn-outline-secondary btn-sm rounded-pill px-3" onclick="backToEditSearch()">
+            <i class="fa-solid fa-arrow-left me-1"></i> Ganti Data Lain
+          </button>
+          <button class="btn btn-success btn-sm rounded-pill px-4 fw-bold" onclick="saveEditedObservation()">
+            <i class="fa-solid fa-floppy-disk me-1"></i> Simpan Data Terbaru
+          </button>
+        </div>
+      </div>
+
+      <div class="row g-3 mb-3" style="font-size: 13px;">
+        <div class="col-md-3">
+          <label class="form-label fw-bold small mb-1">Lokasi (Wajib)</label>
+          <input type="text" id="editInLokasi" class="form-control form-control-sm">
+        </div>
+        <div class="col-md-3">
+          <label class="form-label fw-bold small mb-1">Tgl. Pengamatan / Obs</label>
+          <input type="date" id="editInTgl" class="form-control form-control-sm">
+        </div>
+        <div class="col-md-3">
+          <label class="form-label fw-bold small mb-1">Percobaan</label>
+          <input type="text" id="editInPercobaan" class="form-control form-control-sm">
+        </div>
+        <div class="col-md-3">
+          <label class="form-label fw-bold small mb-1">Umur / Umur Tanaman</label>
+          <input type="text" id="editInUmur" class="form-control form-control-sm">
+        </div>
+      </div>
+
+      <div class="table-responsive">
+        <table class="edit-grid" id="editGridTable">
+          <thead id="editGridHead"></thead>
+          <tbody id="editGridBody"></tbody>
+        </table>
+      </div>
+
+      <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mt-3">
+        <button type="button" class="btn btn-outline-success btn-sm rounded-pill px-3 fw-semibold" onclick="addEditRows(5)">
+          <i class="fa-solid fa-plus me-1"></i> Tambah 5 Baris
+        </button>
+        <button type="button" class="btn btn-success rounded-pill px-4 fw-bold" onclick="saveEditedObservation()">
+          <i class="fa-solid fa-check-circle me-1"></i> Simpan Data Terbaru
+        </button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+  var currentEditingType = 'distribusi';
+  var currentEditingSubId = '';
+  var editRowCount = 0;
+
+  function autoResizeEditCell(el) {
+    if (!el || !el.classList || !el.classList.contains('edit-cell-input')) return;
+    const len = String(el.value || '').length;
+    const isKet = el.classList.contains('ket-input');
+    const baseWidth = isKet ? 155 : 66;
+    const maxWidth = isKet ? 270 : 170;
+    const calc = Math.max(baseWidth, Math.min(maxWidth, len * 9.5 + 18));
+    if (el.style.width !== calc + 'px') el.style.width = calc + 'px';
+    el.scrollLeft = el.scrollWidth;
+  }
+
+  function bindEditDelegation() {
+    const tbody = document.getElementById('editGridBody');
+    if (!tbody || tbody.dataset.bound === '1') return;
+    tbody.dataset.bound = '1';
+    tbody.addEventListener('input', e => autoResizeEditCell(e.target));
+    tbody.addEventListener('focusin', e => autoResizeEditCell(e.target));
+  }
+
+  function initEditPage(formType, initialItems) {
+    bindEditDelegation();
+    document.getElementById('editFormType').value = formType || 'distribusi';
+    document.getElementById('editSearchLokasi').value = '';
+    document.getElementById('editSearchSection').classList.remove('hidden');
+    document.getElementById('editFormSection').classList.add('hidden');
+    renderEditSearchResults(initialItems || []);
+  }
+
+  function triggerSearchEdit() {
+    const type = document.getElementById('editFormType').value;
+    const kw = document.getElementById('editSearchLokasi').value.trim();
+    google.script.run
+      .withFailureHandler(handleServerError)
+      .withSuccessHandler(res => {
+        renderEditSearchResults((res && res.items) || []);
+      })
+      .searchSubmissionsForEdit(type, kw);
+  }
+
+  function renderEditSearchResults(items) {
+    const tbody = document.getElementById('editResultsBody');
+    tbody.innerHTML = '';
+    if (!items || items.length === 0) {
+      tbody.innerHTML = '<tr><td colspan="7" class="text-center py-4 text-muted">Tidak ada data pengamatan yang cocok dengan lokasi tersebut.</td></tr>';
+      return;
+    }
+
+    const html = items.map(item => `
+      <tr>
+        <td class="ps-3 fw-bold text-success">${item.lokasi || '-'}</td>
+        <td>${cleanDateText(item.tglPengamatan) || '-'}</td>
+        <td>${item.percobaan || '-'}</td>
+        <td>${item.umurTanaman || '-'}</td>
+        <td>${item.timestamp || '-'}</td>
+        <td><span class="badge bg-secondary rounded-pill">${item.totalBaris} baris</span></td>
+        <td class="text-end pe-3">
+          <button class="btn btn-sm btn-primary rounded-pill px-3 fw-semibold" onclick="startEditRecord('${item.subId}')">
+            <i class="fa-solid fa-pen me-1"></i> Edit
+          </button>
+        </td>
+      </tr>
+    `).join('');
+
+    tbody.innerHTML = html;
+  }
+
+  function startEditRecord(subId) {
+    const type = document.getElementById('editFormType').value;
+    currentEditingType = type;
+    currentEditingSubId = subId;
+
+    showLoader(true, 'Memuat data untuk dikoreksi...');
+    google.script.run
+      .withFailureHandler(err => {
+        showLoader(false);
+        alert('Error server saat memuat detail: ' + (err && err.message ? err.message : err));
+      })
+      .withSuccessHandler(res => {
+        showLoader(false);
+        if (!res) {
+          return alert('Respons server kosong (null) saat mengambil detail data.');
+        }
+        if (!res.success || !res.record) {
+          return alert((res.message ? res.message + ' ' : '') + '(ID: ' + subId + ', Tipe: ' + type + ')');
+        }
+        buildEditFormUI(type, res.record);
+      })
+      .getSubmissionForEdit(subId, type);
+  }
+
+  function buildEditFormUI(type, rec) {
+    document.getElementById('editSearchSection').classList.add('hidden');
+    document.getElementById('editFormSection').classList.remove('hidden');
+
+    document.getElementById('editFormTitle').innerText = type === 'destructive'
+      ? 'Edit — Pengamatan Destructive Generative (Saat Panen)'
+      : 'Edit — Form Pengamatan Distribusi Buah MD2';
+    document.getElementById('editSubIdLabel').innerText = rec.subId;
+
+    document.getElementById('editInLokasi').value = rec.lokasi || '';
+    document.getElementById('editInTgl').value = rec.tglPengamatanIso || '';
+    document.getElementById('editInPercobaan').value = rec.percobaan || '';
+    document.getElementById('editInUmur').value = rec.umurTanaman || '';
+
+    const thead = document.getElementById('editGridHead');
+    const tbody = document.getElementById('editGridBody');
+    tbody.innerHTML = '';
+    editRowCount = 0;
+
+    if (type === 'destructive') {
+      thead.innerHTML = `
+        <tr>
+          <th rowspan="2">Treat</th>
+          <th rowspan="2">No.</th>
+          <th colspan="5">D-Leaf</th>
+          <th colspan="2">Berat</th>
+          <th colspan="2">Daun</th>
+          <th colspan="2">Buah</th>
+          <th colspan="2">Crown</th>
+          <th colspan="2">Sucker</th>
+          <th rowspan="2">KET</th>
+        </tr>
+        <tr>
+          <th>P</th><th>L</th><th>Index</th><th>Warna</th><th>Brt</th>
+          <th>Total Tan</th><th>Btg</th>
+          <th>Brt</th><th>Jml</th>
+          <th>Berat</th><th>Msk</th>
+          <th>Berat</th><th>Ket</th>
+          <th>Brt</th><th>Jml</th>
+        </tr>
+      `;
+    } else {
+      thead.innerHTML = `
+        <tr>
+          <th rowspan="2">Treat</th>
+          <th rowspan="2">No</th>
+          <th colspan="2">Berat</th>
+          <th colspan="2">Panjang</th>
+          <th rowspan="2">Diameter</th>
+          <th rowspan="2">Kemasakan</th>
+          <th rowspan="2">&Sigma;<br>Mata</th>
+          <th rowspan="2">Grade</th>
+          <th rowspan="2">Apung</th>
+          <th rowspan="2">Tenggelam</th>
+          <th rowspan="2">Keterangan</th>
+        </tr>
+        <tr>
+          <th>Buah</th><th>Crown</th>
+          <th>Buah</th><th>Crown</th>
+        </tr>
+      `;
+    }
+
+    const rows = rec.rows || [];
+    const targetCount = Math.max(rows.length, type === 'destructive' ? 24 : 25);
+    addEditRows(targetCount, rows);
+  }
+
+  function addEditRows(count, existingRows) {
+    const tbody = document.getElementById('editGridBody');
+    const htmlList = [];
+    const startIdx = editRowCount;
+
+    for (let i = 0; i < count; i++) {
+      editRowCount++;
+      const r = editRowCount;
+      const item = (existingRows && existingRows[startIdx + i]) || null;
+
+      if (currentEditingType === 'destructive') {
+        htmlList.push(`
+          <tr>
+            <td><input type="text" class="edit-cell-input" data-field="treat" value="${escAttr(item && item.treat)}"></td>
+            <td class="fw-bold bg-light">${r}</td>
+            <td><input type="text" class="edit-cell-input" data-field="dleafP" value="${escAttr(item && item.dleafP)}"></td>
+            <td><input type="text" class="edit-cell-input" data-field="dleafL" value="${escAttr(item && item.dleafL)}"></td>
+            <td><input type="text" class="edit-cell-input" data-field="dleafIndex" value="${escAttr(item && item.dleafIndex)}"></td>
+            <td><input type="text" class="edit-cell-input" data-field="dleafWarna" value="${escAttr(item && item.dleafWarna)}"></td>
+            <td><input type="text" class="edit-cell-input" data-field="dleafBrt" value="${escAttr(item && item.dleafBrt)}"></td>
+            <td><input type="text" class="edit-cell-input" data-field="beratTotalTan" value="${escAttr(item && item.beratTotalTan)}"></td>
+            <td><input type="text" class="edit-cell-input" data-field="beratBtg" value="${escAttr(item && item.beratBtg)}"></td>
+            <td><input type="text" class="edit-cell-input" data-field="daunBrt" value="${escAttr(item && item.daunBrt)}"></td>
+            <td><input type="text" class="edit-cell-input" data-field="daunJml" value="${escAttr(item && item.daunJml)}"></td>
+            <td><input type="text" class="edit-cell-input" data-field="buahBerat" value="${escAttr(item && item.buahBerat)}"></td>
+            <td><input type="text" class="edit-cell-input" data-field="buahMsk" value="${escAttr(item && item.buahMsk)}"></td>
+            <td><input type="text" class="edit-cell-input" data-field="crownBerat" value="${escAttr(item && item.crownBerat)}"></td>
+            <td><input type="text" class="edit-cell-input" data-field="crownKet" value="${escAttr(item && item.crownKet)}"></td>
+            <td><input type="text" class="edit-cell-input" data-field="suckerBrt" value="${escAttr(item && item.suckerBrt)}"></td>
+            <td><input type="text" class="edit-cell-input" data-field="suckerJml" value="${escAttr(item && item.suckerJml)}"></td>
+            <td><input type="text" class="edit-cell-input ket-input" data-field="keterangan" value="${escAttr(item && item.keterangan)}"></td>
+          </tr>
+        `);
+      } else {
+        const isApung = String((item && item.apung) || '').toLowerCase() === 'v' || item && item.apung === true;
+        const isTenggelam = String((item && item.tenggelam) || '').toLowerCase() === 'v' || item && item.tenggelam === true;
+        htmlList.push(`
+          <tr>
+            <td><input type="text" class="edit-cell-input" data-field="treat" value="${escAttr(item && item.treat)}"></td>
+            <td class="fw-bold bg-light">${r}</td>
+            <td><input type="text" class="edit-cell-input" data-field="beratBuah" value="${escAttr(item && item.beratBuah)}"></td>
+            <td><input type="text" class="edit-cell-input" data-field="beratCrown" value="${escAttr(item && item.beratCrown)}"></td>
+            <td><input type="text" class="edit-cell-input" data-field="panjangBuah" value="${escAttr(item && item.panjangBuah)}"></td>
+            <td><input type="text" class="edit-cell-input" data-field="panjangCrown" value="${escAttr(item && item.panjangCrown)}"></td>
+            <td><input type="text" class="edit-cell-input" data-field="diameter" value="${escAttr(item && item.diameter)}"></td>
+            <td><input type="text" class="edit-cell-input" data-field="kemasakan" value="${escAttr(item && item.kemasakan)}"></td>
+            <td><input type="text" class="edit-cell-input" data-field="sigmaMata" value="${escAttr(item && item.sigmaMata)}"></td>
+            <td><input type="text" class="edit-cell-input" data-field="grade" value="${escAttr(item && item.grade)}"></td>
+            <td><div class="edit-check-btn ${isApung ? 'checked' : ''}" id="edit_apung_${r}" onclick="toggleEditExclusive(${r}, 'apung')">${isApung ? '✓' : ''}</div></td>
+            <td><div class="edit-check-btn ${isTenggelam ? 'checked' : ''}" id="edit_tenggelam_${r}" onclick="toggleEditExclusive(${r}, 'tenggelam')">${isTenggelam ? '✓' : ''}</div></td>
+            <td><input type="text" class="edit-cell-input ket-input" data-field="keterangan" value="${escAttr(item && item.keterangan)}"></td>
+          </tr>
+        `);
+      }
+    }
+
+    tbody.insertAdjacentHTML('beforeend', htmlList.join(''));
+    tbody.querySelectorAll('.edit-cell-input').forEach(el => {
+      if (el.value) autoResizeEditCell(el);
+    });
+  }
+
+  function escAttr(v) {
+    if (v === undefined || v === null) return '';
+    return String(v).replace(/&/g, '&amp;').replace(/"/g, '&quot;').replace(/</g, '&lt;');
+  }
+
+  function toggleEditExclusive(rowNum, type) {
+    const apungEl = document.getElementById(`edit_apung_${rowNum}`);
+    const tenggelamEl = document.getElementById(`edit_tenggelam_${rowNum}`);
+    if (type === 'apung') {
+      const willCheck = !apungEl.classList.contains('checked');
+      apungEl.classList.toggle('checked', willCheck);
+      apungEl.innerText = willCheck ? '✓' : '';
+      if (willCheck) { tenggelamEl.classList.remove('checked'); tenggelamEl.innerText = ''; }
+    } else {
+      const willCheck = !tenggelamEl.classList.contains('checked');
+      tenggelamEl.classList.toggle('checked', willCheck);
+      tenggelamEl.innerText = willCheck ? '✓' : '';
+      if (willCheck) { apungEl.classList.remove('checked'); apungEl.innerText = ''; }
+    }
+  }
+
+  function backToEditSearch() {
+    document.getElementById('editFormSection').classList.add('hidden');
+    document.getElementById('editSearchSection').classList.remove('hidden');
+    triggerSearchEdit();
+  }
+
+  function saveEditedObservation() {
+    const lokasi = document.getElementById('editInLokasi').value.trim();
+    if (!lokasi) {
+      alert('Kolom LOKASI wajib diisi!');
+      document.getElementById('editInLokasi').focus();
+      return;
+    }
+
+    if (!confirm('Simpan perubahan data terbaru ini ke database (menimpa data lama agar tidak double)?')) return;
+
+    const rowsData = [];
+    const trs = document.querySelectorAll('#editGridBody tr');
+    trs.forEach((tr, idx) => {
+      const rowNum = idx + 1;
+      const val = f => {
+        const inp = tr.querySelector(`[data-field="${f}"]`);
+        return inp ? inp.value.trim() : '';
+      };
+
+      if (currentEditingType === 'destructive') {
+        rowsData.push({
+          no: rowNum,
+          treat: val('treat'),
+          dleafP: val('dleafP'),
+          dleafL: val('dleafL'),
+          dleafIndex: val('dleafIndex'),
+          dleafWarna: val('dleafWarna'),
+          dleafBrt: val('dleafBrt'),
+          beratTotalTan: val('beratTotalTan'),
+          beratBtg: val('beratBtg'),
+          daunBrt: val('daunBrt'),
+          daunJml: val('daunJml'),
+          buahBerat: val('buahBerat'),
+          buahMsk: val('buahMsk'),
+          crownBerat: val('crownBerat'),
+          crownKet: val('crownKet'),
+          suckerBrt: val('suckerBrt'),
+          suckerJml: val('suckerJml'),
+          keterangan: val('keterangan')
+        });
+      } else {
+        rowsData.push({
+          no: rowNum,
+          treat: val('treat'),
+          beratBuah: val('beratBuah'),
+          beratCrown: val('beratCrown'),
+          panjangBuah: val('panjangBuah'),
+          panjangCrown: val('panjangCrown'),
+          diameter: val('diameter'),
+          kemasakan: val('kemasakan'),
+          sigmaMata: val('sigmaMata'),
+          grade: val('grade'),
+          apung: document.getElementById(`edit_apung_${rowNum}`).classList.contains('checked'),
+          tenggelam: document.getElementById(`edit_tenggelam_${rowNum}`).classList.contains('checked'),
+          keterangan: val('keterangan')
+        });
+      }
+    });
+
+    const payload = {
+      subId: currentEditingSubId,
+      percobaan: document.getElementById('editInPercobaan').value.trim(),
+      lokasi: lokasi,
+      tglPengamatan: document.getElementById('editInTgl').value,
+      umurTanaman: document.getElementById('editInUmur').value.trim(),
+      rows: rowsData
+    };
+
+    showLoader(true, 'Menyimpan perubahan data terbaru...');
+    google.script.run
+      .withFailureHandler(handleServerError)
+      .withSuccessHandler(res => {
+        showLoader(false);
+        if (res && res.success) {
+          alert(res.message || 'Perubahan data berhasil disimpan!');
+          backToEditSearch();
+        } else {
+          alert((res && res.message) || 'Gagal menyimpan perubahan.');
+        }
+      })
+      .updateSubmittedObservation(payload, currentEditingType);
+  }
+</script>
