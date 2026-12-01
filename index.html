@@ -172,74 +172,108 @@
     font-size: 18px;
   }
 
-  /* Kalender Dashboard */
+  /* Kalender Compact & Proporsional */
+  .cal-wrapper {
+    background: #f8fafc;
+    border: 1px solid #e2e8f0;
+    border-radius: 14px;
+    padding: 10px 10px 8px;
+  }
+
   .cal-header-title {
     font-weight: 700;
-    font-size: 13.5px;
+    font-size: 13px;
     color: var(--dash-ink);
+    min-width: 108px;
+    text-align: center;
   }
 
   .cal-grid {
     display: grid;
-    grid-template-columns: repeat(7, 1fr);
-    gap: 4px;
+    grid-template-columns: repeat(7, minmax(0, 1fr));
+    gap: 3px;
     text-align: center;
   }
 
   .cal-dow {
-    font-size: 11px;
+    font-size: 10.5px;
     font-weight: 700;
     color: var(--dash-muted);
-    padding: 4px 0;
+    padding: 3px 0;
   }
 
   .cal-day {
-    aspect-ratio: 1 / 1;
+    height: 31px;
+    width: 100%;
+    padding: 0;
     border: 1px solid transparent;
-    border-radius: 10px;
-    background: transparent;
-    font-size: 12.5px;
+    border-radius: 8px;
+    background: #ffffff;
+    font-size: 12px;
     font-weight: 600;
     color: #334155;
     display: inline-flex;
-    flex-direction: column;
     align-items: center;
     justify-content: center;
     position: relative;
     cursor: pointer;
-    transition: all 0.15s ease;
+    transition: all 0.14s ease;
   }
 
   .cal-day:hover:not(.empty) {
-    background: #f1f5f9;
-    border-color: #cbd5e1;
+    background: #eff6ff;
+    border-color: #93c5fd;
+    color: #1d4ed8;
   }
 
   .cal-day.empty {
+    background: transparent;
     cursor: default;
+  }
+
+  .cal-day.has-data {
+    border-color: #bbf7d0;
+    background: #f0fdf4;
+    color: #15803d;
+    font-weight: 700;
   }
 
   .cal-day.has-data::after {
     content: '';
-    width: 5px;
-    height: 5px;
+    width: 4px;
+    height: 4px;
     border-radius: 50%;
     background: #16a34a;
     position: absolute;
-    bottom: 4px;
+    bottom: 3px;
   }
 
   .cal-day.active-date {
-    background: #2563eb;
-    color: #ffffff;
-    box-shadow: 0 4px 12px rgba(37, 99, 235, 0.3);
+    background: #2563eb !important;
+    border-color: #2563eb !important;
+    color: #ffffff !important;
+    box-shadow: 0 3px 8px rgba(37, 99, 235, 0.3);
   }
 
   .cal-day.active-date::after {
     background: #ffffff;
   }
 
-  /* Container Grafik */
+  /* Widget Ringkasan & Grafik Lokasi di Bawah Kalender */
+  .side-chart-wrap {
+    position: relative;
+    height: 175px;
+    width: 100%;
+  }
+
+  .mini-stat-pill {
+    background: #f8fafc;
+    border: 1px solid #e2e8f0;
+    border-radius: 12px;
+    padding: 9px 12px;
+  }
+
+  /* Container Grafik Utama */
   .chart-panel {
     background: #f8fafc;
     border: 1px solid #e2e8f0;
@@ -256,13 +290,13 @@
 
   .chart-canvas-wrap {
     position: relative;
-    height: 225px;
+    height: 215px;
     width: 100%;
   }
 
   .chart-canvas-wrap-sm {
     position: relative;
-    height: 215px;
+    height: 205px;
     width: 100%;
   }
 
@@ -271,7 +305,7 @@
     background: linear-gradient(135deg, #f8fafc 0%, #f1f5f9 100%);
     border: 1px solid #cbd5e1;
     border-radius: 16px;
-    padding: 18px;
+    padding: 16px;
   }
 
   .metric-chip {
@@ -387,120 +421,173 @@
       </div>
     </div>
 
-    <!-- KALENDER & SUITE ANALISIS GRAFIK INTERAKTIF -->
+    <!-- KOLOM KIRI (KALENDER COMPACT + PERINGKAT LOKASI + RINGKASAN BULANAN) & KOLOM KANAN (4 GRAFIK + INSPECTOR) -->
     <div class="row g-3 mb-4">
-      <!-- KALENDER -->
-      <div class="col-lg-3">
-        <div class="ui-card p-3 h-100 d-flex flex-column">
+      <!-- KOLOM KIRI -->
+      <div class="col-lg-4 d-flex flex-column gap-3">
+        <!-- 1. KALENDER RINGKAS -->
+        <div class="ui-card p-3">
           <div class="d-flex justify-content-between align-items-center mb-2">
             <div>
-              <h6 class="fw-bold mb-0" style="font-size: 14px;"><i class="fa-solid fa-calendar-days text-primary me-1"></i>Kalender</h6>
-              <small class="text-muted" style="font-size: 11px;">Klik tanggal bertitik hijau</small>
+              <h6 class="fw-bold mb-0" style="font-size: 14px;"><i class="fa-solid fa-calendar-days text-primary me-1"></i>Kalender Pengamatan</h6>
+              <small class="text-muted" style="font-size: 11px;">Tanggal hijau menandakan ada data masuk</small>
             </div>
             <div class="d-flex align-items-center gap-1">
-              <button type="button" class="btn btn-sm btn-light border rounded-circle" style="width:28px;height:28px;padding:0;" onclick="changeCalendarMonth(-1)">
+              <button type="button" class="btn btn-sm btn-light border rounded-circle" style="width:27px;height:27px;padding:0;" onclick="changeCalendarMonth(-1)">
                 <i class="fa-solid fa-chevron-left" style="font-size:10px;"></i>
               </button>
-              <span class="cal-header-title px-1" id="calMonthLabel">-</span>
-              <button type="button" class="btn btn-sm btn-light border rounded-circle" style="width:28px;height:28px;padding:0;" onclick="changeCalendarMonth(1)">
+              <span class="cal-header-title" id="calMonthLabel">-</span>
+              <button type="button" class="btn btn-sm btn-light border rounded-circle" style="width:27px;height:27px;padding:0;" onclick="changeCalendarMonth(1)">
                 <i class="fa-solid fa-chevron-right" style="font-size:10px;"></i>
               </button>
             </div>
           </div>
 
-          <div class="cal-grid mb-1">
-            <div class="cal-dow">Min</div>
-            <div class="cal-dow">Sen</div>
-            <div class="cal-dow">Sel</div>
-            <div class="cal-dow">Rab</div>
-            <div class="cal-dow">Kam</div>
-            <div class="cal-dow">Jum</div>
-            <div class="cal-dow">Sab</div>
+          <div class="cal-wrapper">
+            <div class="cal-grid mb-1">
+              <div class="cal-dow">Min</div>
+              <div class="cal-dow">Sen</div>
+              <div class="cal-dow">Sel</div>
+              <div class="cal-dow">Rab</div>
+              <div class="cal-dow">Kam</div>
+              <div class="cal-dow">Jum</div>
+              <div class="cal-dow">Sab</div>
+            </div>
+            <div class="cal-grid" id="calDaysGrid"></div>
           </div>
-          <div class="cal-grid" id="calDaysGrid"></div>
 
-          <div class="mt-auto pt-3 border-top d-flex justify-content-between align-items-center">
-            <span class="text-muted" style="font-size: 11.5px;" id="selectedDateBadge">Tanggal: Semua</span>
+          <div class="mt-2 pt-1 d-flex justify-content-between align-items-center">
+            <span class="badge bg-primary bg-opacity-10 text-primary rounded-pill px-2 py-1" style="font-size: 11px;" id="selectedDateBadge">Filter Tanggal: Semua</span>
             <button type="button" class="btn btn-link btn-sm text-decoration-none p-0 fw-semibold" style="font-size: 11.5px;" onclick="clearSelectedDate()">
-              Reset
+              Reset Tanggal
             </button>
+          </div>
+        </div>
+
+        <!-- 2. GRAFIK PERBANDINGAN ANTAR LOKASI (MENGISI RUANG BAWAH KALENDER) -->
+        <div class="ui-card p-3">
+          <div class="d-flex justify-content-between align-items-center mb-1">
+            <div>
+              <h6 class="fw-bold mb-0" style="font-size: 13.5px;"><i class="fa-solid fa-ranking-star text-warning me-1"></i>Komparasi Antar Lokasi</h6>
+              <small class="text-muted" style="font-size: 11px;" id="locRankSubtitle">Rata-rata nilai per lokasi (klik batang)</small>
+            </div>
+            <span class="badge bg-light text-secondary border" style="font-size: 10px;">Interaktif</span>
+          </div>
+          <div class="side-chart-wrap">
+            <canvas id="chartLocationRankCanvas"></canvas>
+          </div>
+        </div>
+
+        <!-- 3. RINGKASAN AKTIVITAS BULAN INI -->
+        <div class="ui-card p-3 flex-grow-1 d-flex flex-column justify-content-between">
+          <div class="d-flex justify-content-between align-items-center mb-2">
+            <h6 class="fw-bold mb-0" style="font-size: 13.5px;"><i class="fa-solid fa-bolt text-success me-1"></i>Ringkasan Cepat Bulan Ini</h6>
+            <span class="text-muted" style="font-size: 11px;" id="monthPulsePeriod">-</span>
+          </div>
+          <div class="row g-2">
+            <div class="col-6">
+              <div class="mini-stat-pill">
+                <div class="text-muted" style="font-size: 10.5px;">Hari Aktif Input</div>
+                <div class="fw-bold text-dark" style="font-size: 15px;" id="pulseActiveDays">0 hari</div>
+              </div>
+            </div>
+            <div class="col-6">
+              <div class="mini-stat-pill">
+                <div class="text-muted" style="font-size: 10.5px;">Rata-rata Baris/Form</div>
+                <div class="fw-bold text-primary" style="font-size: 15px;" id="pulseAvgRows">0 baris</div>
+              </div>
+            </div>
+            <div class="col-6">
+              <div class="mini-stat-pill">
+                <div class="text-muted" style="font-size: 10.5px;">Lokasi Terbanyak</div>
+                <div class="fw-bold text-success text-truncate" style="font-size: 13.5px;" id="pulseTopLocation">-</div>
+              </div>
+            </div>
+            <div class="col-6">
+              <div class="mini-stat-pill">
+                <div class="text-muted" style="font-size: 10.5px;">Total Lokasi Terdata</div>
+                <div class="fw-bold text-dark" style="font-size: 15px;" id="pulseTotalLocations">0 lokasi</div>
+              </div>
+            </div>
           </div>
         </div>
       </div>
 
-      <!-- ANALISIS MULTIGRAFIK -->
-      <div class="col-lg-9">
-        <div class="ui-card p-3 p-md-4 h-100">
-          <!-- BARIS KONTROL ANALISIS LOKASI -->
-          <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3 pb-2 border-bottom">
-            <div>
-              <h6 class="fw-bold mb-0"><i class="fa-solid fa-chart-line text-success me-2"></i>Analisis Grafik &amp; Rata-Rata per Lokasi</h6>
-              <small class="text-muted" style="font-size: 11.5px;">Pilih lokasi lalu klik batang/titik grafik untuk membedah rincian data, jumlah kolom, &amp; rata-rata</small>
-            </div>
-
-            <div class="d-flex flex-wrap gap-2 align-items-center">
-              <div class="input-group input-group-sm" style="width: 225px;">
-                <span class="input-group-text bg-light border-end-0 rounded-start-pill">
-                  <i class="fa-solid fa-location-dot text-success"></i>
-                </span>
-                <input list="locationDatalist" id="chartLocationInput" class="form-control border-start-0 rounded-end-pill" placeholder="Cari / pilih lokasi..." onchange="handleChartLocationChange()" onkeyup="handleChartLocationChange()">
-                <datalist id="locationDatalist"></datalist>
+      <!-- KOLOM KANAN: ANALISIS MULTIGRAFIK & INSPECTOR -->
+      <div class="col-lg-8">
+        <div class="ui-card p-3 p-md-4 h-100 d-flex flex-column justify-content-between">
+          <div>
+            <!-- BARIS KONTROL ANALISIS LOKASI -->
+            <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3 pb-2 border-bottom">
+              <div>
+                <h6 class="fw-bold mb-0"><i class="fa-solid fa-chart-line text-success me-2"></i>Analisis Grafik &amp; Rata-Rata per Lokasi</h6>
+                <small class="text-muted" style="font-size: 11.5px;">Pilih lokasi lalu klik batang/titik grafik untuk membedah rincian data, jumlah kolom, &amp; rata-rata</small>
               </div>
-              <button type="button" class="btn btn-sm btn-outline-secondary rounded-pill px-3" onclick="resetChartLocation()">
-                Semua Lokasi
-              </button>
-            </div>
-          </div>
 
-          <!-- BARIS GRAFIK 1: TREN VOLUME & TREN RATA-RATA -->
-          <div class="row g-3 mb-3">
-            <div class="col-md-6">
-              <div class="chart-panel">
-                <div class="d-flex justify-content-between align-items-center mb-1">
-                  <span class="small fw-bold text-dark"><i class="fa-solid fa-bars-progress text-success me-1"></i>Volume Baris &amp; Tren Kumulatif</span>
-                  <span class="badge bg-success bg-opacity-10 text-success" style="font-size: 10px;">Klik Batang</span>
+              <div class="d-flex flex-wrap gap-2 align-items-center">
+                <div class="input-group input-group-sm" style="width: 220px;">
+                  <span class="input-group-text bg-light border-end-0 rounded-start-pill">
+                    <i class="fa-solid fa-location-dot text-success"></i>
+                  </span>
+                  <input list="locationDatalist" id="chartLocationInput" class="form-control border-start-0 rounded-end-pill" placeholder="Cari / pilih lokasi..." onchange="handleChartLocationChange()" onkeyup="handleChartLocationChange()">
+                  <datalist id="locationDatalist"></datalist>
                 </div>
-                <div class="chart-canvas-wrap">
-                  <canvas id="chartCountCanvas"></canvas>
-                </div>
+                <button type="button" class="btn btn-sm btn-outline-secondary rounded-pill px-3" onclick="resetChartLocation()">
+                  Semua Lokasi
+                </button>
               </div>
             </div>
 
-            <div class="col-md-6">
-              <div class="chart-panel">
-                <div class="d-flex justify-content-between align-items-center gap-1 mb-1">
-                  <span class="small fw-bold text-dark"><i class="fa-solid fa-wave-square text-primary me-1"></i>Tren Rata-Rata Nilai</span>
-                  <select id="avgMetricSelect" class="form-select form-select-sm py-0" style="width: auto; font-size: 11.5px;" onchange="renderAnalysisCharts()"></select>
-                </div>
-                <div class="chart-canvas-wrap">
-                  <canvas id="chartAvgCanvas"></canvas>
+            <!-- BARIS GRAFIK 1: TREN VOLUME & TREN RATA-RATA -->
+            <div class="row g-3 mb-3">
+              <div class="col-md-6">
+                <div class="chart-panel">
+                  <div class="d-flex justify-content-between align-items-center mb-1">
+                    <span class="small fw-bold text-dark"><i class="fa-solid fa-bars-progress text-success me-1"></i>Volume Baris &amp; Tren Kumulatif</span>
+                    <span class="badge bg-success bg-opacity-10 text-success" style="font-size: 10px;">Klik Batang</span>
+                  </div>
+                  <div class="chart-canvas-wrap">
+                    <canvas id="chartCountCanvas"></canvas>
+                  </div>
                 </div>
               </div>
-            </div>
-          </div>
 
-          <!-- BARIS GRAFIK 2: RADAR KARAKTERISTIK & KOMPOSISI KATEGORI -->
-          <div class="row g-3 mb-3">
-            <div class="col-md-7">
-              <div class="chart-panel">
-                <div class="d-flex justify-content-between align-items-center mb-1">
-                  <span class="small fw-bold text-dark"><i class="fa-solid fa-bullseye text-indigo me-1" style="color:#6366f1;"></i>Profil Karakteristik Multikolom (Radar)</span>
-                  <span class="text-muted" style="font-size: 11px;" id="radarSubtitle">Perbandingan sampel terpilih vs rata-rata</span>
-                </div>
-                <div class="chart-canvas-wrap-sm">
-                  <canvas id="chartRadarCanvas"></canvas>
+              <div class="col-md-6">
+                <div class="chart-panel">
+                  <div class="d-flex justify-content-between align-items-center gap-1 mb-1">
+                    <span class="small fw-bold text-dark"><i class="fa-solid fa-wave-square text-primary me-1"></i>Tren Rata-Rata Nilai</span>
+                    <select id="avgMetricSelect" class="form-select form-select-sm py-0" style="width: auto; font-size: 11.5px;" onchange="renderAnalysisCharts()"></select>
+                  </div>
+                  <div class="chart-canvas-wrap">
+                    <canvas id="chartAvgCanvas"></canvas>
+                  </div>
                 </div>
               </div>
             </div>
 
-            <div class="col-md-5">
-              <div class="chart-panel">
-                <div class="d-flex justify-content-between align-items-center mb-1">
-                  <span class="small fw-bold text-dark" id="donutTitle"><i class="fa-solid fa-chart-pie text-warning me-1"></i>Komposisi Grade / Kategori</span>
-                  <span class="text-muted" style="font-size: 11px;" id="donutSubtitle">Proporsi sampel</span>
+            <!-- BARIS GRAFIK 2: RADAR KARAKTERISTIK & KOMPOSISI KATEGORI -->
+            <div class="row g-3 mb-3">
+              <div class="col-md-7">
+                <div class="chart-panel">
+                  <div class="d-flex justify-content-between align-items-center mb-1">
+                    <span class="small fw-bold text-dark"><i class="fa-solid fa-bullseye me-1" style="color:#6366f1;"></i>Profil Karakteristik Multikolom (Radar)</span>
+                    <span class="text-muted" style="font-size: 11px;" id="radarSubtitle">Perbandingan sampel terpilih vs rata-rata</span>
+                  </div>
+                  <div class="chart-canvas-wrap-sm">
+                    <canvas id="chartRadarCanvas"></canvas>
+                  </div>
                 </div>
-                <div class="chart-canvas-wrap-sm">
-                  <canvas id="chartDonutCanvas"></canvas>
+              </div>
+
+              <div class="col-md-5">
+                <div class="chart-panel">
+                  <div class="d-flex justify-content-between align-items-center mb-1">
+                    <span class="small fw-bold text-dark" id="donutTitle"><i class="fa-solid fa-chart-pie text-warning me-1"></i>Komposisi Grade</span>
+                    <span class="text-muted" style="font-size: 11px;" id="donutSubtitle">Proporsi sampel</span>
+                  </div>
+                  <div class="chart-canvas-wrap-sm">
+                    <canvas id="chartDonutCanvas"></canvas>
+                  </div>
                 </div>
               </div>
             </div>
@@ -589,6 +676,7 @@
   var avgChartInstance = null;
   var radarChartInstance = null;
   var donutChartInstance = null;
+  var locationRankChartInstance = null;
   var currentChartRecords = [];
 
   var METRIC_CONFIG = {
@@ -706,7 +794,7 @@
     selectedChartLocation = '';
     document.getElementById('chartLocationInput').value = '';
     document.getElementById('searchInput').value = '';
-    document.getElementById('selectedDateBadge').innerText = 'Tanggal: Semua';
+    document.getElementById('selectedDateBadge').innerText = 'Filter Tanggal: Semua';
 
     populateLocationFilterOptions(allSubmissions);
     renderCalendar();
@@ -766,6 +854,44 @@
       `;
     }
     document.getElementById('calDaysGrid').innerHTML = html;
+    renderMonthlyPulse();
+  }
+
+  function renderMonthlyPulse() {
+    const monthNamesShort = ['Jan', 'Feb', 'Mar', 'Apr', 'Mei', 'Jun', 'Jul', 'Agu', 'Sep', 'Okt', 'Nov', 'Des'];
+    const ymPrefix = `${calYear}-${String(calMonth + 1).padStart(2, '0')}`;
+    document.getElementById('monthPulsePeriod').innerText = `${monthNamesShort[calMonth]} ${calYear}`;
+
+    const monthItems = allSubmissions.filter(s => {
+      const iso = formatToIsoDate(s.tglPengamatan || s.timestamp);
+      return iso.startsWith(ymPrefix);
+    });
+
+    const uniqueDays = new Set(monthItems.map(s => formatToIsoDate(s.tglPengamatan || s.timestamp)).filter(Boolean));
+    const locFreq = {};
+    let totalRows = 0;
+
+    monthItems.forEach(s => {
+      totalRows += Number(s.totalBaris) || 0;
+      const loc = String(s.lokasi || '').trim();
+      if (loc) locFreq[loc] = (locFreq[loc] || 0) + 1;
+    });
+
+    let topLoc = '-';
+    let topLocCount = 0;
+    Object.keys(locFreq).forEach(k => {
+      if (locFreq[k] > topLocCount) {
+        topLocCount = locFreq[k];
+        topLoc = k;
+      }
+    });
+
+    document.getElementById('pulseActiveDays').innerText = `${uniqueDays.size} hari`;
+    document.getElementById('pulseAvgRows').innerText = monthItems.length > 0
+      ? `${(totalRows / monthItems.length).toFixed(1)} baris`
+      : '0 baris';
+    document.getElementById('pulseTopLocation').innerText = topLoc;
+    document.getElementById('pulseTotalLocations').innerText = `${Object.keys(locFreq).length} lokasi`;
   }
 
   function changeCalendarMonth(delta) {
@@ -778,15 +904,15 @@
   function toggleCalendarDate(isoDate) {
     selectedCalendarDate = (selectedCalendarDate === isoDate) ? '' : isoDate;
     document.getElementById('selectedDateBadge').innerText = selectedCalendarDate
-      ? `Tanggal: ${selectedCalendarDate}`
-      : 'Tanggal: Semua';
+      ? `Filter Tanggal: ${selectedCalendarDate}`
+      : 'Filter Tanggal: Semua';
     renderCalendar();
     renderFilteredView();
   }
 
   function clearSelectedDate() {
     selectedCalendarDate = '';
-    document.getElementById('selectedDateBadge').innerText = 'Tanggal: Semua';
+    document.getElementById('selectedDateBadge').innerText = 'Filter Tanggal: Semua';
     renderCalendar();
     renderFilteredView();
   }
@@ -917,6 +1043,67 @@
     return result;
   }
 
+  function renderLocationRankChart(metricKey, metricInfo) {
+    if (locationRankChartInstance) locationRankChartInstance.destroy();
+
+    const locMap = {};
+    allSubmissions.forEach(rec => {
+      const loc = String(rec.lokasi || 'Tanpa Lokasi').trim();
+      if (!locMap[loc]) locMap[loc] = [];
+      const rows = currentDetailMap[rec.subId] || [];
+      rows.forEach(r => locMap[loc].push(r));
+    });
+
+    const locEntries = Object.keys(locMap).map(loc => {
+      const stats = computeColumnStats(locMap[loc]);
+      const avgVal = stats[metricKey] ? stats[metricKey].avg : 0;
+      return { lokasi: loc, avg: avgVal };
+    }).sort((a, b) => b.avg - a.avg);
+
+    document.getElementById('locRankSubtitle').innerText =
+      `Avg ${metricInfo.label}${metricInfo.unit ? ' (' + metricInfo.unit + ')' : ''} per lokasi`;
+
+    const ctxRank = document.getElementById('chartLocationRankCanvas').getContext('2d');
+    locationRankChartInstance = new Chart(ctxRank, {
+      type: 'bar',
+      data: {
+        labels: locEntries.map(x => x.lokasi),
+        datasets: [{
+          label: `Rata-rata ${metricInfo.label}`,
+          data: locEntries.map(x => x.avg),
+          backgroundColor: locEntries.map(x =>
+            selectedChartLocation && x.lokasi.toLowerCase().includes(selectedChartLocation.toLowerCase())
+              ? '#2563eb'
+              : 'rgba(16, 185, 129, 0.8)'
+          ),
+          borderRadius: 6,
+          barThickness: 18
+        }]
+      },
+      options: {
+        indexAxis: 'y',
+        responsive: true,
+        maintainAspectRatio: false,
+        onClick: (_, elements) => {
+          if (elements && elements.length > 0) {
+            const idx = elements[0].index;
+            const pickedLoc = locEntries[idx] ? locEntries[idx].lokasi : '';
+            if (pickedLoc) {
+              document.getElementById('chartLocationInput').value = pickedLoc;
+              selectedChartLocation = pickedLoc;
+              renderFilteredView();
+            }
+          }
+        },
+        plugins: { legend: { display: false } },
+        scales: {
+          x: { beginAtZero: true, ticks: { font: { size: 10 } } },
+          y: { ticks: { font: { size: 10.5, weight: '600' } } }
+        }
+      }
+    });
+  }
+
   function renderAnalysisCharts(sourceList) {
     const list = Array.isArray(sourceList) ? sourceList : getFilteredSubmissions();
     currentChartRecords = list.slice().reverse();
@@ -925,6 +1112,8 @@
       (activeAdminType === 'destructive' ? 'buahBerat' : 'beratBuah');
     const metricInfo = (METRIC_CONFIG[activeAdminType === 'destructive' ? 'destructive' : 'distribusi'] || [])
       .find(m => m.key === metricKey) || { label: metricKey, unit: '' };
+
+    renderLocationRankChart(metricKey, metricInfo);
 
     const labels = currentChartRecords.map(rec =>
       `${rec.lokasi || 'Lokasi'} (${cleanDateText(rec.tglPengamatan) || rec.subId})`
