@@ -1,0 +1,668 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="theme-color" content="#15803d">
+  <title>Form Distribusi Buah MD2 - PT. GGP</title>
+  <link rel="manifest" href="manifest.json">
+  <style>
+    :root {
+      --ggp-dark: #14532d;
+      --ggp-primary: #15803d;
+      --ggp-accent: #16a34a;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      background: #e2e8f0;
+      font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
+      color: #0f172a;
+    }
+    .top-nav {
+      position: sticky;
+      top: 0;
+      z-index: 100;
+      background: #0f172a;
+      color: #fff;
+      padding: 10px 14px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      box-shadow: 0 4px 12px rgba(0,0,0,0.2);
+    }
+    .nav-title {
+      font-size: 13px;
+      font-weight: 700;
+      text-align: center;
+    }
+    .btn {
+      border: none;
+      border-radius: 999px;
+      padding: 8px 16px;
+      font-size: 13px;
+      font-weight: 700;
+      cursor: pointer;
+      text-decoration: none;
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+    }
+    .btn-back {
+      background: transparent;
+      color: #fff;
+      border: 1px solid rgba(255,255,255,0.45);
+    }
+    .btn-send {
+      background: #16a34a;
+      color: #fff;
+    }
+    .btn-outline {
+      background: #fff;
+      color: #15803d;
+      border: 1.5px solid #15803d;
+    }
+    .btn-danger-outline {
+      background: #fff;
+      color: #b91c1c;
+      border: 1.5px solid #fca5a5;
+    }
+    .sync-banner {
+      padding: 9px 14px;
+      font-size: 12.5px;
+      font-weight: 600;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 6px;
+    }
+    .banner-online { background: #dcfce7; color: #14532d; }
+    .banner-offline { background: #fef3c7; color: #92400e; }
+    .banner-syncing { background: #dbeafe; color: #1e40af; }
+
+    .toast-box {
+      max-width: 1280px;
+      margin: 12px auto 0;
+      padding: 11px 16px;
+      border-radius: 12px;
+      font-size: 13px;
+      font-weight: 600;
+      display: none;
+    }
+    .toast-box.show { display: block; }
+    .toast-success { background: #dcfce7; color: #14532d; border: 1px solid #86efac; }
+    .toast-wait { background: #fef3c7; color: #92400e; border: 1px solid #fcd34d; }
+    .toast-info { background: #dbeafe; color: #1e40af; border: 1px solid #93c5fd; }
+
+    .paper-sheet {
+      background: #fff;
+      max-width: 1280px;
+      margin: 14px auto 36px;
+      padding: 20px;
+      border-radius: 16px;
+      border: 1px solid #cbd5e1;
+      box-shadow: 0 12px 30px rgba(15, 23, 42, 0.08);
+    }
+    .kop-table { width: 100%; border-collapse: collapse; margin-bottom: 14px; }
+    .kop-table td { border: 1.5px solid #0f172a; padding: 7px 10px; }
+    .logo-box { width: 95px; text-align: center; font-weight: bold; color: #15803d; }
+
+    .meta-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+      gap: 10px 20px;
+      margin-bottom: 14px;
+      font-size: 13px;
+    }
+    .meta-row { display: flex; align-items: center; gap: 6px; }
+    .meta-row strong { min-width: 135px; }
+    .meta-input {
+      flex: 1;
+      border: none;
+      border-bottom: 1.5px dashed #334155;
+      outline: none;
+      font-size: 13.5px;
+      padding: 4px 6px;
+      background: transparent;
+    }
+    .meta-input:focus { border-bottom-color: var(--ggp-accent); background: #f0fdf4; }
+
+    .table-wrap {
+      width: 100%;
+      overflow-x: auto;
+      border: 1px solid #0f172a;
+    }
+    .form-grid {
+      width: max-content;
+      min-width: 100%;
+      border-collapse: collapse;
+      font-size: 13px;
+    }
+    .form-grid th, .form-grid td {
+      border: 1px solid #0f172a;
+      text-align: center;
+      padding: 3px 4px;
+      height: 34px;
+      white-space: nowrap;
+    }
+    .form-grid th {
+      background: #e2e8f0;
+      font-weight: 700;
+      color: #0f172a;
+      padding: 5px 7px;
+    }
+    .bg-no { background: #f8fafc; font-weight: 700; }
+
+    .cell-input {
+      min-width: 68px;
+      width: 68px;
+      max-width: 170px;
+      height: 28px;
+      border: none;
+      text-align: center;
+      font-size: 13.5px;
+      background: transparent;
+      outline: none;
+      padding: 0 5px;
+    }
+    .cell-input.wide-col { min-width: 88px; width: 88px; }
+    .cell-input.ket-input {
+      min-width: 165px;
+      width: 165px;
+      max-width: 280px;
+      text-align: left;
+      padding: 0 8px;
+    }
+    .cell-input:focus { background: #fef9c3; border-radius: 4px; }
+
+    .check-box-btn {
+      width: 25px;
+      height: 25px;
+      border: 1.5px solid #64748b;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      border-radius: 6px;
+      font-weight: 700;
+      color: #15803d;
+      user-select: none;
+      margin: 0 auto;
+    }
+    .check-box-btn.checked {
+      background: #dcfce7;
+      border-color: #15803d;
+      box-shadow: inset 0 0 0 1px #15803d;
+    }
+
+    .bottom-actions {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 10px;
+      margin-top: 14px;
+    }
+    .left-actions { display: flex; gap: 8px; flex-wrap: wrap; }
+
+    @media (max-width: 640px) {
+      .nav-title { display: none; }
+      .paper-sheet { margin: 10px 8px 28px; padding: 12px; }
+      .toast-box { margin: 10px 8px 0; }
+    }
+  </style>
+</head>
+<body>
+
+<div class="top-nav">
+  <a href="index.html" class="btn btn-back">← Menu</a>
+  <span class="nav-title">FORM PENGAMATAN DISTRIBUSI BUAH MD2</span>
+  <button type="button" class="btn btn-send" onclick="confirmSubmitForm()">KIRIM DATA</button>
+</div>
+
+<div id="syncBanner" class="sync-banner banner-online">
+  <span id="syncText">Siap input (Draft tersimpan otomatis di HP)</span>
+  <span id="draftSavedTime"></span>
+</div>
+
+<div id="statusToast" class="toast-box" role="status"></div>
+
+<div class="paper-sheet">
+  <table class="kop-table">
+    <tr>
+      <td class="logo-box">
+        <div style="font-size: 24px;">🌱</div>
+        <div style="font-size: 10px;">PT. GGP</div>
+      </td>
+      <td>
+        <div style="font-size: 16px; font-weight: bold;">PT. GREAT GIANT PINEAPPLE</div>
+        <div style="font-size: 12px; font-weight: bold; font-style: italic;">Research And Development Department</div>
+        <div style="font-size: 14px; font-weight: bold; text-align: center; margin-top: 6px; border-top: 1px solid #000; padding-top: 4px;">
+          FORM PENGAMATAN DISTRIBUSI BUAH MD2
+        </div>
+      </td>
+      <td style="width: 175px; font-size: 11.5px; line-height: 1.5;">
+        <div>Doc. : <strong>F/RD/20</strong></div>
+        <div>Rev. : <strong>0</strong></div>
+        <div>Page : <strong>1 of 1</strong></div>
+        <div>Date : <strong>13 Juli 2017</strong></div>
+      </td>
+    </tr>
+  </table>
+
+  <div class="meta-grid">
+    <div class="meta-row">
+      <strong>PERCOBAAN :</strong>
+      <input type="text" id="inPercobaan" class="meta-input" placeholder="Isi percobaan...">
+    </div>
+    <div class="meta-row">
+      <strong>TGL. PENGAMATAN :</strong>
+      <input type="date" id="inTgl" class="meta-input">
+    </div>
+    <div class="meta-row">
+      <strong>LOKASI (Wajib) :</strong>
+      <input type="text" id="inLokasi" class="meta-input" placeholder="Contoh: 90 D">
+    </div>
+    <div class="meta-row">
+      <strong>UMUR TANAMAN :</strong>
+      <input type="text" id="inUmur" class="meta-input" placeholder="Isi umur...">
+    </div>
+  </div>
+
+  <div class="table-wrap">
+    <table class="form-grid" id="observationTable">
+      <thead>
+        <tr>
+          <th rowspan="2">Treat</th>
+          <th rowspan="2" style="min-width: 42px;">No</th>
+          <th colspan="2">Berat</th>
+          <th colspan="2">Panjang</th>
+          <th rowspan="2">Diameter</th>
+          <th rowspan="2">Kemasakan</th>
+          <th rowspan="2">&Sigma;<br>Mata</th>
+          <th rowspan="2">Grade</th>
+          <th rowspan="2" style="min-width: 60px;">Apung</th>
+          <th rowspan="2" style="min-width: 72px;">Tenggelam</th>
+          <th rowspan="2">Keterangan</th>
+        </tr>
+        <tr>
+          <th>Buah</th>
+          <th>Crown</th>
+          <th>Buah</th>
+          <th>Crown</th>
+        </tr>
+      </thead>
+      <tbody id="tableBody"></tbody>
+    </table>
+  </div>
+
+  <div class="bottom-actions">
+    <div class="left-actions">
+      <button type="button" class="btn btn-outline" onclick="addMoreRows(10)">+ Tambah 10 Baris</button>
+      <button type="button" class="btn btn-danger-outline" onclick="resetDraftForm()">Kosongkan Form</button>
+    </div>
+    <button type="button" class="btn btn-send" onclick="confirmSubmitForm()">Simpan &amp; Kirim Formulir</button>
+  </div>
+</div>
+
+<script>
+  const GAS_WEB_APP_URL = 'https://script.google.com/macros/s/AKfycbxyPSwtgvAMo2tuN9s01zkJR040zqo0WtzdwOypLGFzTGrtBWtNY9cZ7goVgmykPI7_/exec';
+
+  const DRAFT_KEY = 'ggp_md2_draft_distribusi_v1';
+  const QUEUE_KEY = 'ggp_md2_antrean_json_v1';
+  let rowCounter = 0;
+  let isSyncing = false;
+  let saveTimer = null;
+
+  if ('serviceWorker' in navigator) {
+    window.addEventListener('load', () => {
+      navigator.serviceWorker.register('./service-worker.js').catch(() => {});
+    });
+  }
+
+  function showToast(type, message) {
+    const box = document.getElementById('statusToast');
+    box.className = 'toast-box show toast-' + type;
+    box.textContent = message;
+  }
+
+  function autoResizeCell(inputEl) {
+    if (!inputEl) return;
+    const len = String(inputEl.value || '').length;
+    const isKet = inputEl.classList.contains('ket-input');
+    const isWide = inputEl.classList.contains('wide-col');
+    const baseWidth = isKet ? 165 : (isWide ? 88 : 68);
+    const maxWidth = isKet ? 280 : 170;
+    const calculated = Math.max(baseWidth, Math.min(maxWidth, len * 9.5 + 18));
+    inputEl.style.width = calculated + 'px';
+  }
+
+  function addMoreRows(count, presetRows) {
+    const tbody = document.getElementById('tableBody');
+    const rowsHtml = [];
+    const startIdx = rowCounter;
+
+    for (let i = 0; i < count; i++) {
+      rowCounter++;
+      const r = rowCounter;
+      const item = (presetRows && presetRows[startIdx + i]) || null;
+      const isApung = Boolean(item && item.apung);
+      const isTenggelam = Boolean(item && item.tenggelam);
+
+      rowsHtml.push(`
+        <tr>
+          <td><input type="text" class="cell-input" data-field="treat" value="${escAttr(item && item.treat)}"></td>
+          <td class="bg-no">${r}</td>
+          <td><input type="text" class="cell-input" data-field="beratBuah" value="${escAttr(item && item.beratBuah)}"></td>
+          <td><input type="text" class="cell-input" data-field="beratCrown" value="${escAttr(item && item.beratCrown)}"></td>
+          <td><input type="text" class="cell-input" data-field="panjangBuah" value="${escAttr(item && item.panjangBuah)}"></td>
+          <td><input type="text" class="cell-input" data-field="panjangCrown" value="${escAttr(item && item.panjangCrown)}"></td>
+          <td><input type="text" class="cell-input" data-field="diameter" value="${escAttr(item && item.diameter)}"></td>
+          <td><input type="text" class="cell-input wide-col" data-field="kemasakan" value="${escAttr(item && item.kemasakan)}"></td>
+          <td><input type="text" class="cell-input" data-field="sigmaMata" value="${escAttr(item && item.sigmaMata)}"></td>
+          <td><input type="text" class="cell-input" data-field="grade" value="${escAttr(item && item.grade)}"></td>
+          <td><div class="check-box-btn ${isApung ? 'checked' : ''}" id="apung_${r}" onclick="toggleExclusive(${r}, 'apung')">${isApung ? '✓' : ''}</div></td>
+          <td><div class="check-box-btn ${isTenggelam ? 'checked' : ''}" id="tenggelam_${r}" onclick="toggleExclusive(${r}, 'tenggelam')">${isTenggelam ? '✓' : ''}</div></td>
+          <td><input type="text" class="cell-input ket-input" data-field="keterangan" placeholder="Keterangan..." value="${escAttr(item && item.keterangan)}"></td>
+        </tr>
+      `);
+    }
+    tbody.insertAdjacentHTML('beforeend', rowsHtml.join(''));
+    tbody.querySelectorAll('.cell-input').forEach(el => {
+      if (el.value) autoResizeCell(el);
+    });
+  }
+
+  function escAttr(v) {
+    if (v === undefined || v === null) return '';
+    return String(v).replace(/&/g, '&amp;').replace(/"/g, '&quot;').replace(/</g, '&lt;');
+  }
+
+  function toggleExclusive(rowNum, type) {
+    const apungEl = document.getElementById(`apung_${rowNum}`);
+    const tenggelamEl = document.getElementById(`tenggelam_${rowNum}`);
+
+    if (type === 'apung') {
+      const willCheck = !apungEl.classList.contains('checked');
+      apungEl.classList.toggle('checked', willCheck);
+      apungEl.innerText = willCheck ? '✓' : '';
+      if (willCheck) {
+        tenggelamEl.classList.remove('checked');
+        tenggelamEl.innerText = '';
+      }
+    } else {
+      const willCheck = !tenggelamEl.classList.contains('checked');
+      tenggelamEl.classList.toggle('checked', willCheck);
+      tenggelamEl.innerText = willCheck ? '✓' : '';
+      if (willCheck) {
+        apungEl.classList.remove('checked');
+        apungEl.innerText = '';
+      }
+    }
+    scheduleSaveDraft();
+  }
+
+  function collectFormPayload() {
+    const rowsData = [];
+    const trs = document.querySelectorAll('#tableBody tr');
+    trs.forEach((tr, idx) => {
+      const rowNum = idx + 1;
+      const getVal = f => tr.querySelector(`[data-field="${f}"]`).value.trim();
+      rowsData.push({
+        no: rowNum,
+        treat: getVal('treat'),
+        beratBuah: getVal('beratBuah'),
+        beratCrown: getVal('beratCrown'),
+        panjangBuah: getVal('panjangBuah'),
+        panjangCrown: getVal('panjangCrown'),
+        diameter: getVal('diameter'),
+        kemasakan: getVal('kemasakan'),
+        sigmaMata: getVal('sigmaMata'),
+        grade: getVal('grade'),
+        apung: document.getElementById(`apung_${rowNum}`).classList.contains('checked'),
+        tenggelam: document.getElementById(`tenggelam_${rowNum}`).classList.contains('checked'),
+        keterangan: getVal('keterangan')
+      });
+    });
+
+    return {
+      percobaan: document.getElementById('inPercobaan').value.trim(),
+      lokasi: document.getElementById('inLokasi').value.trim(),
+      tglPengamatan: document.getElementById('inTgl').value,
+      umurTanaman: document.getElementById('inUmur').value.trim(),
+      rows: rowsData
+    };
+  }
+
+  function scheduleSaveDraft() {
+    clearTimeout(saveTimer);
+    saveTimer = setTimeout(saveDraftNow, 250);
+  }
+
+  function saveDraftNow() {
+    const payload = collectFormPayload();
+    const hasContent = payload.percobaan || payload.lokasi || payload.umurTanaman ||
+      payload.rows.some(r =>
+        r.treat || r.beratBuah || r.beratCrown || r.panjangBuah || r.panjangCrown ||
+        r.diameter || r.kemasakan || r.sigmaMata || r.grade || r.apung || r.tenggelam || r.keterangan
+      );
+
+    if (hasContent) {
+      localStorage.setItem(DRAFT_KEY, JSON.stringify(payload));
+      const now = new Date();
+      const hh = String(now.getHours()).padStart(2, '0');
+      const mm = String(now.getMinutes()).padStart(2, '0');
+      const ss = String(now.getSeconds()).padStart(2, '0');
+      document.getElementById('draftSavedTime').textContent = `Draft tersimpan: ${hh}:${mm}:${ss}`;
+    } else {
+      localStorage.removeItem(DRAFT_KEY);
+      document.getElementById('draftSavedTime').textContent = '';
+    }
+  }
+
+  function initForm() {
+    const savedRaw = localStorage.getItem(DRAFT_KEY);
+    document.getElementById('tableBody').innerHTML = '';
+    rowCounter = 0;
+
+    if (savedRaw) {
+      try {
+        const draft = JSON.parse(savedRaw);
+        document.getElementById('inPercobaan').value = draft.percobaan || '';
+        document.getElementById('inLokasi').value = draft.lokasi || '';
+        document.getElementById('inUmur').value = draft.umurTanaman || '';
+        document.getElementById('inTgl').value = draft.tglPengamatan || new Date().toISOString().split('T')[0];
+        const totalRows = Math.max(75, (draft.rows && draft.rows.length) || 75);
+        addMoreRows(totalRows, draft.rows || []);
+        document.getElementById('draftSavedTime').textContent = 'Draft sebelumnya dipulihkan';
+        return;
+      } catch (e) {}
+    }
+
+    document.getElementById('inPercobaan').value = '';
+    document.getElementById('inLokasi').value = '';
+    document.getElementById('inUmur').value = '';
+    document.getElementById('inTgl').valueAsDate = new Date();
+    addMoreRows(75);
+  }
+
+  function resetDraftForm() {
+    if (!confirm('Hapus semua ketikan di formulir ini dan mulai dari kosong?')) return;
+    localStorage.removeItem(DRAFT_KEY);
+    document.getElementById('draftSavedTime').textContent = '';
+    initForm();
+  }
+
+  function getQueue() {
+    try { return JSON.parse(localStorage.getItem(QUEUE_KEY) || '[]'); } catch (e) { return []; }
+  }
+
+  function saveQueue(list) {
+    localStorage.setItem(QUEUE_KEY, JSON.stringify(list));
+  }
+
+  function updateBanner() {
+    const queue = getQueue();
+    const banner = document.getElementById('syncBanner');
+    const txt = document.getElementById('syncText');
+
+    if (isSyncing) {
+      banner.className = 'sync-banner banner-syncing';
+      txt.textContent = 'Sinyal terdeteksi — Sedang mengirim data antrean ke server...';
+    } else if (!navigator.onLine) {
+      banner.className = 'sync-banner banner-offline';
+      txt.textContent = queue.length > 0
+        ? `Offline — ${queue.length} data menunggu sinyal untuk dikirim otomatis`
+        : 'Offline — Ketikan tetap tersimpan aman di HP';
+    } else {
+      banner.className = 'sync-banner banner-online';
+      txt.textContent = queue.length > 0
+        ? `Sinyal kuat — Menyiapkan pengiriman ${queue.length} data antrean`
+        : 'Sinyal kuat — Siap mengirim data';
+    }
+  }
+
+  async function sendSingleItem(item) {
+    const response = await fetch(GAS_WEB_APP_URL, {
+      method: 'POST',
+      redirect: 'follow',
+      headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+      body: JSON.stringify({
+        formType: item.formType,
+        payload: item.payload
+      })
+    });
+
+    const rawText = await response.text();
+    let parsed = null;
+    try {
+      parsed = JSON.parse(rawText);
+    } catch (e) {
+      parsed = null;
+    }
+
+    return Boolean(parsed && parsed.success);
+  }
+
+  async function processQueue(notifyOnSuccess) {
+    if (isSyncing || !navigator.onLine) return false;
+    let queue = getQueue();
+    if (queue.length === 0) return false;
+
+    isSyncing = true;
+    updateBanner();
+    let sentCount = 0;
+
+    while (queue.length > 0 && navigator.onLine) {
+      const item = queue[0];
+      try {
+        const ok = await sendSingleItem(item);
+        if (ok) {
+          queue.shift();
+          saveQueue(queue);
+          sentCount++;
+          updateBanner();
+        } else {
+          break;
+        }
+      } catch (e) {
+        break;
+      }
+    }
+
+    isSyncing = false;
+    updateBanner();
+
+    if (sentCount > 0 && notifyOnSuccess) {
+      const msg = `Data berhasil dimuat & terkirim ke server karena sinyal kuat (${sentCount} data terkirim).`;
+      showToast('success', msg);
+      alert(msg);
+    } else if (queue.length > 0 && navigator.onLine) {
+      showToast('wait', `Sinyal belum stabil — ${queue.length} data masih menunggu di antrean dan akan dicoba kirim lagi otomatis.`);
+    }
+
+    return sentCount > 0;
+  }
+
+  async function confirmSubmitForm() {
+    const payload = collectFormPayload();
+    if (!payload.lokasi) {
+      alert('Kolom LOKASI wajib diisi sebagai identitas wilayah pengamatan!');
+      document.getElementById('inLokasi').focus();
+      return;
+    }
+
+    const hasRow = payload.rows.some(r =>
+      r.treat || r.beratBuah || r.beratCrown || r.panjangBuah || r.panjangCrown ||
+      r.diameter || r.kemasakan || r.sigmaMata || r.grade || r.apung || r.tenggelam || r.keterangan
+    );
+    if (!hasRow) {
+      alert('Minimal isi 1 baris data tabel sebelum mengirim!');
+      return;
+    }
+
+    if (!confirm('Apakah Anda sudah yakin semua data yang diisi benar dan siap dikirim?')) return;
+
+    const queue = getQueue();
+    queue.push({
+      id: 'Q-' + Date.now(),
+      formType: 'distribusi',
+      createdAt: new Date().toISOString(),
+      payload: payload
+    });
+    saveQueue(queue);
+
+    localStorage.removeItem(DRAFT_KEY);
+    document.getElementById('draftSavedTime').textContent = '';
+    initForm();
+    updateBanner();
+
+    if (!navigator.onLine) {
+      const waitMsg = 'Data berhasil dimuat ke antrean HP — Tidak ada sinyal, menunggu sinyal untuk terkirim otomatis.';
+      showToast('wait', waitMsg);
+      alert(waitMsg);
+      return;
+    }
+
+    showToast('info', 'Sinyal kuat — Sedang mengirim data ke server...');
+    const sent = await processQueue(true);
+    if (!sent && getQueue().length > 0) {
+      const retryMsg = 'Data sudah dimuat ke antrean, tetapi sinyal belum stabil saat kirim. Sistem akan otomatis mencoba mengirim ulang.';
+      showToast('wait', retryMsg);
+      alert(retryMsg);
+    }
+  }
+
+  document.addEventListener('input', e => {
+    if (e.target.classList.contains('cell-input')) {
+      autoResizeCell(e.target);
+    }
+    if (e.target.matches('.cell-input, .meta-input')) {
+      scheduleSaveDraft();
+    }
+  });
+
+  window.addEventListener('online', () => {
+    updateBanner();
+    processQueue(true);
+  });
+  window.addEventListener('offline', () => {
+    updateBanner();
+    if (getQueue().length > 0) {
+      showToast('wait', 'Koneksi terputus — Data yang sudah dimuat akan menunggu sinyal untuk terkirim.');
+    }
+  });
+  setInterval(() => {
+    if (navigator.onLine && getQueue().length > 0 && !isSyncing) {
+      processQueue(true);
+    }
+  }, 15000);
+
+  initForm();
+  updateBanner();
+  processQueue(true);
+</script>
+</body>
+</html>

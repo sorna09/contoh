@@ -1,0 +1,338 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="theme-color" content="#15803d">
+  <title>Form Mandor MD2 - PT. Great Giant Pineapple</title>
+  <link rel="manifest" href="manifest.json">
+  <link rel="icon" type="image/png" href="icon-192.png">
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
+      background: linear-gradient(135deg, #dcfce7 0%, #f1f5f9 50%, #e2e8f0 100%);
+      min-height: 100vh;
+      color: #0f172a;
+      padding: 16px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+    .container {
+      width: 100%;
+      max-width: 720px;
+      background: #ffffff;
+      border-radius: 20px;
+      box-shadow: 0 18px 42px rgba(15, 23, 42, 0.12);
+      overflow: hidden;
+      border: 1px solid rgba(22, 163, 74, 0.18);
+    }
+    .header {
+      background: linear-gradient(135deg, #14532d 0%, #15803d 60%, #16a34a 100%);
+      color: #ffffff;
+      padding: 28px 20px;
+      text-align: center;
+    }
+    .badge-dept {
+      display: inline-block;
+      background: rgba(255,255,255,0.18);
+      border: 1px solid rgba(255,255,255,0.3);
+      padding: 4px 12px;
+      border-radius: 999px;
+      font-size: 11px;
+      font-weight: 600;
+      margin-bottom: 8px;
+    }
+    .header h1 { font-size: 20px; margin-bottom: 4px; }
+    .header p { font-size: 13px; opacity: 0.92; }
+    .status-bar {
+      padding: 12px 18px;
+      font-size: 13px;
+      font-weight: 600;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 8px;
+      border-bottom: 1px solid #e2e8f0;
+    }
+    .status-online { background: #ecfdf5; color: #065f46; }
+    .status-offline { background: #fef3c7; color: #92400e; }
+    .status-syncing { background: #eff6ff; color: #1e40af; }
+    .body-content { padding: 24px 20px; }
+    .grid-menu {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+      gap: 16px;
+    }
+    .menu-card {
+      display: block;
+      text-decoration: none;
+      color: inherit;
+      border: 2px solid #e2e8f0;
+      border-radius: 16px;
+      padding: 22px 18px;
+      text-align: center;
+      background: #ffffff;
+      transition: all 0.2s ease;
+    }
+    .menu-card:hover, .menu-card:active {
+      border-color: #16a34a;
+      background: #f0fdf4;
+      transform: translateY(-2px);
+    }
+    .icon-box {
+      width: 56px;
+      height: 56px;
+      border-radius: 14px;
+      margin: 0 auto 12px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 26px;
+      font-weight: bold;
+    }
+    .icon-green { background: #dcfce7; color: #15803d; }
+    .icon-amber { background: #fef3c7; color: #b45309; }
+    .menu-card h2 { font-size: 16px; margin-bottom: 6px; color: #0f172a; }
+    .menu-card p { font-size: 13px; color: #475569; line-height: 1.45; }
+    .draft-tag {
+      display: inline-block;
+      margin-top: 10px;
+      padding: 3px 10px;
+      border-radius: 999px;
+      font-size: 11px;
+      font-weight: 700;
+      background: #fef08a;
+      color: #854d0e;
+    }
+    .hidden { display: none !important; }
+    .queue-box {
+      margin-top: 20px;
+      padding: 14px 16px;
+      border-radius: 12px;
+      background: #f8fafc;
+      border: 1px solid #cbd5e1;
+      font-size: 13px;
+    }
+    .queue-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 8px;
+      font-weight: 700;
+    }
+    .btn-sync {
+      background: #15803d;
+      color: #fff;
+      border: none;
+      padding: 6px 14px;
+      border-radius: 999px;
+      font-size: 12px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    .btn-sync:disabled { opacity: 0.5; cursor: not-allowed; }
+    .queue-item {
+      padding: 6px 0;
+      border-top: 1px dashed #cbd5e1;
+      display: flex;
+      justify-content: space-between;
+      font-size: 12px;
+      color: #334155;
+    }
+    .footer-note {
+      margin-top: 16px;
+      text-align: center;
+      font-size: 11.5px;
+      color: #64748b;
+    }
+  </style>
+</head>
+<body>
+
+<div class="container">
+  <div class="header">
+    <div class="badge-dept">RESEARCH AND DEVELOPMENT DEPARTMENT</div>
+    <h1>PT. GREAT GIANT PINEAPPLE</h1>
+    <p>Aplikasi Input Lapangan Mandor (Mode Offline & Auto-Sync)</p>
+  </div>
+
+  <div id="netStatusBar" class="status-bar status-online">
+    <span id="netStatusText">Sinyal Online — Siap mengirim data</span>
+    <span id="queueBadge">Antrean: 0</span>
+  </div>
+
+  <div class="body-content">
+    <div class="grid-menu">
+      <a href="distribusi.html" class="menu-card">
+        <div class="icon-box icon-green">📋</div>
+        <h2>Form Distribusi Buah MD2</h2>
+        <p>Input pengamatan distribusi buah MD2 (Doc. F/RD/20). Otomatis simpan draft saat mengetik.</p>
+        <span id="tagDraftDist" class="draft-tag hidden">Ada Draft Belum Dikirim</span>
+      </a>
+
+      <a href="destructive.html" class="menu-card">
+        <div class="icon-box icon-amber">🌱</div>
+        <h2>Destructive Generative (Panen)</h2>
+        <p>Input pengamatan destructive saat panen (Doc. F/RD/09). Otomatis simpan draft saat mengetik.</p>
+        <span id="tagDraftDest" class="draft-tag hidden">Ada Draft Belum Dikirim</span>
+      </a>
+    </div>
+
+    <div id="queueSection" class="queue-box hidden">
+      <div class="queue-header">
+        <span>Data Menunggu Sinyal (<span id="queueCountText">0</span>)</span>
+        <button id="btnManualSync" class="btn-sync" onclick="syncQueueNow()">Kirim Sekarang</button>
+      </div>
+      <div id="queueList"></div>
+    </div>
+
+    <div class="footer-note">
+      Buka aplikasi ini 1x saat ada sinyal. Setelah itu dapat dibuka 100% tanpa sinyal di kebun.
+    </div>
+  </div>
+</div>
+
+<script>
+  // =========================================================================
+  // GANTI URL DI BAWAH INI DENGAN URL WEB APP GOOGLE APPS SCRIPT (/exec) ANDA
+  // =========================================================================
+  const GAS_WEB_APP_URL = 'https://script.google.com/macros/s/AKfycbxyPSwtgvAMo2tuN9s01zkJR040zqo0WtzdwOypLGFzTGrtBWtNY9cZ7goVgmykPI7_/exec';
+
+  const QUEUE_KEY = 'ggp_md2_antrean_json_v1';
+  const DRAFT_DIST_KEY = 'ggp_md2_draft_distribusi_v1';
+  const DRAFT_DEST_KEY = 'ggp_md2_draft_destructive_v1';
+  let isSyncing = false;
+
+  if ('serviceWorker' in navigator) {
+    window.addEventListener('load', () => {
+      navigator.serviceWorker.register('./service-worker.js').catch(() => {});
+    });
+  }
+
+  function getQueue() {
+    try {
+      return JSON.parse(localStorage.getItem(QUEUE_KEY) || '[]');
+    } catch (e) {
+      return [];
+    }
+  }
+
+  function saveQueue(list) {
+    localStorage.setItem(QUEUE_KEY, JSON.stringify(list));
+  }
+
+  function checkDraftBadges() {
+    const d1 = localStorage.getItem(DRAFT_DIST_KEY);
+    const d2 = localStorage.getItem(DRAFT_DEST_KEY);
+    document.getElementById('tagDraftDist').classList.toggle('hidden', !d1);
+    document.getElementById('tagDraftDest').classList.toggle('hidden', !d2);
+  }
+
+  function renderStatusAndQueue() {
+    const queue = getQueue();
+    const bar = document.getElementById('netStatusBar');
+    const txt = document.getElementById('netStatusText');
+    const badge = document.getElementById('queueBadge');
+    const sec = document.getElementById('queueSection');
+    const listEl = document.getElementById('queueList');
+
+    badge.textContent = 'Antrean: ' + queue.length;
+    document.getElementById('queueCountText').textContent = queue.length;
+
+    if (isSyncing) {
+      bar.className = 'status-bar status-syncing';
+      txt.textContent = 'Sedang mengirim data antrean ke server...';
+    } else if (!navigator.onLine) {
+      bar.className = 'status-bar status-offline';
+      txt.textContent = queue.length > 0
+        ? 'Tidak ada sinyal — Menunggu sinyal untuk mengirim ' + queue.length + ' data'
+        : 'Mode Offline — Input tetap aman tersimpan di HP';
+    } else {
+      bar.className = 'status-bar status-online';
+      txt.textContent = queue.length > 0
+        ? 'Sinyal tersedia — Bersiap mengirim ' + queue.length + ' data...'
+        : 'Sinyal Online — Semua data sudah terkirim';
+    }
+
+    if (queue.length === 0) {
+      sec.classList.add('hidden');
+      listEl.innerHTML = '';
+    } else {
+      sec.classList.remove('hidden');
+      listEl.innerHTML = queue.map((item, idx) => {
+        const label = item.formType === 'destructive' ? 'Destructive Panen' : 'Distribusi MD2';
+        const lok = (item.payload && item.payload.lokasi) || '-';
+        const tgl = (item.payload && item.payload.tglPengamatan) || '-';
+        return `<div class="queue-item">
+          <span><strong>${idx + 1}. ${label}</strong> — Lokasi: ${lok} (${tgl})</span>
+          <span>Menunggu sinyal</span>
+        </div>`;
+      }).join('');
+    }
+  }
+
+  async function syncQueueNow() {
+    if (isSyncing || !navigator.onLine) return;
+    let queue = getQueue();
+    if (queue.length === 0) return;
+
+    isSyncing = true;
+    renderStatusAndQueue();
+
+    while (queue.length > 0 && navigator.onLine) {
+      const currentItem = queue[0];
+      try {
+        const response = await fetch(GAS_WEB_APP_URL, {
+          method: 'POST',
+          headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+          body: JSON.stringify({
+            formType: currentItem.formType,
+            payload: currentItem.payload
+          })
+        });
+        const resJson = await response.json();
+        if (resJson && resJson.success) {
+          // Hapus item pertama dari JSON antrean setelah sukses masuk ke Google Sheets
+          queue.shift();
+          saveQueue(queue);
+          renderStatusAndQueue();
+        } else {
+          break;
+        }
+      } catch (err) {
+        break;
+      }
+    }
+
+    isSyncing = false;
+    renderStatusAndQueue();
+  }
+
+  window.addEventListener('online', () => {
+    renderStatusAndQueue();
+    syncQueueNow();
+  });
+  window.addEventListener('offline', renderStatusAndQueue);
+  document.addEventListener('visibilitychange', () => {
+    if (!document.hidden) {
+      checkDraftBadges();
+      renderStatusAndQueue();
+      syncQueueNow();
+    }
+  });
+
+  setInterval(() => {
+    if (navigator.onLine && getQueue().length > 0 && !isSyncing) {
+      syncQueueNow();
+    }
+  }, 15000);
+
+  checkDraftBadges();
+  renderStatusAndQueue();
+  syncQueueNow();
+</script>
+</body>
+</html>

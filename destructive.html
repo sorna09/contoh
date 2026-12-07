@@ -1,0 +1,663 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="theme-color" content="#15803d">
+  <title>Pengamatan Destructive Generative (Panen) - PT. GGP</title>
+  <link rel="manifest" href="manifest.json">
+  <style>
+    :root {
+      --ggp-dark: #14532d;
+      --ggp-primary: #15803d;
+      --ggp-accent: #16a34a;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      background: #e2e8f0;
+      font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
+      color: #0f172a;
+    }
+    .top-nav {
+      position: sticky;
+      top: 0;
+      z-index: 100;
+      background: #0f172a;
+      color: #fff;
+      padding: 10px 14px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      box-shadow: 0 4px 12px rgba(0,0,0,0.2);
+    }
+    .nav-title {
+      font-size: 13px;
+      font-weight: 700;
+      text-align: center;
+    }
+    .btn {
+      border: none;
+      border-radius: 999px;
+      padding: 8px 16px;
+      font-size: 13px;
+      font-weight: 700;
+      cursor: pointer;
+      text-decoration: none;
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+    }
+    .btn-back {
+      background: transparent;
+      color: #fff;
+      border: 1px solid rgba(255,255,255,0.45);
+    }
+    .btn-send {
+      background: #16a34a;
+      color: #fff;
+    }
+    .btn-outline {
+      background: #fff;
+      color: #15803d;
+      border: 1.5px solid #15803d;
+    }
+    .btn-danger-outline {
+      background: #fff;
+      color: #b91c1c;
+      border: 1.5px solid #fca5a5;
+    }
+    .sync-banner {
+      padding: 9px 14px;
+      font-size: 12.5px;
+      font-weight: 600;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 6px;
+    }
+    .banner-online { background: #dcfce7; color: #14532d; }
+    .banner-offline { background: #fef3c7; color: #92400e; }
+    .banner-syncing { background: #dbeafe; color: #1e40af; }
+
+    .toast-box {
+      max-width: 1380px;
+      margin: 12px auto 0;
+      padding: 11px 16px;
+      border-radius: 12px;
+      font-size: 13px;
+      font-weight: 600;
+      display: none;
+    }
+    .toast-box.show { display: block; }
+    .toast-success { background: #dcfce7; color: #14532d; border: 1px solid #86efac; }
+    .toast-wait { background: #fef3c7; color: #92400e; border: 1px solid #fcd34d; }
+    .toast-info { background: #dbeafe; color: #1e40af; border: 1px solid #93c5fd; }
+
+    .paper-sheet {
+      background: #fff;
+      max-width: 1380px;
+      margin: 14px auto 36px;
+      padding: 20px;
+      border-radius: 16px;
+      border: 1px solid #cbd5e1;
+      box-shadow: 0 12px 30px rgba(15, 23, 42, 0.08);
+    }
+    .kop-table { width: 100%; border-collapse: collapse; margin-bottom: 14px; }
+    .kop-table td { border: 1.5px solid #0f172a; padding: 7px 10px; }
+    .logo-box { width: 95px; text-align: center; font-weight: bold; color: #15803d; }
+
+    .meta-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+      gap: 10px 20px;
+      margin-bottom: 14px;
+      font-size: 13px;
+    }
+    .meta-row { display: flex; align-items: center; gap: 6px; }
+    .meta-row strong { min-width: 115px; }
+    .meta-input {
+      flex: 1;
+      border: none;
+      border-bottom: 1.5px dashed #334155;
+      outline: none;
+      font-size: 13.5px;
+      padding: 4px 6px;
+      background: transparent;
+    }
+    .meta-input:focus { border-bottom-color: var(--ggp-accent); background: #f0fdf4; }
+
+    .table-wrap {
+      width: 100%;
+      overflow-x: auto;
+      border: 1px solid #0f172a;
+    }
+    .form-grid {
+      width: max-content;
+      min-width: 100%;
+      border-collapse: collapse;
+      font-size: 12.5px;
+    }
+    .form-grid th, .form-grid td {
+      border: 1px solid #0f172a;
+      text-align: center;
+      padding: 3px 4px;
+      height: 33px;
+      white-space: nowrap;
+    }
+    .form-grid th {
+      background: #e2e8f0;
+      font-weight: 700;
+      color: #0f172a;
+      padding: 4px 7px;
+    }
+    .bg-no { background: #f8fafc; font-weight: 700; }
+
+    .cell-input {
+      min-width: 64px;
+      width: 64px;
+      max-width: 165px;
+      height: 27px;
+      border: none;
+      text-align: center;
+      font-size: 13px;
+      background: transparent;
+      outline: none;
+      padding: 0 5px;
+    }
+    .cell-input.ket-input {
+      min-width: 150px;
+      width: 150px;
+      max-width: 260px;
+      text-align: left;
+      padding: 0 8px;
+    }
+    .cell-input:focus { background: #fef9c3; border-radius: 4px; }
+
+    .sign-box {
+      border: 1px solid #0f172a;
+      padding: 12px 14px;
+      font-size: 12.5px;
+      background: #fafafa;
+      margin-top: 12px;
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+      gap: 12px;
+    }
+    .bottom-actions {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 10px;
+      margin-top: 14px;
+    }
+    .left-actions { display: flex; gap: 8px; flex-wrap: wrap; }
+
+    @media (max-width: 640px) {
+      .nav-title { display: none; }
+      .paper-sheet { margin: 10px 8px 28px; padding: 12px; }
+      .toast-box { margin: 10px 8px 0; }
+    }
+  </style>
+</head>
+<body>
+
+<div class="top-nav">
+  <a href="index.html" class="btn btn-back">← Menu</a>
+  <span class="nav-title">PENGAMATAN DESTRUCTIVE GENERATIVE (SAAT PANEN)</span>
+  <button type="button" class="btn btn-send" onclick="confirmSubmitDestructive()">KIRIM DATA</button>
+</div>
+
+<div id="syncBanner" class="sync-banner banner-online">
+  <span id="syncText">Siap input (Draft tersimpan otomatis di HP)</span>
+  <span id="draftSavedTime"></span>
+</div>
+
+<div id="statusToast" class="toast-box" role="status"></div>
+
+<div class="paper-sheet">
+  <table class="kop-table">
+    <tr>
+      <td class="logo-box">
+        <div style="font-size: 24px;">🌱</div>
+        <div style="font-size: 10px;">PT. GGP</div>
+      </td>
+      <td>
+        <div style="font-size: 16px; font-weight: bold;">PT. GREAT GIANT PINEAPPLE</div>
+        <div style="font-size: 12px; font-weight: bold; font-style: italic;">Research And Development Departement</div>
+        <div style="font-size: 14px; font-weight: bold; text-align: center; margin-top: 6px; border-top: 1px solid #000; padding-top: 4px;">
+          PENGAMATAN DESTRUCTIVE GENERATIVE (SAAT PANEN)
+        </div>
+      </td>
+      <td style="width: 175px; font-size: 11.5px; line-height: 1.5;">
+        <div>Doc. : <strong>F/RD/09</strong></div>
+        <div>Rev. : <strong>0</strong></div>
+        <div>Page : <strong>1</strong></div>
+        <div>Date : <strong>17 Nov 2026</strong></div>
+      </td>
+    </tr>
+  </table>
+
+  <div class="meta-grid">
+    <div class="meta-row">
+      <strong>Percobaan :</strong>
+      <input type="text" id="inDestPercobaan" class="meta-input" placeholder="Isi percobaan...">
+    </div>
+    <div class="meta-row">
+      <strong>Tgl. Obs :</strong>
+      <input type="date" id="inDestTgl" class="meta-input">
+    </div>
+    <div class="meta-row">
+      <strong>Lokasi (Wajib) :</strong>
+      <input type="text" id="inDestLokasi" class="meta-input" placeholder="Contoh: 90 D">
+    </div>
+    <div class="meta-row">
+      <strong>Umur :</strong>
+      <input type="text" id="inDestUmur" class="meta-input" placeholder="Isi umur...">
+    </div>
+  </div>
+
+  <div class="table-wrap">
+    <table class="form-grid" id="destructiveTable">
+      <thead>
+        <tr>
+          <th rowspan="2">Treat</th>
+          <th rowspan="2" style="min-width: 42px;">No.</th>
+          <th colspan="5">D-Leaf</th>
+          <th colspan="2">Berat</th>
+          <th colspan="2">Daun</th>
+          <th colspan="2">Buah</th>
+          <th colspan="2">Crown</th>
+          <th colspan="2">Sucker</th>
+          <th rowspan="2">KET</th>
+        </tr>
+        <tr>
+          <th>P</th>
+          <th>L</th>
+          <th>Index</th>
+          <th>Warna</th>
+          <th>Brt</th>
+          <th>Total Tan</th>
+          <th>Btg</th>
+          <th>Brt</th>
+          <th>Jml</th>
+          <th>Berat</th>
+          <th>Msk</th>
+          <th>Berat</th>
+          <th>Ket</th>
+          <th>Brt</th>
+          <th>Jml</th>
+        </tr>
+      </thead>
+      <tbody id="destTableBody"></tbody>
+    </table>
+  </div>
+
+  <div class="sign-box">
+    <div>
+      <div>Reviewed By : <strong>Mandor</strong></div>
+      <div style="margin-top: 6px;">Sign : ___________________ &nbsp; Date : __________</div>
+    </div>
+    <div>
+      <div>Approve By : <strong>Staff Peneliti</strong></div>
+      <div style="margin-top: 6px;">Sign : ___________________ &nbsp; Date : __________</div>
+    </div>
+  </div>
+
+  <div class="bottom-actions">
+    <div class="left-actions">
+      <button type="button" class="btn btn-outline" onclick="addDestRows(10)">+ Tambah 10 Baris</button>
+      <button type="button" class="btn btn-danger-outline" onclick="resetDraftForm()">Kosongkan Form</button>
+    </div>
+    <button type="button" class="btn btn-send" onclick="confirmSubmitDestructive()">Simpan &amp; Kirim Formulir</button>
+  </div>
+</div>
+
+<script>
+  const GAS_WEB_APP_URL = 'https://script.google.com/macros/s/AKfycbxyPSwtgvAMo2tuN9s01zkJR040zqo0WtzdwOypLGFzTGrtBWtNY9cZ7goVgmykPI7_/exec';
+
+  const DRAFT_KEY = 'ggp_md2_draft_destructive_v1';
+  const QUEUE_KEY = 'ggp_md2_antrean_json_v1';
+  let destRowCounter = 0;
+  let isSyncing = false;
+  let saveTimer = null;
+
+  if ('serviceWorker' in navigator) {
+    window.addEventListener('load', () => {
+      navigator.serviceWorker.register('./service-worker.js').catch(() => {});
+    });
+  }
+
+  function showToast(type, message) {
+    const box = document.getElementById('statusToast');
+    box.className = 'toast-box show toast-' + type;
+    box.textContent = message;
+  }
+
+  function autoResizeDestCell(el) {
+    if (!el || !el.classList || !el.classList.contains('cell-input')) return;
+    const len = String(el.value || '').length;
+    const isKet = el.classList.contains('ket-input');
+    const baseWidth = isKet ? 150 : 64;
+    const maxWidth = isKet ? 260 : 165;
+    const calc = Math.max(baseWidth, Math.min(maxWidth, len * 9.5 + 18));
+    el.style.width = calc + 'px';
+  }
+
+  function escAttr(v) {
+    if (v === undefined || v === null) return '';
+    return String(v).replace(/&/g, '&amp;').replace(/"/g, '&quot;').replace(/</g, '&lt;');
+  }
+
+  function addDestRows(count, presetRows) {
+    const tbody = document.getElementById('destTableBody');
+    const htmlList = [];
+    const startIdx = destRowCounter;
+
+    for (let i = 0; i < count; i++) {
+      destRowCounter++;
+      const r = destRowCounter;
+      const item = (presetRows && presetRows[startIdx + i]) || null;
+      htmlList.push(`
+        <tr>
+          <td><input type="text" class="cell-input" data-field="treat" value="${escAttr(item && item.treat)}"></td>
+          <td class="bg-no">${r}</td>
+          <td><input type="text" class="cell-input" data-field="dleafP" value="${escAttr(item && item.dleafP)}"></td>
+          <td><input type="text" class="cell-input" data-field="dleafL" value="${escAttr(item && item.dleafL)}"></td>
+          <td><input type="text" class="cell-input" data-field="dleafIndex" value="${escAttr(item && item.dleafIndex)}"></td>
+          <td><input type="text" class="cell-input" data-field="dleafWarna" value="${escAttr(item && item.dleafWarna)}"></td>
+          <td><input type="text" class="cell-input" data-field="dleafBrt" value="${escAttr(item && item.dleafBrt)}"></td>
+          <td><input type="text" class="cell-input" data-field="beratTotalTan" value="${escAttr(item && item.beratTotalTan)}"></td>
+          <td><input type="text" class="cell-input" data-field="beratBtg" value="${escAttr(item && item.beratBtg)}"></td>
+          <td><input type="text" class="cell-input" data-field="daunBrt" value="${escAttr(item && item.daunBrt)}"></td>
+          <td><input type="text" class="cell-input" data-field="daunJml" value="${escAttr(item && item.daunJml)}"></td>
+          <td><input type="text" class="cell-input" data-field="buahBerat" value="${escAttr(item && item.buahBerat)}"></td>
+          <td><input type="text" class="cell-input" data-field="buahMsk" value="${escAttr(item && item.buahMsk)}"></td>
+          <td><input type="text" class="cell-input" data-field="crownBerat" value="${escAttr(item && item.crownBerat)}"></td>
+          <td><input type="text" class="cell-input" data-field="crownKet" value="${escAttr(item && item.crownKet)}"></td>
+          <td><input type="text" class="cell-input" data-field="suckerBrt" value="${escAttr(item && item.suckerBrt)}"></td>
+          <td><input type="text" class="cell-input" data-field="suckerJml" value="${escAttr(item && item.suckerJml)}"></td>
+          <td><input type="text" class="cell-input ket-input" data-field="keterangan" placeholder="Keterangan..." value="${escAttr(item && item.keterangan)}"></td>
+        </tr>
+      `);
+    }
+    tbody.insertAdjacentHTML('beforeend', htmlList.join(''));
+    tbody.querySelectorAll('.cell-input').forEach(el => {
+      if (el.value) autoResizeDestCell(el);
+    });
+  }
+
+  function collectDestPayload() {
+    const rowsData = [];
+    const trs = document.querySelectorAll('#destTableBody tr');
+    trs.forEach((tr, idx) => {
+      const rowNum = idx + 1;
+      const val = f => tr.querySelector(`[data-field="${f}"]`).value.trim();
+      rowsData.push({
+        no: rowNum,
+        treat: val('treat'),
+        dleafP: val('dleafP'),
+        dleafL: val('dleafL'),
+        dleafIndex: val('dleafIndex'),
+        dleafWarna: val('dleafWarna'),
+        dleafBrt: val('dleafBrt'),
+        beratTotalTan: val('beratTotalTan'),
+        beratBtg: val('beratBtg'),
+        daunBrt: val('daunBrt'),
+        daunJml: val('daunJml'),
+        buahBerat: val('buahBerat'),
+        buahMsk: val('buahMsk'),
+        crownBerat: val('crownBerat'),
+        crownKet: val('crownKet'),
+        suckerBrt: val('suckerBrt'),
+        suckerJml: val('suckerJml'),
+        keterangan: val('keterangan')
+      });
+    });
+
+    return {
+      percobaan: document.getElementById('inDestPercobaan').value.trim(),
+      lokasi: document.getElementById('inDestLokasi').value.trim(),
+      tglPengamatan: document.getElementById('inDestTgl').value,
+      umurTanaman: document.getElementById('inDestUmur').value.trim(),
+      rows: rowsData
+    };
+  }
+
+  function scheduleSaveDraft() {
+    clearTimeout(saveTimer);
+    saveTimer = setTimeout(saveDraftNow, 250);
+  }
+
+  function saveDraftNow() {
+    const payload = collectDestPayload();
+    const hasContent = payload.percobaan || payload.lokasi || payload.umurTanaman ||
+      payload.rows.some(r =>
+        r.treat || r.dleafP || r.dleafL || r.dleafIndex || r.dleafWarna || r.dleafBrt ||
+        r.beratTotalTan || r.beratBtg || r.daunBrt || r.daunJml ||
+        r.buahBerat || r.buahMsk || r.crownBerat || r.crownKet ||
+        r.suckerBrt || r.suckerJml || r.keterangan
+      );
+
+    if (hasContent) {
+      localStorage.setItem(DRAFT_KEY, JSON.stringify(payload));
+      const now = new Date();
+      const hh = String(now.getHours()).padStart(2, '0');
+      const mm = String(now.getMinutes()).padStart(2, '0');
+      const ss = String(now.getSeconds()).padStart(2, '0');
+      document.getElementById('draftSavedTime').textContent = `Draft tersimpan: ${hh}:${mm}:${ss}`;
+    } else {
+      localStorage.removeItem(DRAFT_KEY);
+      document.getElementById('draftSavedTime').textContent = '';
+    }
+  }
+
+  function initDestForm() {
+    const savedRaw = localStorage.getItem(DRAFT_KEY);
+    document.getElementById('destTableBody').innerHTML = '';
+    destRowCounter = 0;
+
+    if (savedRaw) {
+      try {
+        const draft = JSON.parse(savedRaw);
+        document.getElementById('inDestPercobaan').value = draft.percobaan || '';
+        document.getElementById('inDestLokasi').value = draft.lokasi || '';
+        document.getElementById('inDestUmur').value = draft.umurTanaman || '';
+        document.getElementById('inDestTgl').value = draft.tglPengamatan || new Date().toISOString().split('T')[0];
+        const totalRows = Math.max(24, (draft.rows && draft.rows.length) || 24);
+        addDestRows(totalRows, draft.rows || []);
+        document.getElementById('draftSavedTime').textContent = 'Draft sebelumnya dipulihkan';
+        return;
+      } catch (e) {}
+    }
+
+    document.getElementById('inDestPercobaan').value = '';
+    document.getElementById('inDestLokasi').value = '';
+    document.getElementById('inDestUmur').value = '';
+    document.getElementById('inDestTgl').valueAsDate = new Date();
+    addDestRows(24);
+  }
+
+  function resetDraftForm() {
+    if (!confirm('Hapus semua ketikan di formulir ini dan mulai dari kosong?')) return;
+    localStorage.removeItem(DRAFT_KEY);
+    document.getElementById('draftSavedTime').textContent = '';
+    initDestForm();
+  }
+
+  function getQueue() {
+    try { return JSON.parse(localStorage.getItem(QUEUE_KEY) || '[]'); } catch (e) { return []; }
+  }
+
+  function saveQueue(list) {
+    localStorage.setItem(QUEUE_KEY, JSON.stringify(list));
+  }
+
+  function updateBanner() {
+    const queue = getQueue();
+    const banner = document.getElementById('syncBanner');
+    const txt = document.getElementById('syncText');
+
+    if (isSyncing) {
+      banner.className = 'sync-banner banner-syncing';
+      txt.textContent = 'Sinyal terdeteksi — Sedang mengirim data antrean ke server...';
+    } else if (!navigator.onLine) {
+      banner.className = 'sync-banner banner-offline';
+      txt.textContent = queue.length > 0
+        ? `Offline — ${queue.length} data menunggu sinyal untuk dikirim otomatis`
+        : 'Offline — Ketikan tetap tersimpan aman di HP';
+    } else {
+      banner.className = 'sync-banner banner-online';
+      txt.textContent = queue.length > 0
+        ? `Sinyal kuat — Menyiapkan pengiriman ${queue.length} data antrean`
+        : 'Sinyal kuat — Siap mengirim data';
+    }
+  }
+
+  async function sendSingleItem(item) {
+    const response = await fetch(GAS_WEB_APP_URL, {
+      method: 'POST',
+      redirect: 'follow',
+      headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+      body: JSON.stringify({
+        formType: item.formType,
+        payload: item.payload
+      })
+    });
+
+    const rawText = await response.text();
+    let parsed = null;
+    try {
+      parsed = JSON.parse(rawText);
+    } catch (e) {
+      parsed = null;
+    }
+
+    return Boolean(parsed && parsed.success);
+  }
+
+  async function processQueue(notifyOnSuccess) {
+    if (isSyncing || !navigator.onLine) return false;
+    let queue = getQueue();
+    if (queue.length === 0) return false;
+
+    isSyncing = true;
+    updateBanner();
+    let sentCount = 0;
+
+    while (queue.length > 0 && navigator.onLine) {
+      const item = queue[0];
+      try {
+        const ok = await sendSingleItem(item);
+        if (ok) {
+          queue.shift();
+          saveQueue(queue);
+          sentCount++;
+          updateBanner();
+        } else {
+          break;
+        }
+      } catch (e) {
+        break;
+      }
+    }
+
+    isSyncing = false;
+    updateBanner();
+
+    if (sentCount > 0 && notifyOnSuccess) {
+      const msg = `Data berhasil dimuat & terkirim ke server karena sinyal kuat (${sentCount} data terkirim).`;
+      showToast('success', msg);
+      alert(msg);
+    } else if (queue.length > 0 && navigator.onLine) {
+      showToast('wait', `Sinyal belum stabil — ${queue.length} data masih menunggu di antrean dan akan dicoba kirim lagi otomatis.`);
+    }
+
+    return sentCount > 0;
+  }
+
+  async function confirmSubmitDestructive() {
+    const payload = collectDestPayload();
+    if (!payload.lokasi) {
+      alert('Kolom LOKASI wajib diisi sebagai identitas wilayah pengamatan!');
+      document.getElementById('inDestLokasi').focus();
+      return;
+    }
+
+    const hasRow = payload.rows.some(r =>
+      r.treat || r.dleafP || r.dleafL || r.dleafIndex || r.dleafWarna || r.dleafBrt ||
+      r.beratTotalTan || r.beratBtg || r.daunBrt || r.daunJml ||
+      r.buahBerat || r.buahMsk || r.crownBerat || r.crownKet ||
+      r.suckerBrt || r.suckerJml || r.keterangan
+    );
+    if (!hasRow) {
+      alert('Minimal isi 1 baris data tabel sebelum mengirim!');
+      return;
+    }
+
+    if (!confirm('Apakah Anda sudah yakin semua data pengamatan destructive benar dan siap dikirim?')) return;
+
+    const queue = getQueue();
+    queue.push({
+      id: 'Q-' + Date.now(),
+      formType: 'destructive',
+      createdAt: new Date().toISOString(),
+      payload: payload
+    });
+    saveQueue(queue);
+
+    localStorage.removeItem(DRAFT_KEY);
+    document.getElementById('draftSavedTime').textContent = '';
+    initDestForm();
+    updateBanner();
+
+    if (!navigator.onLine) {
+      const waitMsg = 'Data berhasil dimuat ke antrean HP — Tidak ada sinyal, menunggu sinyal untuk terkirim otomatis.';
+      showToast('wait', waitMsg);
+      alert(waitMsg);
+      return;
+    }
+
+    showToast('info', 'Sinyal kuat — Sedang mengirim data ke server...');
+    const sent = await processQueue(true);
+    if (!sent && getQueue().length > 0) {
+      const retryMsg = 'Data sudah dimuat ke antrean, tetapi sinyal belum stabil saat kirim. Sistem akan otomatis mencoba mengirim ulang.';
+      showToast('wait', retryMsg);
+      alert(retryMsg);
+    }
+  }
+
+  document.addEventListener('input', e => {
+    if (e.target.classList.contains('cell-input')) {
+      autoResizeDestCell(e.target);
+    }
+    if (e.target.matches('.cell-input, .meta-input')) {
+      scheduleSaveDraft();
+    }
+  });
+
+  window.addEventListener('online', () => {
+    updateBanner();
+    processQueue(true);
+  });
+  window.addEventListener('offline', () => {
+    updateBanner();
+    if (getQueue().length > 0) {
+      showToast('wait', 'Koneksi terputus — Data yang sudah dimuat akan menunggu sinyal untuk terkirim.');
+    }
+  });
+  setInterval(() => {
+    if (navigator.onLine && getQueue().length > 0 && !isSyncing) {
+      processQueue(true);
+    }
+  }, 15000);
+
+  initDestForm();
+  updateBanner();
+  processQueue(true);
+</script>
+</body>
+</html>
