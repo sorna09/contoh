@@ -1,0 +1,696 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="theme-color" content="#15803d">
+  <title>Form Potensi Bonggol Nanas - PT. GGP</title>
+  <link rel="manifest" href="manifest.json">
+  <style>
+    :root {
+      --ggp-dark: #14532d;
+      --ggp-primary: #15803d;
+      --ggp-accent: #16a34a;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      background: #e2e8f0;
+      font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
+      color: #0f172a;
+    }
+    .top-nav {
+      position: sticky;
+      top: 0;
+      z-index: 100;
+      background: #0f172a;
+      color: #fff;
+      padding: 10px 14px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      box-shadow: 0 4px 12px rgba(0,0,0,0.2);
+    }
+    .nav-title {
+      font-size: 13px;
+      font-weight: 700;
+      text-align: center;
+    }
+    .btn {
+      border: none;
+      border-radius: 999px;
+      padding: 8px 16px;
+      font-size: 13px;
+      font-weight: 700;
+      cursor: pointer;
+      text-decoration: none;
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+    }
+    .btn-back {
+      background: transparent;
+      color: #fff;
+      border: 1px solid rgba(255,255,255,0.45);
+    }
+    .btn-send { background: #16a34a; color: #fff; }
+    .btn-outline {
+      background: #fff;
+      color: #15803d;
+      border: 1.5px solid #15803d;
+    }
+    .btn-danger-outline {
+      background: #fff;
+      color: #b91c1c;
+      border: 1.5px solid #fca5a5;
+    }
+
+    .sync-banner {
+      padding: 9px 14px;
+      font-size: 12.5px;
+      font-weight: 600;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 6px;
+    }
+    .banner-online { background: #dcfce7; color: #14532d; }
+    .banner-offline { background: #fef3c7; color: #92400e; }
+    .banner-syncing { background: #dbeafe; color: #1e40af; }
+
+    .toast-box {
+      max-width: 1420px;
+      margin: 12px auto 0;
+      padding: 11px 16px;
+      border-radius: 12px;
+      font-size: 13px;
+      font-weight: 600;
+      display: none;
+    }
+    .toast-box.show { display: block; }
+    .toast-success { background: #dcfce7; color: #14532d; border: 1px solid #86efac; }
+    .toast-wait { background: #fef3c7; color: #92400e; border: 1px solid #fcd34d; }
+    .toast-info { background: #dbeafe; color: #1e40af; border: 1px solid #93c5fd; }
+
+    .form-sheet-wrapper {
+      background: #fff;
+      max-width: 1420px;
+      margin: 14px auto 36px;
+      padding: 20px;
+      border-radius: 16px;
+      border: 1px solid #cbd5e1;
+      box-shadow: 0 12px 30px rgba(15, 23, 42, 0.08);
+    }
+
+    .kop-table { width: 100%; border-collapse: collapse; margin-bottom: 14px; }
+    .kop-table td { border: 1.5px solid #0f172a; padding: 7px 10px; }
+    .logo-box { width: 95px; text-align: center; font-weight: bold; color: #15803d; }
+
+    .meta-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+      gap: 10px 20px;
+      margin-bottom: 16px;
+      font-size: 13px;
+    }
+    .meta-row { display: flex; align-items: center; gap: 6px; }
+    .meta-row strong { min-width: 135px; }
+    .meta-input {
+      flex: 1;
+      border: none;
+      border-bottom: 1.5px dashed #334155;
+      outline: none;
+      font-size: 13.5px;
+      padding: 4px 6px;
+      background: transparent;
+    }
+    .meta-input:focus { border-bottom-color: var(--ggp-accent); background: #f0fdf4; }
+
+    .section-title {
+      font-size: 13.5px;
+      font-weight: 700;
+      margin: 14px 0 6px;
+      color: var(--ggp-dark);
+    }
+
+    .table-wrap {
+      width: 100%;
+      overflow-x: auto;
+      border: 1px solid #0f172a;
+      margin-bottom: 14px;
+    }
+    .form-grid {
+      width: max-content;
+      min-width: 100%;
+      border-collapse: collapse;
+      font-size: 12.5px;
+    }
+    .form-grid th, .form-grid td {
+      border: 1px solid #0f172a;
+      text-align: center;
+      padding: 3px 4px;
+      height: 32px;
+      white-space: nowrap;
+    }
+    .form-grid th {
+      background: #e2e8f0;
+      font-weight: 700;
+      color: #0f172a;
+      padding: 4px 7px;
+    }
+    .bg-no { background: #f8fafc; font-weight: 700; }
+    .bg-calc { background: #f0fdf4; font-weight: 600; }
+
+    .cell-input {
+      min-width: 64px;
+      width: 64px;
+      max-width: 160px;
+      height: 26px;
+      border: none;
+      text-align: center;
+      font-size: 12.5px;
+      background: transparent;
+      outline: none;
+      padding: 0 4px;
+    }
+    .cell-input:focus { background: #fef9c3; border-radius: 4px; }
+    .cell-calc {
+      display: inline-block;
+      min-width: 68px;
+      padding: 0 5px;
+      font-weight: 700;
+      color: #14532d;
+    }
+
+    .bottom-actions {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 10px;
+      margin-top: 14px;
+    }
+    .left-actions { display: flex; gap: 8px; flex-wrap: wrap; }
+
+    @media (max-width: 640px) {
+      .nav-title { display: none; }
+      .form-sheet-wrapper { margin: 10px 8px 28px; padding: 12px; }
+      .toast-box { margin: 10px 8px 0; }
+    }
+  </style>
+</head>
+<body>
+
+<div class="top-nav">
+  <a href="index.html" class="btn btn-back">← Menu</a>
+  <span class="nav-title">FORM POTENSI BONGGOL NANAS</span>
+  <button type="button" class="btn btn-send" onclick="confirmSubmitBonggol()">KIRIM DATA</button>
+</div>
+
+<div id="syncBanner" class="sync-banner banner-online">
+  <span id="syncText">Siap input (Draft tersimpan otomatis di HP)</span>
+  <span id="draftSavedTime"></span>
+</div>
+
+<div id="statusToast" class="toast-box" role="status"></div>
+
+<div class="form-sheet-wrapper">
+  <table class="kop-table">
+    <tr>
+      <td class="logo-box">
+        <div style="font-size: 24px;">🌱</div>
+        <div style="font-size: 10px;">PT. GGP</div>
+      </td>
+      <td>
+        <div style="font-size: 16px; font-weight: bold;">PT. GREAT GIANT PINEAPPLE</div>
+        <div style="font-size: 12px; font-weight: bold; font-style: italic;">Research And Development Department</div>
+        <div style="font-size: 14px; font-weight: bold; text-align: center; margin-top: 6px; border-top: 1px solid #000; padding-top: 4px;">
+          FORM POTENSI BONGGOL NANAS
+        </div>
+      </td>
+      <td style="width: 175px; font-size: 11.5px; line-height: 1.5;">
+        <div>Doc. : <strong>F/RD/POT-BG</strong></div>
+        <div>Rev. : <strong>0</strong></div>
+        <div>Page : <strong>1 of 1</strong></div>
+        <div>Date : <strong>08 Des 2026</strong></div>
+      </td>
+    </tr>
+  </table>
+
+  <div class="meta-grid">
+    <div class="meta-row">
+      <strong>LOKASI (Wajib) :</strong>
+      <input type="text" id="inLokasi" class="meta-input" placeholder="Contoh: 90 D">
+    </div>
+    <div class="meta-row">
+      <strong>TGL. PENGAMATAN :</strong>
+      <input type="date" id="inTgl" class="meta-input">
+    </div>
+    <div class="meta-row">
+      <strong>PENGAMAT :</strong>
+      <input type="text" id="inPengamat" class="meta-input" placeholder="Nama pengamat / percobaan...">
+    </div>
+    <div class="meta-row">
+      <strong>UMUR TANAMAN :</strong>
+      <input type="text" id="inUmur" class="meta-input" placeholder="Isi umur tanaman...">
+    </div>
+  </div>
+
+  <!-- TABEL 1: SAMPEL TANAMAN INDUKAN & ANAKAN PER PLOT (7 SUB-BARIS / PLOT) -->
+  <div class="section-title">1. Pengamatan Sampel Tanaman Indukan &amp; Anakan per Plot</div>
+  <div class="table-wrap">
+    <table class="form-grid" id="sampleTable">
+      <thead>
+        <tr>
+          <th rowspan="2">Plot</th>
+          <th rowspan="2">Baris Ke-</th>
+          <th colspan="3">Tanaman Indukan</th>
+          <th colspan="3">Tanaman Anakan</th>
+        </tr>
+        <tr>
+          <th>Jml Sample</th>
+          <th>Bonggol (&gt;15 cm)</th>
+          <th>Bross (&le;15 cm)</th>
+          <th>Jml Sample</th>
+          <th>Bonggol (&gt;15 cm)</th>
+          <th>Bross (&le;15 cm)</th>
+        </tr>
+      </thead>
+      <tbody id="sampleTableBody"></tbody>
+    </table>
+  </div>
+
+  <!-- TABEL 2: REKAP POTENSI PER PLOT -->
+  <div class="section-title">2. Rekap Potensi Bonggol &amp; Bross per Plot</div>
+  <div class="table-wrap">
+    <table class="form-grid" id="rekapTable">
+      <thead>
+        <tr>
+          <th>Plot</th>
+          <th>Luas Plot (Ha)</th>
+          <th>Berat Terseset (kg)</th>
+          <th>Rata-rata Berat Terseset</th>
+          <th>Total Bonggol (Ton/Ha)</th>
+          <th>Total Bross (Ton)</th>
+        </tr>
+      </thead>
+      <tbody id="rekapTableBody"></tbody>
+    </table>
+  </div>
+
+  <div class="bottom-actions">
+    <div class="left-actions">
+      <button type="button" class="btn btn-outline" onclick="addPlotGroup(1)">+ Tambah 1 Plot</button>
+      <button type="button" class="btn btn-danger-outline" onclick="resetDraftForm()">Kosongkan Form</button>
+    </div>
+    <button type="button" class="btn btn-send" onclick="confirmSubmitBonggol()">Simpan &amp; Kirim Formulir</button>
+  </div>
+</div>
+
+<script>
+  const GAS_WEB_APP_URL = 'https://script.google.com/macros/s/AKfycbxyPSwtgvAMo2tuN9s01zkJR040zqo0WtzdwOypLGFzTGrtBWtNY9cZ7goVgmykPI7_/exec';
+
+  const DRAFT_KEY = 'ggp_md2_draft_potensi_bonggol_v1';
+  const QUEUE_KEY = 'ggp_md2_antrean_json_v1';
+  const SUB_ROWS_PER_PLOT = 7;
+
+  let plotCounter = 0;
+  let isSyncing = false;
+  let saveTimer = null;
+
+  if ('serviceWorker' in navigator) {
+    window.addEventListener('load', () => {
+      navigator.serviceWorker.register('./service-worker.js').catch(() => {});
+    });
+  }
+
+  function showToast(type, message) {
+    const box = document.getElementById('statusToast');
+    box.className = 'toast-box show toast-' + type;
+    box.textContent = message;
+  }
+
+  function escAttr(v) {
+    if (v === undefined || v === null) return '';
+    return String(v).replace(/&/g, '&amp;').replace(/"/g, '&quot;').replace(/</g, '&lt;');
+  }
+
+  function toNum(v) {
+    const n = parseFloat(String(v ?? '').replace(',', '.'));
+    return Number.isFinite(n) ? n : 0;
+  }
+
+  function addPlotGroup(count, presetPlots) {
+    const sampleBody = document.getElementById('sampleTableBody');
+    const rekapBody = document.getElementById('rekapTableBody');
+    const sampleHtml = [];
+    const rekapHtml = [];
+
+    for (let i = 0; i < count; i++) {
+      plotCounter++;
+      const p = plotCounter;
+      const preset = (presetPlots && presetPlots[p - 1]) || null;
+      const subRows = (preset && preset.subRows) || [];
+
+      for (let s = 1; s <= SUB_ROWS_PER_PLOT; s++) {
+        const sub = subRows[s - 1] || null;
+        const barisVal = (sub && sub.barisKe !== undefined && sub.barisKe !== '') ? sub.barisKe : s;
+        sampleHtml.push(`
+          <tr data-plot="${p}" data-sub="${s}">
+            ${s === 1 ? `<td class="bg-no" rowspan="${SUB_ROWS_PER_PLOT}">Plot ${p}</td>` : ''}
+            <td><input type="text" class="cell-input" data-field="barisKe" value="${escAttr(barisVal)}"></td>
+            <td><input type="text" class="cell-input" data-field="indukSample" value="${escAttr(sub && sub.indukSample)}"></td>
+            <td><input type="text" class="cell-input" data-field="indukBonggol" value="${escAttr(sub && sub.indukBonggol)}"></td>
+            <td><input type="text" class="cell-input" data-field="indukBross" value="${escAttr(sub && sub.indukBross)}"></td>
+            <td><input type="text" class="cell-input" data-field="anakSample" value="${escAttr(sub && sub.anakSample)}"></td>
+            <td><input type="text" class="cell-input" data-field="anakBonggol" value="${escAttr(sub && sub.anakBonggol)}"></td>
+            <td><input type="text" class="cell-input" data-field="anakBross" value="${escAttr(sub && sub.anakBross)}"></td>
+          </tr>
+        `);
+      }
+
+      const rekap = (preset && preset.rekap) || {};
+      rekapHtml.push(`
+        <tr data-rekap-plot="${p}">
+          <td class="bg-no">Plot ${p}</td>
+          <td><input type="text" class="cell-input" data-rekap="luasHa" value="${escAttr(rekap.luasHa)}"></td>
+          <td><input type="text" class="cell-input" data-rekap="beratTerseset" value="${escAttr(rekap.beratTerseset)}"></td>
+          <td class="bg-calc"><span class="cell-calc" id="avgTerseset_${p}">0.00</span></td>
+          <td class="bg-calc"><span class="cell-calc" id="totBonggolTonHa_${p}">0.00</span></td>
+          <td class="bg-calc"><span class="cell-calc" id="totBrossTon_${p}">0.00</span></td>
+        </tr>
+      `);
+    }
+
+    sampleBody.insertAdjacentHTML('beforeend', sampleHtml.join(''));
+    rekapBody.insertAdjacentHTML('beforeend', rekapHtml.join(''));
+    recalculateAllPlots();
+  }
+
+  function recalculateAllPlots() {
+    for (let p = 1; p <= plotCounter; p++) {
+      const subTrs = document.querySelectorAll(`#sampleTableBody tr[data-plot="${p}"]`);
+      const rekapTr = document.querySelector(`#rekapTableBody tr[data-rekap-plot="${p}"]`);
+      if (!rekapTr) continue;
+
+      let totalBonggolCount = 0;
+      let totalBrossCount = 0;
+      subTrs.forEach(tr => {
+        totalBonggolCount += toNum(tr.querySelector('[data-field="indukBonggol"]').value)
+          + toNum(tr.querySelector('[data-field="anakBonggol"]').value);
+        totalBrossCount += toNum(tr.querySelector('[data-field="indukBross"]').value)
+          + toNum(tr.querySelector('[data-field="anakBross"]').value);
+      });
+
+      const luasHa = toNum(rekapTr.querySelector('[data-rekap="luasHa"]').value);
+      const beratTerseset = toNum(rekapTr.querySelector('[data-rekap="beratTerseset"]').value);
+
+      // Sesuaikan rumus kalkulasi di bawah ini dengan rumus eksak di FormPotensiBonggol GAS kamu
+      const avgTerseset = SUB_ROWS_PER_PLOT > 0 ? beratTerseset / SUB_ROWS_PER_PLOT : 0;
+      const totBonggolTonHa = luasHa > 0 ? (totalBonggolCount * avgTerseset) / 1000 / luasHa : 0;
+      const totBrossTon = (totalBrossCount * avgTerseset) / 1000;
+
+      document.getElementById(`avgTerseset_${p}`).textContent = avgTerseset.toFixed(2);
+      document.getElementById(`totBonggolTonHa_${p}`).textContent = totBonggolTonHa.toFixed(2);
+      document.getElementById(`totBrossTon_${p}`).textContent = totBrossTon.toFixed(2);
+    }
+  }
+
+  function collectBonggolPayload() {
+    const plots = [];
+    for (let p = 1; p <= plotCounter; p++) {
+      const subTrs = document.querySelectorAll(`#sampleTableBody tr[data-plot="${p}"]`);
+      const rekapTr = document.querySelector(`#rekapTableBody tr[data-rekap-plot="${p}"]`);
+      const subRows = [];
+
+      subTrs.forEach(tr => {
+        const g = f => tr.querySelector(`[data-field="${f}"]`).value.trim();
+        subRows.push({
+          barisKe: g('barisKe'),
+          indukSample: g('indukSample'),
+          indukBonggol: g('indukBonggol'),
+          indukBross: g('indukBross'),
+          anakSample: g('anakSample'),
+          anakBonggol: g('anakBonggol'),
+          anakBross: g('anakBross')
+        });
+      });
+
+      const r = f => rekapTr ? rekapTr.querySelector(`[data-rekap="${f}"]`).value.trim() : '';
+      plots.push({
+        plot: p,
+        subRows,
+        rekap: {
+          luasHa: r('luasHa'),
+          beratTerseset: r('beratTerseset'),
+          avgTerseset: document.getElementById(`avgTerseset_${p}`)?.textContent || '0.00',
+          totBonggolTonHa: document.getElementById(`totBonggolTonHa_${p}`)?.textContent || '0.00',
+          totBrossTon: document.getElementById(`totBrossTon_${p}`)?.textContent || '0.00'
+        }
+      });
+    }
+
+    return {
+      lokasi: document.getElementById('inLokasi').value.trim(),
+      tglPengamatan: document.getElementById('inTgl').value,
+      pengamat: document.getElementById('inPengamat').value.trim(),
+      umurTanaman: document.getElementById('inUmur').value.trim(),
+      plots
+    };
+  }
+
+  function hasAnyBonggolData(payload) {
+    if (payload.lokasi || payload.pengamat || payload.umurTanaman) return true;
+    return payload.plots.some(p =>
+      p.rekap.luasHa || p.rekap.beratTerseset ||
+      p.subRows.some(s =>
+        s.indukSample || s.indukBonggol || s.indukBross ||
+        s.anakSample || s.anakBonggol || s.anakBross
+      )
+    );
+  }
+
+  function scheduleSaveDraft() {
+    clearTimeout(saveTimer);
+    saveTimer = setTimeout(saveDraftNow, 250);
+  }
+
+  function saveDraftNow() {
+    const payload = collectBonggolPayload();
+    if (hasAnyBonggolData(payload)) {
+      localStorage.setItem(DRAFT_KEY, JSON.stringify(payload));
+      const now = new Date();
+      const hh = String(now.getHours()).padStart(2, '0');
+      const mm = String(now.getMinutes()).padStart(2, '0');
+      const ss = String(now.getSeconds()).padStart(2, '0');
+      document.getElementById('draftSavedTime').textContent = `Draft tersimpan: ${hh}:${mm}:${ss}`;
+    } else {
+      localStorage.removeItem(DRAFT_KEY);
+      document.getElementById('draftSavedTime').textContent = '';
+    }
+  }
+
+  function initBonggolForm() {
+    const savedRaw = localStorage.getItem(DRAFT_KEY);
+    document.getElementById('sampleTableBody').innerHTML = '';
+    document.getElementById('rekapTableBody').innerHTML = '';
+    plotCounter = 0;
+
+    if (savedRaw) {
+      try {
+        const draft = JSON.parse(savedRaw);
+        document.getElementById('inLokasi').value = draft.lokasi || '';
+        document.getElementById('inPengamat').value = draft.pengamat || '';
+        document.getElementById('inUmur').value = draft.umurTanaman || '';
+        document.getElementById('inTgl').value = draft.tglPengamatan || new Date().toISOString().split('T')[0];
+        const totalPlots = Math.max(1, (draft.plots && draft.plots.length) || 1);
+        addPlotGroup(totalPlots, draft.plots || []);
+        document.getElementById('draftSavedTime').textContent = 'Draft sebelumnya dipulihkan';
+        return;
+      } catch (e) {}
+    }
+
+    document.getElementById('inLokasi').value = '';
+    document.getElementById('inPengamat').value = '';
+    document.getElementById('inUmur').value = '';
+    document.getElementById('inTgl').valueAsDate = new Date();
+    addPlotGroup(1);
+  }
+
+  function resetDraftForm() {
+    if (!confirm('Hapus semua ketikan di formulir ini dan mulai dari kosong?')) return;
+    localStorage.removeItem(DRAFT_KEY);
+    document.getElementById('draftSavedTime').textContent = '';
+    initBonggolForm();
+  }
+
+  function getQueue() {
+    try { return JSON.parse(localStorage.getItem(QUEUE_KEY) || '[]'); } catch (e) { return []; }
+  }
+
+  function saveQueue(list) {
+    localStorage.setItem(QUEUE_KEY, JSON.stringify(list));
+  }
+
+  function updateBanner() {
+    const queue = getQueue();
+    const banner = document.getElementById('syncBanner');
+    const txt = document.getElementById('syncText');
+
+    if (isSyncing) {
+      banner.className = 'sync-banner banner-syncing';
+      txt.textContent = 'Sinyal terdeteksi — Sedang mengirim data antrean ke server...';
+    } else if (!navigator.onLine) {
+      banner.className = 'sync-banner banner-offline';
+      txt.textContent = queue.length > 0
+        ? `Offline — ${queue.length} data menunggu sinyal untuk dikirim otomatis`
+        : 'Offline — Ketikan tetap tersimpan aman di HP';
+    } else {
+      banner.className = 'sync-banner banner-online';
+      txt.textContent = queue.length > 0
+        ? `Sinyal kuat — Menyiapkan pengiriman ${queue.length} data antrean`
+        : 'Sinyal kuat — Siap mengirim data';
+    }
+  }
+
+  async function sendSingleItem(item) {
+    const response = await fetch(GAS_WEB_APP_URL, {
+      method: 'POST',
+      redirect: 'follow',
+      headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+      body: JSON.stringify({
+        formType: item.formType,
+        payload: item.payload
+      })
+    });
+    const rawText = await response.text();
+    try {
+      const parsed = JSON.parse(rawText);
+      return Boolean(parsed && parsed.success);
+    } catch (e) {
+      return false;
+    }
+  }
+
+  async function processQueue(notifyOnSuccess) {
+    if (isSyncing || !navigator.onLine) return false;
+    let queue = getQueue();
+    if (queue.length === 0) return false;
+
+    isSyncing = true;
+    updateBanner();
+    let sentCount = 0;
+
+    while (queue.length > 0 && navigator.onLine) {
+      const item = queue[0];
+      try {
+        const ok = await sendSingleItem(item);
+        if (ok) {
+          queue.shift();
+          saveQueue(queue);
+          sentCount++;
+          updateBanner();
+        } else {
+          break;
+        }
+      } catch (e) {
+        break;
+      }
+    }
+
+    isSyncing = false;
+    updateBanner();
+
+    if (sentCount > 0 && notifyOnSuccess) {
+      const msg = `Data berhasil dimuat & terkirim ke server karena sinyal kuat (${sentCount} data terkirim).`;
+      showToast('success', msg);
+      alert(msg);
+    } else if (queue.length > 0 && navigator.onLine) {
+      showToast('wait', `Sinyal belum stabil — ${queue.length} data masih menunggu di antrean dan akan dicoba kirim lagi otomatis.`);
+    }
+
+    return sentCount > 0;
+  }
+
+  async function confirmSubmitBonggol() {
+    const payload = collectBonggolPayload();
+    if (!payload.lokasi) {
+      alert('Kolom LOKASI wajib diisi sebagai identitas wilayah pengamatan!');
+      document.getElementById('inLokasi').focus();
+      return;
+    }
+
+    const hasSample = payload.plots.some(p =>
+      p.subRows.some(s =>
+        s.indukSample || s.indukBonggol || s.indukBross ||
+        s.anakSample || s.anakBonggol || s.anakBross
+      )
+    );
+    if (!hasSample) {
+      alert('Minimal isi 1 baris data sampel sebelum mengirim!');
+      return;
+    }
+
+    if (!confirm('Apakah Anda sudah yakin semua data potensi bonggol benar dan siap dikirim?')) return;
+
+    const queue = getQueue();
+    queue.push({
+      id: 'Q-' + Date.now(),
+      formType: 'potensi_bonggol',
+      createdAt: new Date().toISOString(),
+      payload
+    });
+    saveQueue(queue);
+
+    localStorage.removeItem(DRAFT_KEY);
+    document.getElementById('draftSavedTime').textContent = '';
+    initBonggolForm();
+    updateBanner();
+
+    if (!navigator.onLine) {
+      const waitMsg = 'Data berhasil dimuat ke antrean HP — Tidak ada sinyal, menunggu sinyal untuk terkirim otomatis.';
+      showToast('wait', waitMsg);
+      alert(waitMsg);
+      return;
+    }
+
+    showToast('info', 'Sinyal kuat — Sedang mengirim data ke server...');
+    const sent = await processQueue(true);
+    if (!sent && getQueue().length > 0) {
+      const retryMsg = 'Data sudah dimuat ke antrean, tetapi sinyal belum stabil saat kirim. Sistem akan otomatis mencoba mengirim ulang.';
+      showToast('wait', retryMsg);
+      alert(retryMsg);
+    }
+  }
+
+  document.addEventListener('input', e => {
+    if (e.target.matches('.cell-input, .meta-input')) {
+      recalculateAllPlots();
+      scheduleSaveDraft();
+    }
+  });
+
+  window.addEventListener('online', () => {
+    updateBanner();
+    processQueue(true);
+  });
+  window.addEventListener('offline', () => {
+    updateBanner();
+    if (getQueue().length > 0) {
+      showToast('wait', 'Koneksi terputus — Data yang sudah dimuat akan menunggu sinyal untuk terkirim.');
+    }
+  });
+  setInterval(() => {
+    if (navigator.onLine && getQueue().length > 0 && !isSyncing) {
+      processQueue(true);
+    }
+  }, 15000);
+
+  initBonggolForm();
+  updateBanner();
+  processQueue(true);
+</script>
+</body>
+</html>
