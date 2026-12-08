@@ -35,7 +35,6 @@
       justify-content: center;
       position: relative;
       overflow-x: hidden;
-      /* Fallback background CSS murni saat offline / tanpa gambar */
       background-color: #dcfce7;
       background-image:
         radial-gradient(circle at 12% 15%, rgba(34, 197, 94, 0.24) 0%, transparent 42%),
@@ -43,7 +42,6 @@
         linear-gradient(135deg, #dcfce7 0%, #f0fdf4 48%, #e2e8f0 100%);
     }
 
-    /* Layer gambar background opsional (bg-kebun.jpg / bg-kebun.png) */
     .bg-photo-layer {
       position: fixed;
       inset: 0;
@@ -57,7 +55,6 @@
       transform: scale(1.02);
     }
 
-    /* Pola garis halus CSS agar tetap bertekstur meski tanpa gambar */
     .bg-pattern-layer {
       position: fixed;
       inset: 0;
@@ -403,7 +400,6 @@
 </head>
 <body>
 
-  <!-- Lapisan background foto (otomatis terpasang jika file bg-kebun.jpg / bg-kebun.png tersedia) -->
   <div id="bgPhotoLayer" class="bg-photo-layer" aria-hidden="true"></div>
   <div class="bg-pattern-layer" aria-hidden="true"></div>
 
@@ -490,18 +486,18 @@
   </div>
 
   <script>
-    // =========================================================================
-    // GANTI URL DI BAWAH INI DENGAN URL WEB APP GOOGLE APPS SCRIPT (/exec) ANDA
-    // =========================================================================
     const GAS_WEB_APP_URL = 'https://script.google.com/macros/s/AKfycbzRKIXvjNCzxPk0aFPptT7S4Y6a5Xh_1d8elkgcePMq4GTczkBT_qWryvrmavGe9Uq2/exec';
 
     const QUEUE_KEY = 'ggp_md2_antrean_json_v1';
     const DRAFT_DIST_KEY = 'ggp_md2_draft_distribusi_v1';
     const DRAFT_DEST_KEY = 'ggp_md2_draft_destructive_v1';
-    const DRAFT_BONGGOL_KEY = 'ggp_md2_draft_potensi_bonggol_v1';
+    const DRAFT_BONGGOL_KEYS = [
+      'ggp_md2_draft_potensi_bonggol_v3',
+      'ggp_md2_draft_potensi_bonggol_v2',
+      'ggp_md2_draft_potensi_bonggol_v1'
+    ];
     let isSyncing = false;
 
-    // Mencoba daftar kandidat nama file gambar (.png / .jpg) secara berurutan
     function handleAssetFallback(imgEl, candidates, onExhausted) {
       if (!imgEl || !Array.isArray(candidates)) return;
       const currentIdx = Number(imgEl.dataset.fbIdx || 0);
@@ -514,7 +510,6 @@
       }
     }
 
-    // Memasang background gambar jika tersedia di folder (tanpa merusak tampilan bila tidak ada)
     function initBackgroundPhoto() {
       const layer = document.getElementById('bgPhotoLayer');
       if (!layer) return;
@@ -533,7 +528,6 @@
       tryNext(0);
     }
 
-    // Memulai pemuatan logo & ikon menu
     function initVisualAssets() {
       initBackgroundPhoto();
 
@@ -580,10 +574,55 @@
       localStorage.setItem(QUEUE_KEY, JSON.stringify(list));
     }
 
+    function hasBonggolDraftData() {
+      return DRAFT_BONGGOL_KEYS.some(key => {
+        const raw = localStorage.getItem(key);
+        if (!raw) return false;
+        try {
+          const d = JSON.parse(raw);
+          if (!d || typeof d !== 'object') return false;
+          if ((d.lokasi || '').trim() || (d.pengamat || '').trim()) return true;
+
+          const hasS = Array.isArray(d.samplePlots) && d.samplePlots.some(p =>
+            (p.noPlot || '').trim() ||
+            (p.indukTotalSample || '').trim() ||
+            (p.indukGt15Jml || '').trim() ||
+            (p.indukGt15Berat || '').trim() ||
+            (p.indukLe15Jml || '').trim() ||
+            (p.indukLe15Berat || '').trim() ||
+            (p.anakTotalSample || '').trim() ||
+            (p.anakGt15Jml || '').trim() ||
+            (p.anakGt15Berat || '').trim() ||
+            (p.anakLe15Jml || '').trim() ||
+            (p.anakLe15Berat || '').trim() ||
+            (Array.isArray(p.barisKeList) && p.barisKeList.some(v => String(v || '').trim() !== '')) ||
+            (Array.isArray(p.indukJmlSampleList) && p.indukJmlSampleList.some(v => String(v || '').trim() !== '')) ||
+            (Array.isArray(p.anakJmlSampleList) && p.anakJmlSampleList.some(v => String(v || '').trim() !== ''))
+          );
+          if (hasS) return true;
+
+          return Array.isArray(d.rekapPlots) && d.rekapPlots.some(r =>
+            (r.rekapNoPlot || '').trim() ||
+            (r.luasPlotHa || '').trim() ||
+            (r.popIndukanHa || '').trim() ||
+            (r.popAnakanHa || '').trim() ||
+            (r.potBonggolTonIndukan || '').trim() ||
+            (r.potBonggolTonAnakan || '').trim() ||
+            (r.potBonggolTonHaIndukan || '').trim() ||
+            (r.potBonggolTonHaAnakan || '').trim() ||
+            (r.potBrossTonIndukan || '').trim() ||
+            (r.potBrossTonAnakan || '').trim()
+          );
+        } catch (e) {
+          return false;
+        }
+      });
+    }
+
     function checkDraftBadges() {
       const d1 = localStorage.getItem(DRAFT_DIST_KEY);
       const d2 = localStorage.getItem(DRAFT_DEST_KEY);
-      const d3 = localStorage.getItem(DRAFT_BONGGOL_KEY);
+      const d3 = hasBonggolDraftData();
       document.getElementById('tagDraftDist').classList.toggle('hidden', !d1);
       document.getElementById('tagDraftDest').classList.toggle('hidden', !d2);
       document.getElementById('tagDraftBonggol').classList.toggle('hidden', !d3);
@@ -692,6 +731,14 @@
       syncQueueNow();
     });
     window.addEventListener('offline', renderStatusAndQueue);
+    window.addEventListener('pageshow', () => {
+      checkDraftBadges();
+      renderStatusAndQueue();
+    });
+    window.addEventListener('storage', () => {
+      checkDraftBadges();
+      renderStatusAndQueue();
+    });
     document.addEventListener('visibilitychange', () => {
       if (!document.hidden) {
         checkDraftBadges();
