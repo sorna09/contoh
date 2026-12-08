@@ -95,6 +95,7 @@
     }
     .icon-green { background: #dcfce7; color: #15803d; }
     .icon-amber { background: #fef3c7; color: #b45309; }
+    .icon-lime { background: #ecfccb; color: #3f6212; }
     .menu-card h2 { font-size: 16px; margin-bottom: 6px; color: #0f172a; }
     .menu-card p { font-size: 13px; color: #475569; line-height: 1.45; }
     .draft-tag {
@@ -179,6 +180,12 @@
         <p>Input pengamatan destructive saat panen (Doc. F/RD/09). Otomatis simpan draft saat mengetik.</p>
         <span id="tagDraftDest" class="draft-tag hidden">Ada Draft Belum Dikirim</span>
       </a>
+      <a href="potensi-bonggol.html" class="menu-card">
+        <div class="icon-box icon-lime">🍍</div>
+        <h2>Form Potensi Bonggol Nanas</h2>
+        <p>Input potensi bonggol &amp; bross per plot. Otomatis simpan draft saat mengetik.</p>
+        <span id="tagDraftBonggol" class="draft-tag hidden">Ada Draft Belum Dikirim</span>
+      </a>
     </div>
 
     <div id="queueSection" class="queue-box hidden">
@@ -204,6 +211,7 @@
   const QUEUE_KEY = 'ggp_md2_antrean_json_v1';
   const DRAFT_DIST_KEY = 'ggp_md2_draft_distribusi_v1';
   const DRAFT_DEST_KEY = 'ggp_md2_draft_destructive_v1';
+  const DRAFT_BONGGOL_KEY = 'ggp_md2_draft_potensi_bonggol_v1';
   let isSyncing = false;
 
   if ('serviceWorker' in navigator) {
@@ -227,8 +235,10 @@
   function checkDraftBadges() {
     const d1 = localStorage.getItem(DRAFT_DIST_KEY);
     const d2 = localStorage.getItem(DRAFT_DEST_KEY);
+    const d3 = localStorage.getItem(DRAFT_BONGGOL_KEY);
     document.getElementById('tagDraftDist').classList.toggle('hidden', !d1);
     document.getElementById('tagDraftDest').classList.toggle('hidden', !d2);
+    document.getElementById('tagDraftBonggol').classList.toggle('hidden', !d3);
   }
 
   function renderStatusAndQueue() {
@@ -263,7 +273,9 @@
     } else {
       sec.classList.remove('hidden');
       listEl.innerHTML = queue.map((item, idx) => {
-        const label = item.formType === 'destructive' ? 'Destructive Panen' : 'Distribusi MD2';
+        const label = item.formType === 'destructive'
+          ? 'Destructive Panen'
+          : (item.formType === 'potensi_bonggol' ? 'Potensi Bonggol' : 'Distribusi MD2');
         const lok = (item.payload && item.payload.lokasi) || '-';
         const tgl = (item.payload && item.payload.tglPengamatan) || '-';
         return `<div class="queue-item">
