@@ -307,6 +307,22 @@
   </div>
 </div>
 
+<datalist id="listTreat">
+  <option value="Kontrol">
+  <option value="Perlakuan 1">
+  <option value="Perlakuan 2">
+  <option value="Perlakuan 3">
+</datalist>
+
+<datalist id="listKeterangan">
+  <option value="Normal">
+  <option value="Mulus">
+  <option value="Memar">
+  <option value="Busuk">
+  <option value="Rusak mekanis">
+  <option value="Crown kecil">
+</datalist>
+
 <script>
   const GAS_WEB_APP_URL = 'https://script.google.com/macros/s/AKfycbzRKIXvjNCzxPk0aFPptT7S4Y6a5Xh_1d8elkgcePMq4GTczkBT_qWryvrmavGe9Uq2/exec';
 
@@ -353,19 +369,19 @@
 
       rowsHtml.push(`
         <tr>
-          <td><input type="text" class="cell-input" data-field="treat" value="${escAttr(item && item.treat)}"></td>
+          <td><input type="text" inputmode="text" enterkeyhint="next" list="listTreat" class="cell-input" data-field="treat" value="${escAttr(item && item.treat)}"></td>
           <td class="bg-no">${r}</td>
-          <td><input type="text" class="cell-input" data-field="beratBuah" value="${escAttr(item && item.beratBuah)}"></td>
-          <td><input type="text" class="cell-input" data-field="beratCrown" value="${escAttr(item && item.beratCrown)}"></td>
-          <td><input type="text" class="cell-input" data-field="panjangBuah" value="${escAttr(item && item.panjangBuah)}"></td>
-          <td><input type="text" class="cell-input" data-field="panjangCrown" value="${escAttr(item && item.panjangCrown)}"></td>
-          <td><input type="text" class="cell-input" data-field="diameter" value="${escAttr(item && item.diameter)}"></td>
-          <td><input type="text" class="cell-input wide-col" data-field="kemasakan" value="${escAttr(item && item.kemasakan)}"></td>
-          <td><input type="text" class="cell-input" data-field="sigmaMata" value="${escAttr(item && item.sigmaMata)}"></td>
-          <td><input type="text" class="cell-input" data-field="grade" value="${escAttr(item && item.grade)}"></td>
+          <td><input type="text" inputmode="decimal" enterkeyhint="next" class="cell-input" data-field="beratBuah" value="${escAttr(item && item.beratBuah)}"></td>
+          <td><input type="text" inputmode="decimal" enterkeyhint="next" class="cell-input" data-field="beratCrown" value="${escAttr(item && item.beratCrown)}"></td>
+          <td><input type="text" inputmode="decimal" enterkeyhint="next" class="cell-input" data-field="panjangBuah" value="${escAttr(item && item.panjangBuah)}"></td>
+          <td><input type="text" inputmode="decimal" enterkeyhint="next" class="cell-input" data-field="panjangCrown" value="${escAttr(item && item.panjangCrown)}"></td>
+          <td><input type="text" inputmode="decimal" enterkeyhint="next" class="cell-input" data-field="diameter" value="${escAttr(item && item.diameter)}"></td>
+          <td><input type="text" inputmode="decimal" enterkeyhint="next" class="cell-input wide-col" data-field="kemasakan" value="${escAttr(item && item.kemasakan)}"></td>
+          <td><input type="text" inputmode="decimal" enterkeyhint="next" class="cell-input" data-field="sigmaMata" value="${escAttr(item && item.sigmaMata)}"></td>
+          <td><input type="text" inputmode="decimal" enterkeyhint="next" class="cell-input" data-field="grade" value="${escAttr(item && item.grade)}"></td>
           <td><div class="check-box-btn ${isApung ? 'checked' : ''}" id="apung_${r}" onclick="toggleExclusive(${r}, 'apung')">${isApung ? '✓' : ''}</div></td>
           <td><div class="check-box-btn ${isTenggelam ? 'checked' : ''}" id="tenggelam_${r}" onclick="toggleExclusive(${r}, 'tenggelam')">${isTenggelam ? '✓' : ''}</div></td>
-          <td><input type="text" class="cell-input ket-input" data-field="keterangan" placeholder="Keterangan..." value="${escAttr(item && item.keterangan)}"></td>
+          <td><input type="text" inputmode="text" enterkeyhint="done" list="listKeterangan" class="cell-input ket-input" data-field="keterangan" placeholder="Pilih / ketik keterangan..." value="${escAttr(item && item.keterangan)}"></td>
         </tr>
       `);
     }
