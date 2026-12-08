@@ -473,10 +473,6 @@
     <span>TABEL 1 — PENGAMATAN SAMPLE TANAMAN INDUKAN &amp; ANAKAN</span>
     <span class="small fw-normal">7 baris per plot khusus Baris Ke &amp; Jumlah Sample Tanaman</span>
   </div>
-  <div class="bons-swipe-hint">
-    ↔ Geser tabel ke kiri / kanan pada area tabel (di luar kotak isian) untuk melihat &amp; mengisi kolom berikutnya.
-  </div>
-
   <div class="bons-scroll-box">
     <table class="bons-table" id="tblBonggolSample">
       <thead>
@@ -971,18 +967,23 @@
     if (savedRaw) {
       try {
         const draft = JSON.parse(savedRaw);
-        document.getElementById('bgNamaPengamat').value = draft.pengamat || '';
-        document.getElementById('bgLokasi').value = draft.lokasi || '';
+        if (hasAnyDraftContent(draft)) {
+          document.getElementById('bgNamaPengamat').value = draft.pengamat || '';
+          document.getElementById('bgLokasi').value = draft.lokasi || '';
 
-        const sList = Array.isArray(draft.samplePlots) && draft.samplePlots.length > 0 ? draft.samplePlots : [{}];
-        const rList = Array.isArray(draft.rekapPlots) && draft.rekapPlots.length > 0 ? draft.rekapPlots : [{}];
+          const sList = Array.isArray(draft.samplePlots) && draft.samplePlots.length > 0 ? draft.samplePlots : [{}];
+          const rList = Array.isArray(draft.rekapPlots) && draft.rekapPlots.length > 0 ? draft.rekapPlots : [{}];
 
-        sList.forEach(item => addSamplePlot(item));
-        rList.forEach(item => addRekapPlot(item));
-        calcBonggolRekapAvg();
-        document.getElementById('draftSavedTime').textContent = 'Draft sebelumnya dipulihkan';
-        return;
-      } catch (e) {}
+          sList.forEach(item => addSamplePlot(item));
+          rList.forEach(item => addRekapPlot(item));
+          calcBonggolRekapAvg();
+          document.getElementById('draftSavedTime').textContent = 'Draft sebelumnya dipulihkan';
+          return;
+        }
+        localStorage.removeItem(DRAFT_KEY);
+      } catch (e) {
+        localStorage.removeItem(DRAFT_KEY);
+      }
     }
 
     addSamplePlot();
