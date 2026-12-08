@@ -593,9 +593,11 @@
 <script>
   const GAS_WEB_APP_URL = 'https://script.google.com/macros/s/AKfycbzRKIXvjNCzxPk0aFPptT7S4Y6a5Xh_1d8elkgcePMq4GTczkBT_qWryvrmavGe9Uq2/exec';
 
-  // Ganti versi key draft ke v2 agar draft v1 lama yang sempat bermasalah tidak lagi dipulihkan
-  const DRAFT_KEY = 'ggp_md2_draft_potensi_bonggol_v2';
-  const LEGACY_DRAFT_KEY = 'ggp_md2_draft_potensi_bonggol_v1';
+  const DRAFT_KEY = 'ggp_md2_draft_potensi_bonggol_v3';
+  const OLD_DRAFT_KEYS = [
+    'ggp_md2_draft_potensi_bonggol_v1',
+    'ggp_md2_draft_potensi_bonggol_v2'
+  ];
   const QUEUE_KEY = 'ggp_md2_antrean_json_v1';
   const SUB_ROWS_COUNT = 7;
 
@@ -604,7 +606,7 @@
   let isSyncing = false;
   let saveTimer = null;
 
-  localStorage.removeItem(LEGACY_DRAFT_KEY);
+  OLD_DRAFT_KEYS.forEach(k => localStorage.removeItem(k));
 
   if ('serviceWorker' in navigator) {
     window.addEventListener('load', () => {
@@ -973,11 +975,13 @@
   }
 
   function initBonggolForm() {
+    clearTimeout(saveTimer);
     document.getElementById('bgHariTgl').value = getTodayHariTanggalIndo();
     document.getElementById('bgNamaPengamat').value = '';
     document.getElementById('bgLokasi').value = '';
     document.getElementById('bonggolSampleBody').innerHTML = '';
     document.getElementById('bonggolRekapBody').innerHTML = '';
+    document.getElementById('draftSavedTime').textContent = '';
     samplePlotSeq = 0;
     rekapPlotSeq = 0;
 
@@ -989,8 +993,8 @@
           document.getElementById('bgNamaPengamat').value = draft.pengamat || '';
           document.getElementById('bgLokasi').value = draft.lokasi || '';
 
-          const sList = Array.isArray(draft.samplePlots) && draft.samplePlots.length > 0 ? draft.samplePlots : [{}];
-          const rList = Array.isArray(draft.rekapPlots) && draft.rekapPlots.length > 0 ? draft.rekapPlots : [{}];
+          const sList = Array.isArray(draft.samplePlots) && draft.samplePlots.length > 0 ? [draft.samplePlots[0]] : [{}];
+          const rList = Array.isArray(draft.rekapPlots) && draft.rekapPlots.length > 0 ? [draft.rekapPlots[0]] : [{}];
 
           sList.forEach(item => addSamplePlot(item));
           rList.forEach(item => addRekapPlot(item));
@@ -1013,7 +1017,7 @@
     if (!confirm('Hapus semua ketikan di formulir ini dan mulai dari kosong?')) return;
     clearTimeout(saveTimer);
     localStorage.removeItem(DRAFT_KEY);
-    localStorage.removeItem(LEGACY_DRAFT_KEY);
+    OLD_DRAFT_KEYS.forEach(k => localStorage.removeItem(k));
     document.getElementById('draftSavedTime').textContent = '';
     initBonggolForm();
   }
@@ -1159,7 +1163,7 @@
 
     clearTimeout(saveTimer);
     localStorage.removeItem(DRAFT_KEY);
-    localStorage.removeItem(LEGACY_DRAFT_KEY);
+    OLD_DRAFT_KEYS.forEach(k => localStorage.removeItem(k));
     document.getElementById('draftSavedTime').textContent = '';
     initBonggolForm();
     updateBanner();
@@ -1186,6 +1190,11 @@
     }
   });
 
+  window.addEventListener('pageshow', () => {
+    initBonggolForm();
+    updateBanner();
+  });
+
   window.addEventListener('online', () => {
     updateBanner();
     processQueue(true);
@@ -1202,7 +1211,6 @@
     }
   }, 15000);
 
-  initBonggolForm();
   updateBanner();
   processQueue(true);
 </script>
