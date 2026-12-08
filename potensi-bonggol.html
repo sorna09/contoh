@@ -18,6 +18,7 @@
       background: #e2e8f0;
       font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
       color: #0f172a;
+      overflow-x: clip;
     }
 
     .top-nav {
@@ -213,7 +214,11 @@
 
     .bons-scroll-box {
       width: 100%;
+      max-width: 100%;
       overflow-x: auto;
+      overflow-y: visible;
+      -webkit-overflow-scrolling: touch;
+      touch-action: pan-x pan-y;
       border: 1.5px solid #0f172a;
       border-radius: 0 0 10px 10px;
       background: #fff;
@@ -333,12 +338,46 @@
 
     @media (max-width: 768px) {
       .nav-title { display: none; }
+      .nav-actions .btn {
+        padding: 6px 10px;
+        font-size: 11.5px;
+      }
       .bons-sheet {
-        padding: 14px;
-        margin: 12px 8px 32px;
+        padding: 12px;
+        margin: 10px 8px 32px;
         border-radius: 14px;
       }
       .toast-box { margin: 10px 8px 0; }
+      .bons-swipe-hint {
+        display: block;
+      }
+      .bons-kop-table {
+        display: block;
+        width: 100%;
+        overflow-x: auto;
+        -webkit-overflow-scrolling: touch;
+      }
+      .bons-kop-table td {
+        font-size: 11px;
+        padding: 5px 6px;
+      }
+      .bons-form-title {
+        font-size: 13.5px;
+      }
+      .bons-meta-table {
+        max-width: 100%;
+        font-size: 12px;
+      }
+      .bons-meta-label {
+        width: 135px;
+        white-space: normal;
+      }
+      table.bons-table {
+        min-width: 1220px;
+      }
+      table.bons-table.rekap-table {
+        min-width: 980px;
+      }
     }
   </style>
 </head>
@@ -430,10 +469,12 @@
     </tr>
   </table>
 
-  <!-- TABEL 1: PENGAMATAN SAMPLE TANAMAN INDUKAN & ANAKAN -->
   <div class="bons-section-banner">
     <span>TABEL 1 — PENGAMATAN SAMPLE TANAMAN INDUKAN &amp; ANAKAN</span>
     <span class="small fw-normal">7 baris per plot khusus Baris Ke &amp; Jumlah Sample Tanaman</span>
+  </div>
+  <div class="bons-swipe-hint">
+    ↔ Geser tabel ke kiri / kanan pada area tabel (di luar kotak isian) untuk melihat &amp; mengisi kolom berikutnya.
   </div>
 
   <div class="bons-scroll-box">
