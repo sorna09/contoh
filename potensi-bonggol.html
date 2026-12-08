@@ -544,7 +544,7 @@
   // =========================================================================
   // GANTI URL DI BAWAH INI DENGAN URL WEB APP GOOGLE APPS SCRIPT (/exec) ANDA
   // =========================================================================
-  const GAS_WEB_APP_URL = 'https://script.google.com/macros/s/AKfycbzRKIXvjNCzxPk0aFPptT7S4Y6a5Xh_1d8elkgcePMq4GTczkBT_qWryvrmavGe9Uq2/exec';
+  const GAS_WEB_APP_URL = 'https://script.google.com/macros/s/AKfycbxyPSwtgvAMo2tuN9s01zkJR040zqo0WtzdwOypLGFzTGrtBWtNY9cZ7goVgmykPI7_/exec';
 
   const DRAFT_KEY = 'ggp_md2_draft_potensi_bonggol_v1';
   const QUEUE_KEY = 'ggp_md2_antrean_json_v1';
@@ -607,7 +607,7 @@
     let rows = '';
     for (let i = 0; i < SUB_ROWS_COUNT; i++) {
       const v = (Array.isArray(valuesArr) && valuesArr[i] !== undefined) ? valuesArr[i] : '';
-      rows += `<tr><td><input type="text" inputmode="decimal" class="bons-cell-inp sub7-inp" data-sub-field="${fieldName}" data-sub-idx="${i}" value="${escAttr(v)}"></td></tr>`;
+      rows += `<tr><td><input type="text" class="bons-cell-inp sub7-inp" data-sub-field="${fieldName}" data-sub-idx="${i}" value="${escAttr(v)}"></td></tr>`;
     }
     return `<table class="bons-sub7-table">${rows}</table>`;
   }
@@ -703,20 +703,20 @@
       <td><input type="text" class="bons-cell-inp fw-bold" data-field="noPlot" value="${escAttr(p.noPlot || '')}"></td>
       <td style="padding:0;">${buildSub7Html('barisKe', p.barisKeList)}</td>
       <td style="padding:0;">${buildSub7Html('indukJmlSample', p.indukJmlSampleList)}</td>
-      <td><input type="text" inputmode="decimal" class="bons-cell-inp" data-field="indukTotalSample" value="${escAttr(p.indukTotalSample || '')}"></td>
-      <td><input type="text" inputmode="decimal" class="bons-cell-inp" data-field="indukGt15Jml" value="${escAttr(p.indukGt15Jml || '')}" oninput="calcSampleRow('${pid}')"></td>
-      <td><input type="text" inputmode="decimal" class="bons-cell-inp" data-field="indukGt15Berat" value="${escAttr(p.indukGt15Berat || '')}" oninput="calcSampleRow('${pid}')"></td>
+      <td><input type="text" class="bons-cell-inp" data-field="indukTotalSample" value="${escAttr(p.indukTotalSample || '')}"></td>
+      <td><input type="text" class="bons-cell-inp" data-field="indukGt15Jml" value="${escAttr(p.indukGt15Jml || '')}" oninput="calcSampleRow('${pid}')"></td>
+      <td><input type="text" class="bons-cell-inp" data-field="indukGt15Berat" value="${escAttr(p.indukGt15Berat || '')}" oninput="calcSampleRow('${pid}')"></td>
       <td><input type="text" class="bons-cell-inp bons-cell-auto" data-field="indukGt15Rata2" value="${escAttr(p.indukGt15Rata2 || '')}" readonly tabindex="-1"></td>
-      <td><input type="text" inputmode="decimal" class="bons-cell-inp" data-field="indukLe15Jml" value="${escAttr(p.indukLe15Jml || '')}" oninput="calcSampleRow('${pid}')"></td>
-      <td><input type="text" inputmode="decimal" class="bons-cell-inp" data-field="indukLe15Berat" value="${escAttr(p.indukLe15Berat || '')}" oninput="calcSampleRow('${pid}')"></td>
+      <td><input type="text" class="bons-cell-inp" data-field="indukLe15Jml" value="${escAttr(p.indukLe15Jml || '')}" oninput="calcSampleRow('${pid}')"></td>
+      <td><input type="text" class="bons-cell-inp" data-field="indukLe15Berat" value="${escAttr(p.indukLe15Berat || '')}" oninput="calcSampleRow('${pid}')"></td>
       <td><input type="text" class="bons-cell-inp bons-cell-auto" data-field="indukLe15Rata2" value="${escAttr(p.indukLe15Rata2 || '')}" readonly tabindex="-1"></td>
       <td style="padding:0;">${buildSub7Html('anakJmlSample', p.anakJmlSampleList)}</td>
-      <td><input type="text" inputmode="decimal" class="bons-cell-inp" data-field="anakTotalSample" value="${escAttr(p.anakTotalSample || '')}"></td>
-      <td><input type="text" inputmode="decimal" class="bons-cell-inp" data-field="anakGt15Jml" value="${escAttr(p.anakGt15Jml || '')}" oninput="calcSampleRow('${pid}')"></td>
-      <td><input type="text" inputmode="decimal" class="bons-cell-inp" data-field="anakGt15Berat" value="${escAttr(p.anakGt15Berat || '')}" oninput="calcSampleRow('${pid}')"></td>
+      <td><input type="text" class="bons-cell-inp" data-field="anakTotalSample" value="${escAttr(p.anakTotalSample || '')}"></td>
+      <td><input type="text" class="bons-cell-inp" data-field="anakGt15Jml" value="${escAttr(p.anakGt15Jml || '')}" oninput="calcSampleRow('${pid}')"></td>
+      <td><input type="text" class="bons-cell-inp" data-field="anakGt15Berat" value="${escAttr(p.anakGt15Berat || '')}" oninput="calcSampleRow('${pid}')"></td>
       <td><input type="text" class="bons-cell-inp bons-cell-auto" data-field="anakGt15Rata2" value="${escAttr(p.anakGt15Rata2 || '')}" readonly tabindex="-1"></td>
-      <td><input type="text" inputmode="decimal" class="bons-cell-inp" data-field="anakLe15Jml" value="${escAttr(p.anakLe15Jml || '')}" oninput="calcSampleRow('${pid}')"></td>
-      <td><input type="text" inputmode="decimal" class="bons-cell-inp" data-field="anakLe15Berat" value="${escAttr(p.anakLe15Berat || '')}" oninput="calcSampleRow('${pid}')"></td>
+      <td><input type="text" class="bons-cell-inp" data-field="anakLe15Jml" value="${escAttr(p.anakLe15Jml || '')}" oninput="calcSampleRow('${pid}')"></td>
+      <td><input type="text" class="bons-cell-inp" data-field="anakLe15Berat" value="${escAttr(p.anakLe15Berat || '')}" oninput="calcSampleRow('${pid}')"></td>
       <td><input type="text" class="bons-cell-inp bons-cell-auto" data-field="anakLe15Rata2" value="${escAttr(p.anakLe15Rata2 || '')}" readonly tabindex="-1"></td>
       <td>
         <button type="button" class="bons-btn-del" title="Hapus plot Tabel 1" onclick="removeSamplePlot('${pid}')">Hapus</button>
@@ -738,16 +738,16 @@
     trR.dataset.plotId = rid;
     trR.innerHTML = `
       <td><input type="text" class="bons-cell-inp fw-bold" data-field="rekapNoPlot" value="${escAttr(r.rekapNoPlot || '')}"></td>
-      <td><input type="text" inputmode="decimal" class="bons-cell-inp wide" data-field="luasPlotHa" value="${escAttr(r.luasPlotHa || '')}" oninput="calcBonggolRekapAvg()"></td>
-      <td><input type="text" inputmode="decimal" class="bons-cell-inp wide" data-field="popIndukanHa" value="${escAttr(r.popIndukanHa || '')}" oninput="calcBonggolRekapAvg()"></td>
-      <td><input type="text" inputmode="decimal" class="bons-cell-inp wide" data-field="popAnakanHa" value="${escAttr(r.popAnakanHa || '')}" oninput="calcBonggolRekapAvg()"></td>
-      <td><input type="text" inputmode="decimal" class="bons-cell-inp wide" data-field="potBonggolTonIndukan" value="${escAttr(r.potBonggolTonIndukan || '')}" oninput="calcBonggolRekapAvg()"></td>
-      <td><input type="text" inputmode="decimal" class="bons-cell-inp wide" data-field="potBonggolTonAnakan" value="${escAttr(r.potBonggolTonAnakan || '')}" oninput="calcBonggolRekapAvg()"></td>
-      <td><input type="text" inputmode="decimal" class="bons-cell-inp wide" data-field="potBonggolTonHaIndukan" value="${escAttr(r.potBonggolTonHaIndukan || '')}" oninput="calcRekapRow('${rid}')"></td>
-      <td><input type="text" inputmode="decimal" class="bons-cell-inp wide" data-field="potBonggolTonHaAnakan" value="${escAttr(r.potBonggolTonHaAnakan || '')}" oninput="calcRekapRow('${rid}')"></td>
+      <td><input type="text" class="bons-cell-inp wide" data-field="luasPlotHa" value="${escAttr(r.luasPlotHa || '')}" oninput="calcBonggolRekapAvg()"></td>
+      <td><input type="text" class="bons-cell-inp wide" data-field="popIndukanHa" value="${escAttr(r.popIndukanHa || '')}" oninput="calcBonggolRekapAvg()"></td>
+      <td><input type="text" class="bons-cell-inp wide" data-field="popAnakanHa" value="${escAttr(r.popAnakanHa || '')}" oninput="calcBonggolRekapAvg()"></td>
+      <td><input type="text" class="bons-cell-inp wide" data-field="potBonggolTonIndukan" value="${escAttr(r.potBonggolTonIndukan || '')}" oninput="calcBonggolRekapAvg()"></td>
+      <td><input type="text" class="bons-cell-inp wide" data-field="potBonggolTonAnakan" value="${escAttr(r.potBonggolTonAnakan || '')}" oninput="calcBonggolRekapAvg()"></td>
+      <td><input type="text" class="bons-cell-inp wide" data-field="potBonggolTonHaIndukan" value="${escAttr(r.potBonggolTonHaIndukan || '')}" oninput="calcRekapRow('${rid}')"></td>
+      <td><input type="text" class="bons-cell-inp wide" data-field="potBonggolTonHaAnakan" value="${escAttr(r.potBonggolTonHaAnakan || '')}" oninput="calcRekapRow('${rid}')"></td>
       <td><input type="text" class="bons-cell-inp wide bons-cell-auto" data-field="potBonggolTonHaTotal" value="${escAttr(r.potBonggolTonHaTotal || '')}" readonly tabindex="-1"></td>
-      <td><input type="text" inputmode="decimal" class="bons-cell-inp wide" data-field="potBrossTonIndukan" value="${escAttr(r.potBrossTonIndukan || '')}" oninput="calcRekapRow('${rid}')"></td>
-      <td><input type="text" inputmode="decimal" class="bons-cell-inp wide" data-field="potBrossTonAnakan" value="${escAttr(r.potBrossTonAnakan || '')}" oninput="calcRekapRow('${rid}')"></td>
+      <td><input type="text" class="bons-cell-inp wide" data-field="potBrossTonIndukan" value="${escAttr(r.potBrossTonIndukan || '')}" oninput="calcRekapRow('${rid}')"></td>
+      <td><input type="text" class="bons-cell-inp wide" data-field="potBrossTonAnakan" value="${escAttr(r.potBrossTonAnakan || '')}" oninput="calcRekapRow('${rid}')"></td>
       <td><input type="text" class="bons-cell-inp wide bons-cell-auto" data-field="potBrossTonTotal" value="${escAttr(r.potBrossTonTotal || '')}" readonly tabindex="-1"></td>
     `;
     rekapBody.appendChild(trR);
