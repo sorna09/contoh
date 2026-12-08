@@ -8,46 +8,169 @@
   <link rel="manifest" href="manifest.json">
   <link rel="icon" type="image/png" href="icon-192.png">
   <style>
+    :root {
+      --ggp-deep: #0f3d24;
+      --ggp-dark: #14532d;
+      --ggp-primary: #15803d;
+      --ggp-accent: #16a34a;
+      --ggp-soft: #f0fdf4;
+      --surface: rgba(255, 255, 255, 0.95);
+      --surface-card: rgba(255, 255, 255, 0.92);
+      --text-main: #0f172a;
+      --text-muted: #475569;
+      --border-soft: rgba(21, 128, 61, 0.16);
+      --shadow-lg: 0 22px 50px rgba(15, 23, 42, 0.18);
+      --shadow-card: 0 10px 24px rgba(15, 23, 42, 0.06);
+    }
+
     * { box-sizing: border-box; margin: 0; padding: 0; }
+
     body {
-      font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
-      background: linear-gradient(135deg, #dcfce7 0%, #f1f5f9 50%, #e2e8f0 100%);
+      font-family: 'Segoe UI', system-ui, -apple-system, BlinkMacSystemFont, sans-serif;
       min-height: 100vh;
-      color: #0f172a;
-      padding: 16px;
+      color: var(--text-main);
+      padding: clamp(12px, 3vw, 28px);
       display: flex;
       align-items: center;
       justify-content: center;
+      position: relative;
+      overflow-x: hidden;
+      /* Fallback background CSS murni saat offline / tanpa gambar */
+      background-color: #dcfce7;
+      background-image:
+        radial-gradient(circle at 12% 15%, rgba(34, 197, 94, 0.24) 0%, transparent 42%),
+        radial-gradient(circle at 88% 82%, rgba(21, 128, 61, 0.22) 0%, transparent 45%),
+        linear-gradient(135deg, #dcfce7 0%, #f0fdf4 48%, #e2e8f0 100%);
     }
+
+    /* Layer gambar background opsional (bg-kebun.jpg / bg-kebun.png) */
+    .bg-photo-layer {
+      position: fixed;
+      inset: 0;
+      z-index: 0;
+      pointer-events: none;
+      background-position: center;
+      background-size: cover;
+      background-repeat: no-repeat;
+      opacity: 0.18;
+      filter: saturate(1.1) contrast(1.04);
+      transform: scale(1.02);
+    }
+
+    /* Pola garis halus CSS agar tetap bertekstur meski tanpa gambar */
+    .bg-pattern-layer {
+      position: fixed;
+      inset: 0;
+      z-index: 0;
+      pointer-events: none;
+      background-image:
+        linear-gradient(to right, rgba(21, 128, 61, 0.045) 1px, transparent 1px),
+        linear-gradient(to bottom, rgba(21, 128, 61, 0.045) 1px, transparent 1px);
+      background-size: 28px 28px;
+    }
+
     .container {
+      position: relative;
+      z-index: 1;
       width: 100%;
-      max-width: 720px;
-      background: #ffffff;
-      border-radius: 20px;
-      box-shadow: 0 18px 42px rgba(15, 23, 42, 0.12);
+      max-width: 820px;
+      background: var(--surface);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      border-radius: 24px;
+      box-shadow: var(--shadow-lg);
       overflow: hidden;
-      border: 1px solid rgba(22, 163, 74, 0.18);
+      border: 1px solid rgba(255, 255, 255, 0.75);
     }
+
     .header {
-      background: linear-gradient(135deg, #14532d 0%, #15803d 60%, #16a34a 100%);
+      position: relative;
       color: #ffffff;
-      padding: 28px 20px;
+      padding: clamp(22px, 4vw, 32px) clamp(16px, 4vw, 28px);
       text-align: center;
+      background:
+        radial-gradient(circle at top right, rgba(134, 239, 172, 0.24), transparent 45%),
+        linear-gradient(135deg, var(--ggp-deep) 0%, var(--ggp-dark) 52%, var(--ggp-accent) 100%);
+      overflow: hidden;
     }
+
+    .header::after {
+      content: '';
+      position: absolute;
+      inset: 0;
+      background: linear-gradient(180deg, rgba(255, 255, 255, 0.08) 0%, rgba(0, 0, 0, 0.14) 100%);
+      pointer-events: none;
+    }
+
+    .header-inner {
+      position: relative;
+      z-index: 1;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .brand-logo-wrap {
+      width: 72px;
+      height: 72px;
+      border-radius: 20px;
+      background: rgba(255, 255, 255, 0.96);
+      border: 2px solid rgba(255, 255, 255, 0.75);
+      box-shadow: 0 10px 24px rgba(0, 0, 0, 0.22);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      overflow: hidden;
+      margin-bottom: 4px;
+    }
+
+    .brand-logo-img {
+      width: 100%;
+      height: 100%;
+      object-fit: contain;
+      padding: 6px;
+      display: none;
+    }
+
+    .brand-logo-img.loaded {
+      display: block;
+    }
+
+    .brand-logo-fallback {
+      font-size: 32px;
+      line-height: 1;
+    }
+
+    .brand-logo-fallback.hidden-icon {
+      display: none;
+    }
+
     .badge-dept {
       display: inline-block;
-      background: rgba(255,255,255,0.18);
-      border: 1px solid rgba(255,255,255,0.3);
-      padding: 4px 12px;
+      background: rgba(255, 255, 255, 0.16);
+      border: 1px solid rgba(255, 255, 255, 0.32);
+      padding: 4px 14px;
       border-radius: 999px;
       font-size: 11px;
-      font-weight: 600;
-      margin-bottom: 8px;
+      font-weight: 700;
+      letter-spacing: 0.5px;
     }
-    .header h1 { font-size: 20px; margin-bottom: 4px; }
-    .header p { font-size: 13px; opacity: 0.92; }
+
+    .header h1 {
+      font-size: clamp(19px, 3.2vw, 24px);
+      font-weight: 800;
+      letter-spacing: 0.2px;
+    }
+
+    .header p {
+      font-size: clamp(12.5px, 2vw, 13.5px);
+      opacity: 0.94;
+      max-width: 540px;
+    }
+
     .status-bar {
-      padding: 12px 18px;
+      padding: 12px 20px;
       font-size: 13px;
       font-weight: 600;
       display: flex;
@@ -60,291 +183,533 @@
     .status-online { background: #ecfdf5; color: #065f46; }
     .status-offline { background: #fef3c7; color: #92400e; }
     .status-syncing { background: #eff6ff; color: #1e40af; }
-    .body-content { padding: 24px 20px; }
+
+    #queueBadge {
+      background: rgba(15, 23, 42, 0.06);
+      padding: 4px 10px;
+      border-radius: 999px;
+      font-size: 12px;
+      font-weight: 700;
+    }
+
+    .body-content {
+      padding: clamp(18px, 3.5vw, 26px) clamp(16px, 3.5vw, 24px);
+    }
+
     .grid-menu {
       display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+      grid-template-columns: repeat(auto-fit, minmax(225px, 1fr));
       gap: 16px;
     }
+
     .menu-card {
-      display: block;
+      position: relative;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
       text-decoration: none;
       color: inherit;
-      border: 2px solid #e2e8f0;
-      border-radius: 16px;
-      padding: 22px 18px;
+      border: 1.5px solid #e2e8f0;
+      border-radius: 18px;
+      padding: 22px 16px 20px;
       text-align: center;
-      background: #ffffff;
-      transition: all 0.2s ease;
+      background: var(--surface-card);
+      box-shadow: var(--shadow-card);
+      transition: transform 0.2s ease, border-color 0.2s ease, box-shadow 0.2s ease, background 0.2s ease;
     }
-    .menu-card:hover, .menu-card:active {
-      border-color: #16a34a;
+
+    .menu-card::before {
+      content: '';
+      position: absolute;
+      top: 0;
+      left: 16px;
+      right: 16px;
+      height: 3px;
+      border-radius: 0 0 999px 999px;
+      opacity: 0.75;
+      transition: opacity 0.2s ease;
+    }
+
+    .card-distribusi::before { background: linear-gradient(90deg, #16a34a, #4ade80); }
+    .card-destructive::before { background: linear-gradient(90deg, #d97706, #fbbf24); }
+    .card-bonggol::before { background: linear-gradient(90deg, #65a30d, #a3e635); }
+
+    .menu-card:hover {
+      border-color: var(--ggp-accent);
       background: #f0fdf4;
-      transform: translateY(-2px);
+      transform: translateY(-4px);
+      box-shadow: 0 16px 32px rgba(21, 128, 61, 0.14);
     }
+
+    .menu-card:active {
+      transform: translateY(-1px) scale(0.99);
+    }
+
     .icon-box {
-      width: 56px;
-      height: 56px;
-      border-radius: 14px;
-      margin: 0 auto 12px;
+      width: 66px;
+      height: 66px;
+      border-radius: 18px;
+      margin: 0 auto 14px;
       display: flex;
       align-items: center;
       justify-content: center;
-      font-size: 26px;
-      font-weight: bold;
+      overflow: hidden;
+      position: relative;
+      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.7), 0 6px 14px rgba(15, 23, 42, 0.08);
     }
-    .icon-green { background: #dcfce7; color: #15803d; }
-    .icon-amber { background: #fef3c7; color: #b45309; }
-    .icon-lime { background: #ecfccb; color: #3f6212; }
-    .menu-card h2 { font-size: 16px; margin-bottom: 6px; color: #0f172a; }
-    .menu-card p { font-size: 13px; color: #475569; line-height: 1.45; }
+
+    .icon-green {
+      background: linear-gradient(135deg, #dcfce7 0%, #bbf7d0 100%);
+      color: #15803d;
+      border: 1px solid #86efac;
+    }
+
+    .icon-amber {
+      background: linear-gradient(135deg, #fef3c7 0%, #fde68a 100%);
+      color: #b45309;
+      border: 1px solid #fcd34d;
+    }
+
+    .icon-lime {
+      background: linear-gradient(135deg, #ecfccb 0%, #d9f99d 100%);
+      color: #3f6212;
+      border: 1px solid #bef264;
+    }
+
+    .menu-icon-img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: none;
+    }
+
+    .menu-icon-img.loaded {
+      display: block;
+    }
+
+    .menu-icon-fallback {
+      font-size: 28px;
+      line-height: 1;
+      font-weight: 700;
+    }
+
+    .menu-icon-fallback.hidden-icon {
+      display: none;
+    }
+
+    .menu-card h2 {
+      font-size: 15.5px;
+      font-weight: 700;
+      margin-bottom: 6px;
+      color: var(--text-main);
+    }
+
+    .menu-card p {
+      font-size: 12.5px;
+      color: var(--text-muted);
+      line-height: 1.5;
+    }
+
     .draft-tag {
       display: inline-block;
-      margin-top: 10px;
-      padding: 3px 10px;
+      margin-top: 12px;
+      padding: 4px 11px;
       border-radius: 999px;
       font-size: 11px;
       font-weight: 700;
       background: #fef08a;
       color: #854d0e;
+      border: 1px solid #facc15;
     }
+
     .hidden { display: none !important; }
+
     .queue-box {
       margin-top: 20px;
       padding: 14px 16px;
-      border-radius: 12px;
+      border-radius: 14px;
       background: #f8fafc;
       border: 1px solid #cbd5e1;
       font-size: 13px;
     }
+
     .queue-header {
       display: flex;
       justify-content: space-between;
       align-items: center;
+      gap: 10px;
       margin-bottom: 8px;
       font-weight: 700;
     }
+
     .btn-sync {
-      background: #15803d;
+      background: var(--ggp-primary);
       color: #fff;
       border: none;
-      padding: 6px 14px;
+      padding: 7px 15px;
       border-radius: 999px;
       font-size: 12px;
       font-weight: 700;
       cursor: pointer;
+      transition: background 0.15s ease, transform 0.15s ease;
     }
+
+    .btn-sync:hover:not(:disabled) {
+      background: var(--ggp-dark);
+      transform: translateY(-1px);
+    }
+
     .btn-sync:disabled { opacity: 0.5; cursor: not-allowed; }
+
     .queue-item {
-      padding: 6px 0;
+      padding: 7px 0;
       border-top: 1px dashed #cbd5e1;
       display: flex;
       justify-content: space-between;
+      align-items: center;
+      gap: 10px;
       font-size: 12px;
       color: #334155;
     }
+
     .footer-note {
-      margin-top: 16px;
+      margin-top: 18px;
       text-align: center;
       font-size: 11.5px;
       color: #64748b;
+      line-height: 1.5;
+    }
+
+    @media (max-width: 600px) {
+      .status-bar {
+        padding: 10px 14px;
+        font-size: 12px;
+      }
+      .menu-card {
+        padding: 18px 14px;
+      }
+      .queue-item {
+        flex-direction: column;
+        align-items: flex-start;
+        gap: 2px;
+      }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      .menu-card, .btn-sync { transition: none; }
+      .menu-card:hover { transform: none; }
     }
   </style>
 </head>
 <body>
 
-<div class="container">
-  <div class="header">
-    <div class="badge-dept">RESEARCH AND DEVELOPMENT DEPARTMENT</div>
-    <h1>PT. GREAT GIANT PINEAPPLE</h1>
-    <p>Aplikasi Input Lapangan Mandor (Mode Offline & Auto-Sync)</p>
-  </div>
+  <!-- Lapisan background foto (otomatis terpasang jika file bg-kebun.jpg / bg-kebun.png tersedia) -->
+  <div id="bgPhotoLayer" class="bg-photo-layer" aria-hidden="true"></div>
+  <div class="bg-pattern-layer" aria-hidden="true"></div>
 
-  <div id="netStatusBar" class="status-bar status-online">
-    <span id="netStatusText">Sinyal Online — Siap mengirim data</span>
-    <span id="queueBadge">Antrean: 0</span>
-  </div>
-
-  <div class="body-content">
-    <div class="grid-menu">
-      <a href="distribusi.html" class="menu-card">
-        <div class="icon-box icon-green">📋</div>
-        <h2>Form Distribusi Buah MD2</h2>
-        <p>Input pengamatan distribusi buah MD2 (Doc. F/RD/20). Otomatis simpan draft saat mengetik.</p>
-        <span id="tagDraftDist" class="draft-tag hidden">Ada Draft Belum Dikirim</span>
-      </a>
-
-      <a href="destructive.html" class="menu-card">
-        <div class="icon-box icon-amber">🌱</div>
-        <h2>Destructive Generative (Panen)</h2>
-        <p>Input pengamatan destructive saat panen (Doc. F/RD/09). Otomatis simpan draft saat mengetik.</p>
-        <span id="tagDraftDest" class="draft-tag hidden">Ada Draft Belum Dikirim</span>
-      </a>
-      <a href="potensi-bonggol.html" class="menu-card">
-        <div class="icon-box icon-lime">🍍</div>
-        <h2>Form Potensi Bonggol Nanas</h2>
-        <p>Input potensi bonggol &amp; bross per plot. Otomatis simpan draft saat mengetik.</p>
-        <span id="tagDraftBonggol" class="draft-tag hidden">Ada Draft Belum Dikirim</span>
-      </a>
-    </div>
-
-    <div id="queueSection" class="queue-box hidden">
-      <div class="queue-header">
-        <span>Data Menunggu Sinyal (<span id="queueCountText">0</span>)</span>
-        <button id="btnManualSync" class="btn-sync" onclick="syncQueueNow()">Kirim Sekarang</button>
+  <div class="container">
+    <div class="header">
+      <div class="header-inner">
+        <div class="brand-logo-wrap">
+          <img
+            id="brandLogoImg"
+            class="brand-logo-img"
+            alt="Logo PT. Great Giant Pineapple"
+            onload="this.classList.add('loaded'); document.getElementById('brandLogoFallback').classList.add('hidden-icon');"
+            onerror="handleAssetFallback(this, ['logo.jpg', 'logo.png', 'icon-192.png'], () => { this.classList.remove('loaded'); document.getElementById('brandLogoFallback').classList.remove('hidden-icon'); });">
+          <span id="brandLogoFallback" class="brand-logo-fallback">🍍</span>
+        </div>
+        <div class="badge-dept">RESEARCH AND DEVELOPMENT DEPARTMENT</div>
+        <h1>PT. GREAT GIANT PINEAPPLE</h1>
+        <p>Aplikasi Input Lapangan Mandor (Mode Offline &amp; Auto-Sync)</p>
       </div>
-      <div id="queueList"></div>
     </div>
 
-    <div class="footer-note">
-      Buka aplikasi ini 1x saat ada sinyal. Setelah itu dapat dibuka 100% tanpa sinyal di kebun.
+    <div id="netStatusBar" class="status-bar status-online">
+      <span id="netStatusText">Sinyal Online — Siap mengirim data</span>
+      <span id="queueBadge">Antrean: 0</span>
+    </div>
+
+    <div class="body-content">
+      <div class="grid-menu">
+        <a href="distribusi.html" class="menu-card card-distribusi">
+          <div class="icon-box icon-green">
+            <img
+              class="menu-icon-img"
+              alt="Ikon Form Distribusi Buah MD2"
+              onload="this.classList.add('loaded'); this.nextElementSibling.classList.add('hidden-icon');"
+              onerror="handleAssetFallback(this, ['menu-distribusi.png', 'menu-distribusi.jpg'], () => { this.classList.remove('loaded'); this.nextElementSibling.classList.remove('hidden-icon'); });">
+            <span class="menu-icon-fallback">📋</span>
+          </div>
+          <h2>Form Distribusi Buah MD2</h2>
+          <p>Input pengamatan distribusi buah MD2 (Doc. F/RD/20). Otomatis simpan draft saat mengetik.</p>
+          <span id="tagDraftDist" class="draft-tag hidden">Ada Draft Belum Dikirim</span>
+        </a>
+
+        <a href="destructive.html" class="menu-card card-destructive">
+          <div class="icon-box icon-amber">
+            <img
+              class="menu-icon-img"
+              alt="Ikon Destructive Generative"
+              onload="this.classList.add('loaded'); this.nextElementSibling.classList.add('hidden-icon');"
+              onerror="handleAssetFallback(this, ['menu-destructive.png', 'menu-destructive.jpg'], () => { this.classList.remove('loaded'); this.nextElementSibling.classList.remove('hidden-icon'); });">
+            <span class="menu-icon-fallback">🌱</span>
+          </div>
+          <h2>Destructive Generative (Panen)</h2>
+          <p>Input pengamatan destructive saat panen (Doc. F/RD/09). Otomatis simpan draft saat mengetik.</p>
+          <span id="tagDraftDest" class="draft-tag hidden">Ada Draft Belum Dikirim</span>
+        </a>
+
+        <a href="potensi-bonggol.html" class="menu-card card-bonggol">
+          <div class="icon-box icon-lime">
+            <img
+              class="menu-icon-img"
+              alt="Ikon Form Potensi Bonggol Nanas"
+              onload="this.classList.add('loaded'); this.nextElementSibling.classList.add('hidden-icon');"
+              onerror="handleAssetFallback(this, ['menu-bonggol.png', 'menu-bonggol.jpg'], () => { this.classList.remove('loaded'); this.nextElementSibling.classList.remove('hidden-icon'); });">
+            <span class="menu-icon-fallback">🍍</span>
+          </div>
+          <h2>Form Potensi Bonggol Nanas</h2>
+          <p>Input potensi bonggol &amp; bross per plot. Otomatis simpan draft saat mengetik.</p>
+          <span id="tagDraftBonggol" class="draft-tag hidden">Ada Draft Belum Dikirim</span>
+        </a>
+      </div>
+
+      <div id="queueSection" class="queue-box hidden">
+        <div class="queue-header">
+          <span>Data Menunggu Sinyal (<span id="queueCountText">0</span>)</span>
+          <button id="btnManualSync" class="btn-sync" onclick="syncQueueNow()">Kirim Sekarang</button>
+        </div>
+        <div id="queueList"></div>
+      </div>
+
+      <div class="footer-note">
+        Buka aplikasi ini 1x saat ada sinyal. Setelah itu dapat dibuka 100% tanpa sinyal di kebun.
+      </div>
     </div>
   </div>
-</div>
 
-<script>
-  // =========================================================================
-  // GANTI URL DI BAWAH INI DENGAN URL WEB APP GOOGLE APPS SCRIPT (/exec) ANDA
-  // =========================================================================
-  const GAS_WEB_APP_URL = 'https://script.google.com/macros/s/AKfycbzRKIXvjNCzxPk0aFPptT7S4Y6a5Xh_1d8elkgcePMq4GTczkBT_qWryvrmavGe9Uq2/exec';
+  <script>
+    // =========================================================================
+    // GANTI URL DI BAWAH INI DENGAN URL WEB APP GOOGLE APPS SCRIPT (/exec) ANDA
+    // =========================================================================
+    const GAS_WEB_APP_URL = 'https://script.google.com/macros/s/AKfycbzRKIXvjNCzxPk0aFPptT7S4Y6a5Xh_1d8elkgcePMq4GTczkBT_qWryvrmavGe9Uq2/exec';
 
-  const QUEUE_KEY = 'ggp_md2_antrean_json_v1';
-  const DRAFT_DIST_KEY = 'ggp_md2_draft_distribusi_v1';
-  const DRAFT_DEST_KEY = 'ggp_md2_draft_destructive_v1';
-  const DRAFT_BONGGOL_KEY = 'ggp_md2_draft_potensi_bonggol_v1';
-  let isSyncing = false;
+    const QUEUE_KEY = 'ggp_md2_antrean_json_v1';
+    const DRAFT_DIST_KEY = 'ggp_md2_draft_distribusi_v1';
+    const DRAFT_DEST_KEY = 'ggp_md2_draft_destructive_v1';
+    const DRAFT_BONGGOL_KEY = 'ggp_md2_draft_potensi_bonggol_v1';
+    let isSyncing = false;
 
-  if ('serviceWorker' in navigator) {
-    window.addEventListener('load', () => {
-      navigator.serviceWorker.register('./service-worker.js').catch(() => {});
-    });
-  }
-
-  function getQueue() {
-    try {
-      return JSON.parse(localStorage.getItem(QUEUE_KEY) || '[]');
-    } catch (e) {
-      return [];
-    }
-  }
-
-  function saveQueue(list) {
-    localStorage.setItem(QUEUE_KEY, JSON.stringify(list));
-  }
-
-  function checkDraftBadges() {
-    const d1 = localStorage.getItem(DRAFT_DIST_KEY);
-    const d2 = localStorage.getItem(DRAFT_DEST_KEY);
-    const d3 = localStorage.getItem(DRAFT_BONGGOL_KEY);
-    document.getElementById('tagDraftDist').classList.toggle('hidden', !d1);
-    document.getElementById('tagDraftDest').classList.toggle('hidden', !d2);
-    document.getElementById('tagDraftBonggol').classList.toggle('hidden', !d3);
-  }
-
-  function renderStatusAndQueue() {
-    const queue = getQueue();
-    const bar = document.getElementById('netStatusBar');
-    const txt = document.getElementById('netStatusText');
-    const badge = document.getElementById('queueBadge');
-    const sec = document.getElementById('queueSection');
-    const listEl = document.getElementById('queueList');
-
-    badge.textContent = 'Antrean: ' + queue.length;
-    document.getElementById('queueCountText').textContent = queue.length;
-
-    if (isSyncing) {
-      bar.className = 'status-bar status-syncing';
-      txt.textContent = 'Sedang mengirim data antrean ke server...';
-    } else if (!navigator.onLine) {
-      bar.className = 'status-bar status-offline';
-      txt.textContent = queue.length > 0
-        ? 'Tidak ada sinyal — Menunggu sinyal untuk mengirim ' + queue.length + ' data'
-        : 'Mode Offline — Input tetap aman tersimpan di HP';
-    } else {
-      bar.className = 'status-bar status-online';
-      txt.textContent = queue.length > 0
-        ? 'Sinyal tersedia — Bersiap mengirim ' + queue.length + ' data...'
-        : 'Sinyal Online — Semua data sudah terkirim';
-    }
-
-    if (queue.length === 0) {
-      sec.classList.add('hidden');
-      listEl.innerHTML = '';
-    } else {
-      sec.classList.remove('hidden');
-      listEl.innerHTML = queue.map((item, idx) => {
-        const label = item.formType === 'destructive'
-          ? 'Destructive Panen'
-          : (item.formType === 'potensi_bonggol' ? 'Potensi Bonggol' : 'Distribusi MD2');
-        const lok = (item.payload && item.payload.lokasi) || '-';
-        const tgl = (item.payload && item.payload.tglPengamatan) || '-';
-        return `<div class="queue-item">
-          <span><strong>${idx + 1}. ${label}</strong> — Lokasi: ${lok} (${tgl})</span>
-          <span>Menunggu sinyal</span>
-        </div>`;
-      }).join('');
-    }
-  }
-
-  async function syncQueueNow() {
-    if (isSyncing || !navigator.onLine) return;
-    let queue = getQueue();
-    if (queue.length === 0) return;
-
-    isSyncing = true;
-    renderStatusAndQueue();
-
-    while (queue.length > 0 && navigator.onLine) {
-      const currentItem = queue[0];
-      try {
-        const response = await fetch(GAS_WEB_APP_URL, {
-          method: 'POST',
-          headers: { 'Content-Type': 'text/plain;charset=utf-8' },
-          body: JSON.stringify({
-            formType: currentItem.formType,
-            payload: currentItem.payload
-          })
-        });
-        const resJson = await response.json();
-        if (resJson && resJson.success) {
-          // Hapus item pertama dari JSON antrean setelah sukses masuk ke Google Sheets
-          queue.shift();
-          saveQueue(queue);
-          renderStatusAndQueue();
-        } else {
-          break;
-        }
-      } catch (err) {
-        break;
+    // Mencoba daftar kandidat nama file gambar (.png / .jpg) secara berurutan
+    function handleAssetFallback(imgEl, candidates, onExhausted) {
+      if (!imgEl || !Array.isArray(candidates)) return;
+      const currentIdx = Number(imgEl.dataset.fbIdx || 0);
+      if (currentIdx < candidates.length) {
+        const nextSrc = candidates[currentIdx];
+        imgEl.dataset.fbIdx = String(currentIdx + 1);
+        imgEl.src = nextSrc;
+      } else if (typeof onExhausted === 'function') {
+        onExhausted();
       }
     }
 
-    isSyncing = false;
-    renderStatusAndQueue();
-  }
+    // Memasang background gambar jika tersedia di folder (tanpa merusak tampilan bila tidak ada)
+    function initBackgroundPhoto() {
+      const layer = document.getElementById('bgPhotoLayer');
+      if (!layer) return;
+      const bgCandidates = ['bg-kebun.jpg', 'bg-kebun.png', 'background.jpg', 'background.png'];
 
-  window.addEventListener('online', () => {
-    renderStatusAndQueue();
-    syncQueueNow();
-  });
-  window.addEventListener('offline', renderStatusAndQueue);
-  document.addEventListener('visibilitychange', () => {
-    if (!document.hidden) {
-      checkDraftBadges();
+      const tryNext = (idx) => {
+        if (idx >= bgCandidates.length) return;
+        const probe = new Image();
+        probe.onload = () => {
+          layer.style.backgroundImage = `url("${bgCandidates[idx]}")`;
+        };
+        probe.onerror = () => tryNext(idx + 1);
+        probe.src = bgCandidates[idx];
+      };
+
+      tryNext(0);
+    }
+
+    // Memulai pemuatan logo & ikon menu
+    function initVisualAssets() {
+      initBackgroundPhoto();
+
+      const logoImg = document.getElementById('brandLogoImg');
+      if (logoImg && !logoImg.getAttribute('src')) {
+        handleAssetFallback(logoImg, ['logo.png', 'logo.jpg', 'icon-192.png'], () => {
+          logoImg.classList.remove('loaded');
+          document.getElementById('brandLogoFallback')?.classList.remove('hidden-icon');
+        });
+      }
+
+      const menuConfigs = [
+        { selector: '.card-distribusi .menu-icon-img', files: ['menu-distribusi.png', 'menu-distribusi.jpg'] },
+        { selector: '.card-destructive .menu-icon-img', files: ['menu-destructive.png', 'menu-destructive.jpg'] },
+        { selector: '.card-bonggol .menu-icon-img', files: ['menu-bonggol.png', 'menu-bonggol.jpg'] }
+      ];
+
+      menuConfigs.forEach(cfg => {
+        const img = document.querySelector(cfg.selector);
+        if (img && !img.getAttribute('src')) {
+          handleAssetFallback(img, cfg.files, () => {
+            img.classList.remove('loaded');
+            img.nextElementSibling?.classList.remove('hidden-icon');
+          });
+        }
+      });
+    }
+
+    if ('serviceWorker' in navigator) {
+      window.addEventListener('load', () => {
+        navigator.serviceWorker.register('./service-worker.js').catch(() => {});
+      });
+    }
+
+    function getQueue() {
+      try {
+        return JSON.parse(localStorage.getItem(QUEUE_KEY) || '[]');
+      } catch (e) {
+        return [];
+      }
+    }
+
+    function saveQueue(list) {
+      localStorage.setItem(QUEUE_KEY, JSON.stringify(list));
+    }
+
+    function checkDraftBadges() {
+      const d1 = localStorage.getItem(DRAFT_DIST_KEY);
+      const d2 = localStorage.getItem(DRAFT_DEST_KEY);
+      const d3 = localStorage.getItem(DRAFT_BONGGOL_KEY);
+      document.getElementById('tagDraftDist').classList.toggle('hidden', !d1);
+      document.getElementById('tagDraftDest').classList.toggle('hidden', !d2);
+      document.getElementById('tagDraftBonggol').classList.toggle('hidden', !d3);
+    }
+
+    function renderStatusAndQueue() {
+      const queue = getQueue();
+      const bar = document.getElementById('netStatusBar');
+      const txt = document.getElementById('netStatusText');
+      const badge = document.getElementById('queueBadge');
+      const sec = document.getElementById('queueSection');
+      const listEl = document.getElementById('queueList');
+
+      badge.textContent = 'Antrean: ' + queue.length;
+      document.getElementById('queueCountText').textContent = queue.length;
+
+      if (isSyncing) {
+        bar.className = 'status-bar status-syncing';
+        txt.textContent = 'Sedang mengirim data antrean ke server...';
+      } else if (!navigator.onLine) {
+        bar.className = 'status-bar status-offline';
+        txt.textContent = queue.length > 0
+          ? 'Tidak ada sinyal — Menunggu sinyal untuk mengirim ' + queue.length + ' data'
+          : 'Mode Offline — Input tetap aman tersimpan di HP';
+      } else {
+        bar.className = 'status-bar status-online';
+        txt.textContent = queue.length > 0
+          ? 'Sinyal tersedia — Bersiap mengirim ' + queue.length + ' data...'
+          : 'Sinyal Online — Semua data sudah terkirim';
+      }
+
+      if (queue.length === 0) {
+        sec.classList.add('hidden');
+        listEl.innerHTML = '';
+      } else {
+        sec.classList.remove('hidden');
+        listEl.innerHTML = queue.map((item, idx) => {
+          const label = item.formType === 'destructive'
+            ? 'Destructive Panen'
+            : (item.formType === 'potensi_bonggol' ? 'Potensi Bonggol' : 'Distribusi MD2');
+          const lok = (item.payload && item.payload.lokasi) || '-';
+          const tgl = (item.payload && item.payload.tglPengamatan) || '-';
+          return `<div class="queue-item">
+            <span><strong>${idx + 1}. ${label}</strong> — Lokasi: ${lok} (${tgl})</span>
+            <span>Menunggu sinyal</span>
+          </div>`;
+        }).join('');
+      }
+    }
+
+    async function syncQueueNow() {
+      if (isSyncing || !navigator.onLine) return;
+      let queue = getQueue();
+      if (queue.length === 0) return;
+
+      isSyncing = true;
+      renderStatusAndQueue();
+
+      while (queue.length > 0 && navigator.onLine) {
+        const currentItem = queue[0];
+        try {
+          const response = await fetch(GAS_WEB_APP_URL, {
+            method: 'POST',
+            redirect: 'follow',
+            headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+            body: JSON.stringify({
+              formType: currentItem.formType,
+              payload: currentItem.payload
+            })
+          });
+          const rawText = await response.text();
+          let resJson = null;
+          try {
+            resJson = JSON.parse(rawText);
+          } catch (parseErr) {
+            console.error('Respons GAS bukan JSON valid:', rawText);
+            const txt = document.getElementById('netStatusText');
+            if (txt) txt.textContent = 'Gagal kirim: Respons server bukan JSON (cek izin/deploy Web App GAS)';
+            break;
+          }
+
+          if (resJson && resJson.success) {
+            queue.shift();
+            saveQueue(queue);
+            renderStatusAndQueue();
+          } else {
+            console.error('GAS menolak data:', resJson);
+            const txt = document.getElementById('netStatusText');
+            if (txt) txt.textContent = 'Gagal kirim: ' + ((resJson && resJson.message) || 'Server mengembalikan success=false');
+            break;
+          }
+        } catch (err) {
+          console.error('Fetch ke GAS gagal:', err);
+          const txt = document.getElementById('netStatusText');
+          if (txt) txt.textContent = 'Gagal terhubung ke server (cek URL / koneksi / CORS)';
+          break;
+        }
+      }
+
+      isSyncing = false;
+      renderStatusAndQueue();
+    }
+
+    window.addEventListener('online', () => {
       renderStatusAndQueue();
       syncQueueNow();
-    }
-  });
+    });
+    window.addEventListener('offline', renderStatusAndQueue);
+    document.addEventListener('visibilitychange', () => {
+      if (!document.hidden) {
+        checkDraftBadges();
+        renderStatusAndQueue();
+        syncQueueNow();
+      }
+    });
 
-  setInterval(() => {
-    if (navigator.onLine && getQueue().length > 0 && !isSyncing) {
-      syncQueueNow();
-    }
-  }, 15000);
+    setInterval(() => {
+      if (navigator.onLine && getQueue().length > 0 && !isSyncing) {
+        syncQueueNow();
+      }
+    }, 15000);
 
-  checkDraftBadges();
-  renderStatusAndQueue();
-  syncQueueNow();
-</script>
+    initVisualAssets();
+    checkDraftBadges();
+    renderStatusAndQueue();
+    syncQueueNow();
+  </script>
 </body>
 </html>
