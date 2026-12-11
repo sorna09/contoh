@@ -588,12 +588,13 @@
 <script>
   const GAS_WEB_APP_URL = 'https://script.google.com/macros/s/AKfycbzRKIXvjNCzxPk0aFPptT7S4Y6a5Xh_1d8elkgcePMq4GTczkBT_qWryvrmavGe9Uq2/exec';
 
-  const DRAFT_KEY = 'ggp_md2_draft_potensi_bonggol_v5';
-  const OLD_DRAFT_KEYS = [
-    'ggp_md2_draft_potensi_bonggol_v1',
-    'ggp_md2_draft_potensi_bonggol_v2',
+  const DRAFT_KEY = 'ggp_md2_draft_potensi_bonggol_v6';
+  const LEGACY_DRAFT_KEYS = [
+    'ggp_md2_draft_potensi_bonggol_v5',
+    'ggp_md2_draft_potensi_bonggol_v4',
     'ggp_md2_draft_potensi_bonggol_v3',
-    'ggp_md2_draft_potensi_bonggol_v4'
+    'ggp_md2_draft_potensi_bonggol_v2',
+    'ggp_md2_draft_potensi_bonggol_v1'
   ];
   const QUEUE_KEY = 'ggp_md2_antrean_json_v1';
   const SUB_ROWS_COUNT = 7;
@@ -601,9 +602,8 @@
   let samplePlotSeq = 0;
   let rekapPlotSeq = 0;
   let isSyncing = false;
+  let isRestoringDraft = false;
   let saveTimer = null;
-
-  OLD_DRAFT_KEYS.forEach(k => localStorage.removeItem(k));
 
   if ('serviceWorker' in navigator) {
     window.addEventListener('load', () => {
@@ -693,7 +693,7 @@
         rNoInp.value = noPlotS;
       }
       const noPlotR = (rNoInp?.value || '').trim();
-      const b12 = noPlotS || noPlotR; // Acuan IF(B12="";"";...)
+      const b12 = noPlotS || noPlotR;
 
       let eTotSampleInduk = NaN;
       let fJmlIndukGt15 = NaN;
@@ -916,7 +916,10 @@
       </td>
     `;
     sampleBody.appendChild(trS);
-    recalcAllPlots();
+    if (!isRestoringDraft) {
+      recalcAllPlots();
+      scheduleSaveDraft();
+    }
   }
 
   function addRekapPlot(preset) {
@@ -942,7 +945,10 @@
       <td><input type="text" class="bons-cell-inp wide bons-cell-auto" data-field="potBrossTonHaTotal" value="${escAttr(r.potBrossTonHaTotal || '')}" readonly tabindex="-1"></td>
     `;
     rekapBody.appendChild(trR);
-    recalcAllPlots();
+    if (!isRestoringDraft) {
+      recalcAllPlots();
+      scheduleSaveDraft();
+    }
   }
 
   function removeSamplePlot(pid) {
@@ -1085,12 +1091,8 @@
     );
   }
 
-  function scheduleSaveDraft() {
-    clearTimeout(saveTimer);
-    saveTimer = setTimeout(saveDraftNow, 250);
-  }
-
   function saveDraftNow() {
+    if (isRestoringDraft) return;
     const snap = buildDraftSnapshot();
     if (hasAnyDraftContent(snap)) {
       localStorage.setItem(DRAFT_KEY, JSON.stringify(snap));
@@ -1105,8 +1107,38 @@
     }
   }
 
-  function initBonggolForm() {
+  function scheduleSaveDraft() {
     clearTimeout(saveTimer);
+    saveDraftNow();
+    saveTimer = setTimeout(saveDraftNow, 250);
+  }
+
+  function readSavedDraft() {
+    const keys = [DRAFT_KEY, ...LEGACY_DRAFT_KEYS];
+    for (const k of keys) {
+      const raw = localStorage.getItem(k);
+      if (!raw) continue;
+      try {
+        const parsed = JSON.parse(raw);
+        if (hasAnyDraftContent(parsed)) {
+          if (k !== DRAFT_KEY) {
+            localStorage.setItem(DRAFT_KEY, JSON.stringify(parsed));
+          }
+          return parsed;
+        }
+      } catch (e) {}
+    }
+    return null;
+  }
+
+  function clearAllDrafts() {
+    clearTimeout(saveTimer);
+    [DRAFT_KEY, ...LEGACY_DRAFT_KEYS].forEach(k => localStorage.removeItem(k));
+    document.getElementById('draftSavedTime').textContent = '';
+  }
+
+  function initBonggolForm() {
+    isRestoringDraft = true;
     document.getElementById('bgHariTgl').value = getTodayHariTanggalIndo();
     document.getElementById('bgNamaPengamat').value = '';
     document.getElementById('bgLokasi').value = '';
@@ -1116,40 +1148,32 @@
     samplePlotSeq = 0;
     rekapPlotSeq = 0;
 
-    const savedRaw = localStorage.getItem(DRAFT_KEY);
-    if (savedRaw) {
-      try {
-        const draft = JSON.parse(savedRaw);
-        if (hasAnyDraftContent(draft)) {
-          document.getElementById('bgNamaPengamat').value = draft.pengamat || '';
-          document.getElementById('bgLokasi').value = draft.lokasi || '';
+    const draft = readSavedDraft();
+    if (draft) {
+      document.getElementById('bgNamaPengamat').value = draft.pengamat || '';
+      document.getElementById('bgLokasi').value = draft.lokasi || '';
 
-          const sList = Array.isArray(draft.samplePlots) && draft.samplePlots.length > 0 ? draft.samplePlots : [{}];
-          const rList = Array.isArray(draft.rekapPlots) && draft.rekapPlots.length > 0 ? draft.rekapPlots : [{}];
+      const sList = Array.isArray(draft.samplePlots) && draft.samplePlots.length > 0 ? draft.samplePlots : [{}];
+      const rList = Array.isArray(draft.rekapPlots) && draft.rekapPlots.length > 0 ? draft.rekapPlots : [{}];
 
-          sList.forEach(item => addSamplePlot(item));
-          rList.forEach(item => addRekapPlot(item));
-          recalcAllPlots();
-          document.getElementById('draftSavedTime').textContent = 'Draft sebelumnya dipulihkan';
-          return;
-        }
-        localStorage.removeItem(DRAFT_KEY);
-      } catch (e) {
-        localStorage.removeItem(DRAFT_KEY);
-      }
+      sList.forEach(item => addSamplePlot(item));
+      rList.forEach(item => addRekapPlot(item));
+      isRestoringDraft = false;
+      recalcAllPlots();
+      saveDraftNow();
+      document.getElementById('draftSavedTime').textContent = 'Draft tersimpan & dipulihkan';
+      return;
     }
 
     addSamplePlot();
     addRekapPlot();
+    isRestoringDraft = false;
     recalcAllPlots();
   }
 
   function resetDraftForm() {
     if (!confirm('Hapus semua ketikan di formulir ini dan mulai dari kosong?')) return;
-    clearTimeout(saveTimer);
-    localStorage.removeItem(DRAFT_KEY);
-    OLD_DRAFT_KEYS.forEach(k => localStorage.removeItem(k));
-    document.getElementById('draftSavedTime').textContent = '';
+    clearAllDrafts();
     initBonggolForm();
   }
 
@@ -1290,10 +1314,7 @@
     });
     saveQueue(queue);
 
-    clearTimeout(saveTimer);
-    localStorage.removeItem(DRAFT_KEY);
-    OLD_DRAFT_KEYS.forEach(k => localStorage.removeItem(k));
-    document.getElementById('draftSavedTime').textContent = '';
+    clearAllDrafts();
     initBonggolForm();
     updateBanner();
 
@@ -1324,6 +1345,11 @@
 
   document.addEventListener('input', handleLiveTableInput);
   document.addEventListener('change', handleLiveTableInput);
+
+  window.addEventListener('DOMContentLoaded', () => {
+    initBonggolForm();
+    updateBanner();
+  });
 
   window.addEventListener('pageshow', () => {
     initBonggolForm();
