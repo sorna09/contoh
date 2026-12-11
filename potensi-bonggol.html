@@ -680,11 +680,26 @@
     return { sum, hasAny };
   }
 
+  function syncPlotNoToRekap(pid) {
+    const sRow = document.getElementById(pid);
+    if (!sRow) return;
+    const sRows = Array.from(document.querySelectorAll('#bonggolSampleBody tr'));
+    const idx = sRows.indexOf(sRow);
+    const rRows = Array.from(document.querySelectorAll('#bonggolRekapBody tr'));
+    if (idx >= 0 && rRows[idx]) {
+      const noPlotVal = (sRow.querySelector('[data-field="noPlot"]')?.value || '').trim();
+      const rPlotInp = rRows[idx].querySelector('[data-field="rekapNoPlot"]');
+      if (rPlotInp) {
+        rPlotInp.value = noPlotVal;
+      }
+    }
+  }
+
   function calcSampleRow(pid) {
     const sRow = document.getElementById(pid);
     if (!sRow) return;
 
-    // 1. Total Sample Tanaman Indukan = SUM(D12:D18) & Anakan = SUM(L12:L18)
+    // 1. Total Sample Tanaman Indukan = SUM 7 baris & Anakan = SUM 7 baris
     const indukTotRes = sumSub7Field(sRow, 'indukJmlSample');
     const indukTotEl = sRow.querySelector('[data-field="indukTotalSample"]');
     if (indukTotEl) {
@@ -715,7 +730,8 @@
     setRata2('anakGt15Jml', 'anakGt15Berat', 'anakGt15Rata2');
     setRata2('anakLe15Jml', 'anakLe15Berat', 'anakLe15Rata2');
 
-    // Sinkronkan ke baris Tabel 2 pada urutan plot yang sama
+    // Sinkronkan No. Plot & hitung ulang baris Tabel 2 pada urutan plot yang sama
+    syncPlotNoToRekap(pid);
     const sRows = Array.from(document.querySelectorAll('#bonggolSampleBody tr'));
     const pIdx = sRows.indexOf(sRow);
     const rRows = Array.from(document.querySelectorAll('#bonggolRekapBody tr'));
@@ -861,7 +877,7 @@
     trS.id = pid;
     trS.dataset.plotId = pid;
     trS.innerHTML = `
-      <td><input type="text" class="bons-cell-inp fw-bold" data-field="noPlot" value="${escAttr(p.noPlot || '')}"></td>
+      <td><input type="text" class="bons-cell-inp fw-bold" data-field="noPlot" value="${escAttr(p.noPlot || '')}" oninput="syncPlotNoToRekap('${pid}')"></td>
       <td style="padding:0;">${buildSub7Html('barisKe', p.barisKeList)}</td>
       <td style="padding:0;">${buildSub7Html('indukJmlSample', p.indukJmlSampleList)}</td>
       <td><input type="text" class="bons-cell-inp bons-cell-auto" data-field="indukTotalSample" value="${escAttr(p.indukTotalSample || '')}" readonly tabindex="-1"></td>
@@ -898,7 +914,7 @@
     trR.id = rid;
     trR.dataset.plotId = rid;
     trR.innerHTML = `
-      <td><input type="text" class="bons-cell-inp fw-bold" data-field="rekapNoPlot" value="${escAttr(r.rekapNoPlot || '')}"></td>
+      <td><input type="text" class="bons-cell-inp fw-bold bons-cell-auto" data-field="rekapNoPlot" value="${escAttr(r.rekapNoPlot || '')}" oninput="calcBonggolRekapAvg()"></td>
       <td><input type="text" inputmode="decimal" enterkeyhint="next" class="bons-cell-inp wide" data-field="luasPlotHa" value="${escAttr(r.luasPlotHa || '')}" oninput="calcBonggolRekapAvg()"></td>
       <td><input type="text" inputmode="decimal" enterkeyhint="next" class="bons-cell-inp wide" data-field="popIndukanHa" value="${escAttr(r.popIndukanHa || '')}" oninput="calcRekapRow('${rid}')"></td>
       <td><input type="text" inputmode="decimal" enterkeyhint="next" class="bons-cell-inp wide" data-field="popAnakanHa" value="${escAttr(r.popAnakanHa || '')}" oninput="calcRekapRow('${rid}')"></td>
@@ -912,6 +928,16 @@
       <td><input type="text" class="bons-cell-inp wide bons-cell-auto" data-field="potBrossTonTotal" value="${escAttr(r.potBrossTonTotal || '')}" readonly tabindex="-1"></td>
     `;
     rekapBody.appendChild(trR);
+
+    const rRowsNow = Array.from(document.querySelectorAll('#bonggolRekapBody tr'));
+    const rIdxNow = rRowsNow.indexOf(trR);
+    const sRowsNow = Array.from(document.querySelectorAll('#bonggolSampleBody tr'));
+    if (rIdxNow >= 0 && sRowsNow[rIdxNow] && !r.rekapNoPlot) {
+      const sPlotVal = (sRowsNow[rIdxNow].querySelector('[data-field="noPlot"]')?.value || '').trim();
+      const rPlotInp = trR.querySelector('[data-field="rekapNoPlot"]');
+      if (rPlotInp && sPlotVal) rPlotInp.value = sPlotVal;
+    }
+
     calcRekapRow(rid);
   }
 
