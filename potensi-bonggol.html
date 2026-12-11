@@ -3,6 +3,9 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
+  <meta http-equiv="Pragma" content="no-cache">
+  <meta http-equiv="Expires" content="0">
   <meta name="theme-color" content="#15803d">
   <title>Form Pengamatan Potensi Bonggol Nanas - PT. GGP</title>
   <link rel="manifest" href="manifest.json">
@@ -76,11 +79,6 @@
       background: transparent;
       color: #fff;
       border: 1px solid rgba(255, 255, 255, 0.5);
-    }
-    .btn-outline-amber-sm {
-      background: #fef3c7;
-      color: #78350f;
-      border: 1px solid #f59e0b;
     }
     .btn-danger-outline {
       background: #fff;
@@ -243,7 +241,7 @@
       font-size: 12px;
     }
     table.bons-table.rekap-table {
-      min-width: 1040px;
+      min-width: 980px;
     }
     table.bons-table th,
     table.bons-table td {
@@ -280,12 +278,12 @@
 
     .bons-cell-inp {
       width: 100%;
-      min-width: 54px;
+      min-width: 58px;
       border: 1px solid transparent;
       background: transparent;
       text-align: center;
       font-size: 12px;
-      padding: 2px 3px;
+      padding: 3px 4px;
       border-radius: 4px;
       outline: none;
     }
@@ -295,7 +293,7 @@
       font-size: 11px;
     }
     .bons-cell-inp.wide {
-      min-width: 76px;
+      min-width: 78px;
     }
     .bons-cell-inp:hover {
       border-color: #94a3b8;
@@ -324,6 +322,7 @@
       font-weight: 800;
       color: #0f172a;
       border-top: 2px solid #0f172a !important;
+      padding: 6px 4px;
     }
 
     .bons-btn-del {
@@ -394,7 +393,7 @@
         min-width: 1220px;
       }
       table.bons-table.rekap-table {
-        min-width: 880px;
+        min-width: 820px;
       }
     }
   </style>
@@ -484,6 +483,7 @@
     </tr>
   </table>
 
+  <!-- TABEL 1 -->
   <div class="bons-section-banner">
     <span>TABEL 1 — PENGAMATAN SAMPLE TANAMAN INDUKAN &amp; ANAKAN (7 BARIS / PLOT)</span>
     <span class="small fw-normal">Total Sample &amp; Rata2 Berat dihitung otomatis sesuai rumus Excel</span>
@@ -504,27 +504,27 @@
         </tr>
         <tr class="group-induk">
           <th rowspan="2" style="width: 74px;">Jumlah<br>Sample<br>Tanaman</th>
-          <th rowspan="2" style="width: 72px; color:#dc2626;">Total<br>Sample<br>Tanaman</th>
+          <th rowspan="2" style="width: 74px; color:#dc2626;">Total<br>Sample<br>Tanaman</th>
           <th colspan="3">Bonggol Terseset<br>Panjang &gt; 15 cm</th>
           <th colspan="3">Bonggol Terseset<br>Panjang &le; 15 cm</th>
           <th rowspan="2" style="width: 74px; background:#bae6fd;">Jumlah<br>Sample<br>Tanaman</th>
-          <th rowspan="2" style="width: 72px; background:#bae6fd; color:#dc2626;">Total<br>Sample<br>Tanaman</th>
+          <th rowspan="2" style="width: 74px; background:#bae6fd; color:#dc2626;">Total<br>Sample<br>Tanaman</th>
           <th colspan="3" style="background:#bae6fd;">Bonggol Terseset<br>Panjang &gt; 15 cm</th>
           <th colspan="3" style="background:#bae6fd;">Bonggol Terseset<br>Panjang &le; 15 cm</th>
         </tr>
         <tr class="group-induk">
           <th style="width: 62px;">Total<br>Jumlah<br>(Btg)</th>
           <th style="width: 66px;">Total<br>Berat<br>(Kg)</th>
-          <th style="width: 66px; color:#dc2626;">Rata2<br>Berat<br>(Kg)</th>
+          <th style="width: 76px; color:#dc2626;">Rata2<br>Berat<br>(Kg)</th>
           <th style="width: 62px;">Total<br>Jumlah<br>(Btg)</th>
           <th style="width: 66px;">Total<br>Berat<br>(Kg)</th>
-          <th style="width: 66px; color:#dc2626;">Rata2<br>Berat<br>(Kg)</th>
+          <th style="width: 76px; color:#dc2626;">Rata2<br>Berat<br>(Kg)</th>
           <th style="width: 62px; background:#bae6fd;">Total<br>Jumlah<br>(Btg)</th>
           <th style="width: 66px; background:#bae6fd;">Total<br>Berat<br>(Kg)</th>
-          <th style="width: 66px; background:#bae6fd; color:#dc2626;">Rata2<br>Berat<br>(Kg)</th>
+          <th style="width: 76px; background:#bae6fd; color:#dc2626;">Rata2<br>Berat<br>(Kg)</th>
           <th style="width: 62px; background:#bae6fd;">Total<br>Jumlah<br>(Btg)</th>
           <th style="width: 66px; background:#bae6fd;">Total<br>Berat<br>(Kg)</th>
-          <th style="width: 66px; background:#bae6fd; color:#dc2626;">Rata2<br>Berat<br>(Kg)</th>
+          <th style="width: 76px; background:#bae6fd; color:#dc2626;">Rata2<br>Berat<br>(Kg)</th>
         </tr>
       </thead>
       <tbody id="bonggolSampleBody"></tbody>
@@ -535,36 +535,36 @@
     <button type="button" class="btn btn-outline" onclick="addPlotPair()">+ Tambah Plot (Tabel 1 &amp; Tabel 2)</button>
   </div>
 
+  <!-- TABEL 2: PERSIS SEPERTI EXCEL (TANPA KOLOM NO. PLOT) -->
   <div class="bons-section-banner rekap-banner">
     <span>TABEL 2 — POPULASI/HA, POTENSI BONGGOL (TON/HA) &amp; POTENSI BROSS (TON/HA)</span>
-    <span class="small fw-normal">Terhubung otomatis dengan Tabel 1 sesuai rumus Excel</span>
+    <span class="small fw-normal">Input manual: Luas Plot (Ha), Populasi/ha Indukan &amp; Anakan — Lainnya rumus otomatis</span>
   </div>
 
   <div class="bons-scroll-box">
     <table class="bons-table rekap-table" id="tblBonggolRekap">
       <thead>
         <tr class="group-rekap">
-          <th rowspan="2" style="width: 64px;">No.<br>Plot</th>
-          <th rowspan="2" style="width: 82px;">Luas Plot<br>(Ha)</th>
+          <th rowspan="2" style="width: 92px;">Luas Plot<br>(Ha)</th>
           <th colspan="2">Populasi/ha</th>
           <th colspan="3">Potensi Bonggol (Ton/Ha)</th>
           <th colspan="3">Potensi Bross (Ton/Ha)</th>
         </tr>
         <tr class="group-rekap">
-          <th style="width: 88px;">Indukan</th>
-          <th style="width: 88px;">Anakan</th>
-          <th style="width: 94px; color:#dc2626;">Indukan<br>&gt; 15 cm</th>
-          <th style="width: 94px; color:#dc2626;">Anakan<br>&gt; 15 cm</th>
-          <th style="width: 88px; color:#dc2626;">Total</th>
-          <th style="width: 94px; color:#dc2626;">Indukan<br>&le; 15 cm</th>
-          <th style="width: 94px; color:#dc2626;">Anakan<br>&le; 15 cm</th>
-          <th style="width: 88px; color:#dc2626;">Total</th>
+          <th style="width: 96px;">Indukan</th>
+          <th style="width: 96px;">Anakan</th>
+          <th style="width: 105px; color:#dc2626;">Indukan<br>&gt; 15 cm</th>
+          <th style="width: 105px; color:#dc2626;">Anakan<br>&gt; 15 cm</th>
+          <th style="width: 96px; color:#dc2626;">Total</th>
+          <th style="width: 105px; color:#dc2626;">Indukan<br>&le; 15 cm</th>
+          <th style="width: 105px; color:#dc2626;">Anakan<br>&le; 15 cm</th>
+          <th style="width: 96px; color:#dc2626;">Total</th>
         </tr>
       </thead>
       <tbody id="bonggolRekapBody"></tbody>
       <tfoot>
         <tr class="bons-rekap-footer">
-          <td colspan="2" style="text-align: left; padding-left: 10px;">Rata2 Total Potensi/Lokasi</td>
+          <td style="text-align: left; padding-left: 8px;">Rata2 Total Potensi/Lokasi</td>
           <td id="avgPopInduk">-</td>
           <td id="avgPopAnak">-</td>
           <td id="avgTonHaInduk">-</td>
@@ -593,11 +593,12 @@
 <script>
   const GAS_WEB_APP_URL = 'https://script.google.com/macros/s/AKfycbzRKIXvjNCzxPk0aFPptT7S4Y6a5Xh_1d8elkgcePMq4GTczkBT_qWryvrmavGe9Uq2/exec';
 
-  const DRAFT_KEY = 'ggp_md2_draft_potensi_bonggol_v4';
+  const DRAFT_KEY = 'ggp_md2_draft_potensi_bonggol_v5';
   const OLD_DRAFT_KEYS = [
     'ggp_md2_draft_potensi_bonggol_v1',
     'ggp_md2_draft_potensi_bonggol_v2',
-    'ggp_md2_draft_potensi_bonggol_v3'
+    'ggp_md2_draft_potensi_bonggol_v3',
+    'ggp_md2_draft_potensi_bonggol_v4'
   ];
   const QUEUE_KEY = 'ggp_md2_antrean_json_v1';
   const SUB_ROWS_COUNT = 7;
@@ -608,8 +609,12 @@
 
   OLD_DRAFT_KEYS.forEach(k => localStorage.removeItem(k));
 
+  // Unregister service worker lama jika ada cache HTML usang agar langsung memuat versi terbaru
   if ('serviceWorker' in navigator) {
     window.addEventListener('load', () => {
+      navigator.serviceWorker.getRegistrations().then(regs => {
+        regs.forEach(r => r.update());
+      }).catch(() => {});
       navigator.serviceWorker.register('./service-worker.js').catch(() => {});
     });
   }
@@ -636,10 +641,17 @@
     return isNaN(n) ? NaN : n;
   }
 
-  function fmtNumBonggol(num, decimals) {
-    const dec = (typeof decimals === 'number') ? decimals : 2;
+  // Menampilkan angka dengan presisi penuh (hingga 6 desimal tanpa nol berlebih di belakang)
+  function fmtFullPrecision(num, maxDec) {
+    const dec = (typeof maxDec === 'number') ? maxDec : 6;
     if (isNaN(num) || !isFinite(num)) return '';
-    return Number(num.toFixed(dec)).toString();
+    return parseFloat(num.toFixed(dec)).toString();
+  }
+
+  // Pembulatan 2 desimal sesuai tampilan Excel untuk Potensi Bonggol & Potensi Bross
+  function fmtTwoDecimals(num) {
+    if (isNaN(num) || !isFinite(num)) return '';
+    return num.toFixed(2);
   }
 
   function getTodayHariTanggalIndo() {
@@ -666,7 +678,7 @@
   }
 
   /**
-   * Sinkronisasi & Perhitungan Otomatis 100% sesuai Rumus Excel (data_rumus.xlsx)
+   * Perhitungan Otomatis 100% sesuai Rumus Excel (data_rumus.xlsx)
    */
   function recalcPlot(plotKey) {
     const sRow = document.getElementById('splot_' + plotKey);
@@ -674,14 +686,9 @@
     if (!sRow || !rRow) return;
 
     const noPlotVal = (sRow.querySelector('[data-field="noPlot"]')?.value || '').trim();
-    const rekapNoPlotInp = rRow.querySelector('[data-field="rekapNoPlot"]');
-    if (rekapNoPlotInp) {
-      rekapNoPlotInp.value = noPlotVal;
-    }
-
     const hasNoPlot = noPlotVal !== '';
 
-    // 1. Total Sample Tanaman Indukan: =IF(C12="","",SUM(E12:E18))
+    // 1. Total Sample Tanaman (Tanaman Indukan): =IF(C12="","",SUM(E12:E18))
     const indukSampleEls = Array.from(sRow.querySelectorAll('[data-sub-field="indukJmlSample"]'));
     let sumIndukSample = 0;
     let hasIndukSampleInput = false;
@@ -694,10 +701,10 @@
     });
     const indukTotalSampleEl = sRow.querySelector('[data-field="indukTotalSample"]');
     if (indukTotalSampleEl) {
-      indukTotalSampleEl.value = (hasNoPlot && hasIndukSampleInput) ? fmtNumBonggol(sumIndukSample, 2) : '';
+      indukTotalSampleEl.value = (hasNoPlot && hasIndukSampleInput) ? fmtFullPrecision(sumIndukSample, 4) : '';
     }
 
-    // 2. Total Sample Tanaman Anakan: =IF(C12="","",SUM(M12:M18))
+    // 2. Total Sample Tanaman (Tanaman Anakan): =IF(C12="","",SUM(M12:M18))
     const anakSampleEls = Array.from(sRow.querySelectorAll('[data-sub-field="anakJmlSample"]'));
     let sumAnakSample = 0;
     let hasAnakSampleInput = false;
@@ -710,10 +717,10 @@
     });
     const anakTotalSampleEl = sRow.querySelector('[data-field="anakTotalSample"]');
     if (anakTotalSampleEl) {
-      anakTotalSampleEl.value = (hasNoPlot && hasAnakSampleInput) ? fmtNumBonggol(sumAnakSample, 2) : '';
+      anakTotalSampleEl.value = (hasNoPlot && hasAnakSampleInput) ? fmtFullPrecision(sumAnakSample, 4) : '';
     }
 
-    // 3. Rata2 Berat (Kg) untuk masing-masing kategori (menyimpan presisi penuh di dataset.rawVal)
+    // 3. Rata2 Berat (Kg) — Menampilkan semua angka desimal (misal 0.2139, 0.1643, 0.1625, 0.1143)
     const calcRata2 = (jmlField, brtField, outField) => {
       const jml = parseNumBonggol(sRow.querySelector(`[data-field="${jmlField}"]`)?.value);
       const brt = parseNumBonggol(sRow.querySelector(`[data-field="${brtField}"]`)?.value);
@@ -723,7 +730,7 @@
       if (hasNoPlot && !isNaN(jml) && jml > 0 && !isNaN(brt)) {
         const rawRata = brt / jml;
         out.dataset.rawVal = String(rawRata);
-        out.value = fmtNumBonggol(rawRata, 2); // tampilan 2 desimal sesuai Excel (0.21, 0.16, dll)
+        out.value = fmtFullPrecision(rawRata, 6);
         return rawRata;
       } else {
         out.dataset.rawVal = '';
@@ -732,16 +739,12 @@
       }
     };
 
-    // Indukan > 15 cm: =IF(C12="","",H12/G12)
-    const rawIndukGt15Rata = calcRata2('indukGt15Jml', 'indukGt15Berat', 'indukGt15Rata2');
-    // Indukan <= 15 cm: =IF(C12="","",K12/J12)
-    const rawIndukLe15Rata = calcRata2('indukLe15Jml', 'indukLe15Berat', 'indukLe15Rata2');
-    // Anakan > 15 cm: =IF(C12="","",P12/O12)
-    const rawAnakGt15Rata = calcRata2('anakGt15Jml', 'anakGt15Berat', 'anakGt15Rata2');
-    // Anakan <= 15 cm: =IF(C12="","",S12/R12)
-    const rawAnakLe15Rata = calcRata2('anakLe15Jml', 'anakLe15Berat', 'anakLe15Rata2');
+    const rawIndukGt15Rata = calcRata2('indukGt15Jml', 'indukGt15Berat', 'indukGt15Rata2'); // H12/G12
+    const rawIndukLe15Rata = calcRata2('indukLe15Jml', 'indukLe15Berat', 'indukLe15Rata2'); // K12/J12
+    const rawAnakGt15Rata  = calcRata2('anakGt15Jml', 'anakGt15Berat', 'anakGt15Rata2');    // P12/O12
+    const rawAnakLe15Rata  = calcRata2('anakLe15Jml', 'anakLe15Berat', 'anakLe15Rata2');    // S12/R12
 
-    // Ambil variabel untuk Tabel 2 (Populasi/ha, Potensi Bonggol Ton/Ha, Potensi Bross Ton/Ha)
+    // Variabel input dari Tabel 1 & Tabel 2
     const G12 = parseNumBonggol(sRow.querySelector('[data-field="indukGt15Jml"]')?.value);
     const J12 = parseNumBonggol(sRow.querySelector('[data-field="indukLe15Jml"]')?.value);
     const O12 = parseNumBonggol(sRow.querySelector('[data-field="anakGt15Jml"]')?.value);
@@ -753,73 +756,73 @@
     const W12 = parseNumBonggol(rRow.querySelector('[data-field="popIndukanHa"]')?.value);
     const X12 = parseNumBonggol(rRow.querySelector('[data-field="popAnakanHa"]')?.value);
 
-    // 4. Potensi Bonggol (Ton/Ha) - Indukan > 15 cm: =IF(C12="","",((G12/F12)*W12*I12)/1000)
+    // 4. Potensi Bonggol (Ton/Ha) -> Indukan > 15 cm: =IF(C12="","",((G12/F12)*W12*I12)/1000)
     const elY12 = rRow.querySelector('[data-field="potBonggolTonHaIndukan"]');
     let rawY12 = NaN;
     if (hasNoPlot && !isNaN(G12) && !isNaN(F12) && F12 > 0 && !isNaN(W12) && !isNaN(rawIndukGt15Rata)) {
       rawY12 = ((G12 / F12) * W12 * rawIndukGt15Rata) / 1000;
       elY12.dataset.rawVal = String(rawY12);
-      elY12.value = fmtNumBonggol(rawY12, 2);
+      elY12.value = fmtTwoDecimals(rawY12);
     } else {
       elY12.dataset.rawVal = '';
       elY12.value = '';
     }
 
-    // 5. Potensi Bonggol (Ton/Ha) - Anakan > 15 cm: =IF(C12="","",((O12/N12)*X12*Q12)/1000)
+    // 5. Potensi Bonggol (Ton/Ha) -> Anakan > 15 cm: =IF(C12="","",((O12/N12)*X12*Q12)/1000)
     const elZ12 = rRow.querySelector('[data-field="potBonggolTonHaAnakan"]');
     let rawZ12 = NaN;
     if (hasNoPlot && !isNaN(O12) && !isNaN(N12) && N12 > 0 && !isNaN(X12) && !isNaN(rawAnakGt15Rata)) {
       rawZ12 = ((O12 / N12) * X12 * rawAnakGt15Rata) / 1000;
       elZ12.dataset.rawVal = String(rawZ12);
-      elZ12.value = fmtNumBonggol(rawZ12, 2);
+      elZ12.value = fmtTwoDecimals(rawZ12);
     } else {
       elZ12.dataset.rawVal = '';
       elZ12.value = '';
     }
 
-    // 6. Potensi Bonggol (Ton/Ha) - Total: =IF(C12="","",SUM(Y12:Z18))
+    // 6. Potensi Bonggol (Ton/Ha) -> Total: =IF(C12="","",SUM(Y12:Z18))
     const elAA12 = rRow.querySelector('[data-field="potBonggolTonHaTotal"]');
     let rawAA12 = NaN;
     if (hasNoPlot && (!isNaN(rawY12) || !isNaN(rawZ12))) {
       rawAA12 = (isNaN(rawY12) ? 0 : rawY12) + (isNaN(rawZ12) ? 0 : rawZ12);
       elAA12.dataset.rawVal = String(rawAA12);
-      elAA12.value = fmtNumBonggol(rawAA12, 2);
+      elAA12.value = fmtTwoDecimals(rawAA12);
     } else {
       elAA12.dataset.rawVal = '';
       elAA12.value = '';
     }
 
-    // 7. Potensi Bross (Ton/Ha) - Indukan <= 15 cm: =IF(C12="","",((J12/F12)*W12*L12)/1000)
+    // 7. Potensi Bross (Ton/Ha) -> Indukan <= 15 cm: =IF(C12="","",((J12/F12)*W12*L12)/1000)
     const elAB12 = rRow.querySelector('[data-field="potBrossTonIndukan"]');
     let rawAB12 = NaN;
     if (hasNoPlot && !isNaN(J12) && !isNaN(F12) && F12 > 0 && !isNaN(W12) && !isNaN(rawIndukLe15Rata)) {
       rawAB12 = ((J12 / F12) * W12 * rawIndukLe15Rata) / 1000;
       elAB12.dataset.rawVal = String(rawAB12);
-      elAB12.value = fmtNumBonggol(rawAB12, 2);
+      elAB12.value = fmtTwoDecimals(rawAB12);
     } else {
       elAB12.dataset.rawVal = '';
       elAB12.value = '';
     }
 
-    // 8. Potensi Bross (Ton/Ha) - Anakan <= 15 cm: =IF(C12="","",((R12/N12)*X12*T12)/1000)
+    // 8. Potensi Bross (Ton/Ha) -> Anakan <= 15 cm: =IF(C12="","",((R12/N12)*X12*T12)/1000)
     const elAC12 = rRow.querySelector('[data-field="potBrossTonAnakan"]');
     let rawAC12 = NaN;
     if (hasNoPlot && !isNaN(R12) && !isNaN(N12) && N12 > 0 && !isNaN(X12) && !isNaN(rawAnakLe15Rata)) {
       rawAC12 = ((R12 / N12) * X12 * rawAnakLe15Rata) / 1000;
       elAC12.dataset.rawVal = String(rawAC12);
-      elAC12.value = fmtNumBonggol(rawAC12, 2);
+      elAC12.value = fmtTwoDecimals(rawAC12);
     } else {
       elAC12.dataset.rawVal = '';
       elAC12.value = '';
     }
 
-    // 9. Potensi Bross (Ton/Ha) - Total: =IF(C12="","",SUM(AB12:AC18))
+    // 9. Potensi Bross (Ton/Ha) -> Total: =IF(C12="","",SUM(AB12:AC18))
     const elAD12 = rRow.querySelector('[data-field="potBrossTonTotal"]');
     let rawAD12 = NaN;
     if (hasNoPlot && (!isNaN(rawAB12) || !isNaN(rawAC12))) {
       rawAD12 = (isNaN(rawAB12) ? 0 : rawAB12) + (isNaN(rawAC12) ? 0 : rawAC12);
       elAD12.dataset.rawVal = String(rawAD12);
-      elAD12.value = fmtNumBonggol(rawAD12, 2);
+      elAD12.value = fmtTwoDecimals(rawAD12);
     } else {
       elAD12.dataset.rawVal = '';
       elAD12.value = '';
@@ -831,14 +834,14 @@
   function calcBonggolRekapAvg() {
     const rRows = Array.from(document.querySelectorAll('#bonggolRekapBody tr'));
     const avgMap = [
-      { field: 'popIndukanHa', targetId: 'avgPopInduk', dec: 0 },
-      { field: 'popAnakanHa', targetId: 'avgPopAnak', dec: 0 },
-      { field: 'potBonggolTonHaIndukan', targetId: 'avgTonHaInduk', dec: 2 },
-      { field: 'potBonggolTonHaAnakan', targetId: 'avgTonHaAnak', dec: 2 },
-      { field: 'potBonggolTonHaTotal', targetId: 'avgTonHaTotal', dec: 2 },
-      { field: 'potBrossTonIndukan', targetId: 'avgBrossInduk', dec: 2 },
-      { field: 'potBrossTonAnakan', targetId: 'avgBrossAnak', dec: 2 },
-      { field: 'potBrossTonTotal', targetId: 'avgBrossTotal', dec: 2 }
+      { field: 'popIndukanHa', targetId: 'avgPopInduk', isInt: true },
+      { field: 'popAnakanHa', targetId: 'avgPopAnak', isInt: true },
+      { field: 'potBonggolTonHaIndukan', targetId: 'avgTonHaInduk', isInt: false },
+      { field: 'potBonggolTonHaAnakan', targetId: 'avgTonHaAnak', isInt: false },
+      { field: 'potBonggolTonHaTotal', targetId: 'avgTonHaTotal', isInt: false },
+      { field: 'potBrossTonIndukan', targetId: 'avgBrossInduk', isInt: false },
+      { field: 'potBrossTonAnakan', targetId: 'avgBrossAnak', isInt: false },
+      { field: 'potBrossTonTotal', targetId: 'avgBrossTotal', isInt: false }
     ];
 
     avgMap.forEach(item => {
@@ -858,8 +861,8 @@
       if (vals.length === 0) {
         el.innerText = '-';
       } else {
-        const sum = vals.reduce((a, b) => a + b, 0);
-        el.innerText = fmtNumBonggol(sum / vals.length, item.dec);
+        const avg = vals.reduce((a, b) => a + b, 0) / vals.length;
+        el.innerText = item.isInt ? Math.round(avg).toString() : fmtTwoDecimals(avg);
       }
     });
   }
@@ -910,10 +913,9 @@
     trR.id = rid;
     trR.dataset.plotKey = pKey;
     trR.innerHTML = `
-      <td><input type="text" class="bons-cell-inp fw-bold bons-cell-auto" data-field="rekapNoPlot" value="${escAttr(initialNoPlot)}" readonly tabindex="-1"></td>
-      <td><input type="text" inputmode="decimal" enterkeyhint="next" class="bons-cell-inp wide" data-field="luasPlotHa" value="${escAttr(r.luasPlotHa || '')}" oninput="recalcPlot('${pKey}')"></td>
-      <td><input type="text" inputmode="decimal" enterkeyhint="next" class="bons-cell-inp wide" data-field="popIndukanHa" value="${escAttr(r.popIndukanHa || '')}" oninput="recalcPlot('${pKey}')"></td>
-      <td><input type="text" inputmode="decimal" enterkeyhint="next" class="bons-cell-inp wide" data-field="popAnakanHa" value="${escAttr(r.popAnakanHa || '')}" oninput="recalcPlot('${pKey}')"></td>
+      <td><input type="text" inputmode="decimal" enterkeyhint="next" class="bons-cell-inp wide" data-field="luasPlotHa" placeholder="Luas" value="${escAttr(r.luasPlotHa || '')}" oninput="recalcPlot('${pKey}')"></td>
+      <td><input type="text" inputmode="decimal" enterkeyhint="next" class="bons-cell-inp wide" data-field="popIndukanHa" placeholder="Pop. Indukan" value="${escAttr(r.popIndukanHa || '')}" oninput="recalcPlot('${pKey}')"></td>
+      <td><input type="text" inputmode="decimal" enterkeyhint="next" class="bons-cell-inp wide" data-field="popAnakanHa" placeholder="Pop. Anakan" value="${escAttr(r.popAnakanHa || '')}" oninput="recalcPlot('${pKey}')"></td>
       <td><input type="text" class="bons-cell-inp wide bons-cell-auto" data-field="potBonggolTonHaIndukan" value="${escAttr(r.potBonggolTonHaIndukan || '')}" readonly tabindex="-1"></td>
       <td><input type="text" class="bons-cell-inp wide bons-cell-auto" data-field="potBonggolTonHaAnakan" value="${escAttr(r.potBonggolTonHaAnakan || '')}" readonly tabindex="-1"></td>
       <td><input type="text" class="bons-cell-inp wide bons-cell-total-red" data-field="potBonggolTonHaTotal" value="${escAttr(r.potBonggolTonHaTotal || '')}" readonly tabindex="-1"></td>
@@ -957,7 +959,6 @@
       const anakSampleInputs = sRow ? Array.from(sRow.querySelectorAll('[data-sub-field="anakJmlSample"]')) : [];
 
       const plotNoTabel1 = getS('noPlot');
-      const plotNoTabel2 = getR('rekapNoPlot') || plotNoTabel1;
 
       for (let i = 0; i < SUB_ROWS_COUNT; i++) {
         collected.push({
@@ -981,7 +982,7 @@
           anakLe15Jml: i === 0 ? getS('anakLe15Jml') : '',
           anakLe15Berat: i === 0 ? getS('anakLe15Berat') : '',
           anakLe15Rata2: i === 0 ? getS('anakLe15Rata2') : '',
-          rekapNoPlot: i === 0 ? plotNoTabel2 : '',
+          rekapNoPlot: i === 0 ? plotNoTabel1 : '',
           luasPlotHa: i === 0 ? getR('luasPlotHa') : '',
           popIndukanHa: i === 0 ? getR('popIndukanHa') : '',
           popAnakanHa: i === 0 ? getR('popAnakanHa') : '',
@@ -1027,7 +1028,6 @@
     const rekapPlots = Array.from(document.querySelectorAll('#bonggolRekapBody tr')).map(rRow => {
       const getR = f => (rRow.querySelector(`[data-field="${f}"]`)?.value || '').trim();
       return {
-        rekapNoPlot: getR('rekapNoPlot'),
         luasPlotHa: getR('luasPlotHa'),
         popIndukanHa: getR('popIndukanHa'),
         popAnakanHa: getR('popAnakanHa'),
@@ -1064,7 +1064,7 @@
     );
     if (hasS) return true;
     return (snap.rekapPlots || []).some(r =>
-      (r.rekapNoPlot || '').trim() || (r.luasPlotHa || '').trim() ||
+      (r.luasPlotHa || '').trim() ||
       (r.popIndukanHa || '').trim() || (r.popAnakanHa || '').trim()
     );
   }
@@ -1240,7 +1240,7 @@
       r.indukGt15Jml || r.indukGt15Berat || r.indukLe15Jml || r.indukLe15Berat ||
       r.anakJmlSample || r.anakTotalSample ||
       r.anakGt15Jml || r.anakGt15Berat || r.anakLe15Jml || r.anakLe15Berat ||
-      r.rekapNoPlot || r.luasPlotHa || r.popIndukanHa || r.popAnakanHa ||
+      r.luasPlotHa || r.popIndukanHa || r.popAnakanHa ||
       r.potBonggolTonHaIndukan || r.potBonggolTonHaAnakan ||
       r.potBrossTonIndukan || r.potBrossTonAnakan
     );
