@@ -312,6 +312,12 @@
       font-weight: 700;
       cursor: default;
     }
+    .bons-cell-total-red {
+      background: #fef2f2 !important;
+      color: #dc2626 !important;
+      font-weight: 800;
+      cursor: default;
+    }
 
     .bons-rekap-footer td {
       background: #fef9c3 !important;
@@ -532,7 +538,7 @@
 
   <div class="bons-section-banner rekap-banner">
     <span>TABEL 2 — POPULASI/HA, POTENSI BONGGOL (TON/HA) &amp; POTENSI BROSS (TON/HA)</span>
-    <span class="small fw-normal">1 baris per plot selaras 7 baris dengan Tabel 1</span>
+    <span class="small fw-normal">Terkoneksi otomatis dengan Tabel 1 (Luas Plot &amp; Populasi/ha terisi otomatis saat No. Plot diisi, dapat diubah jika berbeda)</span>
   </div>
 
   <div class="bons-scroll-box">
@@ -588,8 +594,9 @@
 <script>
   const GAS_WEB_APP_URL = 'https://script.google.com/macros/s/AKfycbzRKIXvjNCzxPk0aFPptT7S4Y6a5Xh_1d8elkgcePMq4GTczkBT_qWryvrmavGe9Uq2/exec';
 
-  const DRAFT_KEY = 'ggp_md2_draft_potensi_bonggol_v6';
+  const DRAFT_KEY = 'ggp_md2_draft_potensi_bonggol_v7';
   const LEGACY_DRAFT_KEYS = [
+    'ggp_md2_draft_potensi_bonggol_v6',
     'ggp_md2_draft_potensi_bonggol_v5',
     'ggp_md2_draft_potensi_bonggol_v4',
     'ggp_md2_draft_potensi_bonggol_v3',
@@ -598,6 +605,11 @@
   ];
   const QUEUE_KEY = 'ggp_md2_antrean_json_v1';
   const SUB_ROWS_COUNT = 7;
+
+  // Standar default Tabel 2 sesuai template Excel Lok. 073 F (otomatis terisi saat No. Plot diisi, tetap bisa diedit manual)
+  const DEFAULT_LUAS_PLOT = '0.8';
+  const DEFAULT_POP_INDUKAN = '50364';
+  const DEFAULT_POP_ANAKAN = '52545';
 
   let samplePlotSeq = 0;
   let rekapPlotSeq = 0;
@@ -677,9 +689,14 @@
     return { sum, hasAny };
   }
 
-  // Menghitung rumus kolom per blok 7 baris pada Tabel 1 dan menyelaraskannya dengan Tabel 2
+  // Menghitung rumus kolom per blok 7 baris pada Tabel 1 dan menyelaraskannya otomatis ke Tabel 2
   function recalcAllPlots() {
     const sRows = Array.from(document.querySelectorAll('#bonggolSampleBody tr'));
+    // Pastikan jumlah baris Tabel 2 minimal sama dengan Tabel 1 agar selalu terkoneksi
+    while (document.querySelectorAll('#bonggolRekapBody tr').length < sRows.length) {
+      addRekapPlot();
+    }
+
     const rRows = Array.from(document.querySelectorAll('#bonggolRekapBody tr'));
     const maxLen = Math.max(sRows.length, rRows.length);
 
@@ -772,6 +789,10 @@
       }
 
       if (rRow) {
+        const luasInp = rRow.querySelector('[data-field="luasPlotHa"]');
+        const popIndInp = rRow.querySelector('[data-field="popIndukanHa"]');
+        const popAnkInp = rRow.querySelector('[data-field="popAnakanHa"]');
+
         const setRField = (field, valStr) => {
           const el = rRow.querySelector(`[data-field="${field}"]`);
           if (el) el.value = valStr;
@@ -785,8 +806,19 @@
           setRField('potBrossTonHaAnakan', '');
           setRField('potBrossTonHaTotal', '');
         } else {
-          const vPopInduk = parseNumBonggol(rRow.querySelector('[data-field="popIndukanHa"]')?.value);
-          const wPopAnak = parseNumBonggol(rRow.querySelector('[data-field="popAnakanHa"]')?.value);
+          // Otomatis isi nilai standar plot jika masih kosong & belum pernah dikosongkan manual oleh user
+          if (luasInp && luasInp.value.trim() === '' && !luasInp.dataset.userCleared) {
+            luasInp.value = DEFAULT_LUAS_PLOT;
+          }
+          if (popIndInp && popIndInp.value.trim() === '' && !popIndInp.dataset.userCleared) {
+            popIndInp.value = DEFAULT_POP_INDUKAN;
+          }
+          if (popAnkInp && popAnkInp.value.trim() === '' && !popAnkInp.dataset.userCleared) {
+            popAnkInp.value = DEFAULT_POP_ANAKAN;
+          }
+
+          const vPopInduk = parseNumBonggol(popIndInp?.value);
+          const wPopAnak = parseNumBonggol(popAnkInp?.value);
 
           // Potensi Bonggol Indukan > 15 cm: =IF(B12="";"";((F12/E12)*V12*H12)/1000)
           let valBonggolInd = NaN;
@@ -939,10 +971,10 @@
       <td><input type="text" inputmode="decimal" enterkeyhint="next" class="bons-cell-inp wide" data-field="popAnakanHa" value="${escAttr(r.popAnakanHa || '')}"></td>
       <td><input type="text" class="bons-cell-inp wide bons-cell-auto" data-field="potBonggolTonHaIndukan" value="${escAttr(r.potBonggolTonHaIndukan || '')}" readonly tabindex="-1"></td>
       <td><input type="text" class="bons-cell-inp wide bons-cell-auto" data-field="potBonggolTonHaAnakan" value="${escAttr(r.potBonggolTonHaAnakan || '')}" readonly tabindex="-1"></td>
-      <td><input type="text" class="bons-cell-inp wide bons-cell-auto" data-field="potBonggolTonHaTotal" value="${escAttr(r.potBonggolTonHaTotal || '')}" readonly tabindex="-1"></td>
+      <td><input type="text" class="bons-cell-inp wide bons-cell-total-red" data-field="potBonggolTonHaTotal" value="${escAttr(r.potBonggolTonHaTotal || '')}" readonly tabindex="-1"></td>
       <td><input type="text" class="bons-cell-inp wide bons-cell-auto" data-field="potBrossTonHaIndukan" value="${escAttr(r.potBrossTonHaIndukan || '')}" readonly tabindex="-1"></td>
       <td><input type="text" class="bons-cell-inp wide bons-cell-auto" data-field="potBrossTonHaAnakan" value="${escAttr(r.potBrossTonHaAnakan || '')}" readonly tabindex="-1"></td>
-      <td><input type="text" class="bons-cell-inp wide bons-cell-auto" data-field="potBrossTonHaTotal" value="${escAttr(r.potBrossTonHaTotal || '')}" readonly tabindex="-1"></td>
+      <td><input type="text" class="bons-cell-inp wide bons-cell-total-red" data-field="potBrossTonHaTotal" value="${escAttr(r.potBrossTonHaTotal || '')}" readonly tabindex="-1"></td>
     `;
     rekapBody.appendChild(trR);
     if (!isRestoringDraft) {
@@ -952,13 +984,20 @@
   }
 
   function removeSamplePlot(pid) {
-    const sampleRows = document.querySelectorAll('#bonggolSampleBody tr');
+    const sampleRows = Array.from(document.querySelectorAll('#bonggolSampleBody tr'));
     if (sampleRows.length <= 1) {
       alert('Minimal harus ada 1 plot di Tabel 1.');
       return;
     }
     const sEl = document.getElementById(pid);
-    if (sEl) sEl.remove();
+    if (sEl) {
+      const idx = sampleRows.indexOf(sEl);
+      sEl.remove();
+      const rRows = Array.from(document.querySelectorAll('#bonggolRekapBody tr'));
+      if (idx >= 0 && rRows[idx] && rRows.length > 1) {
+        rRows[idx].remove();
+      }
+    }
     recalcAllPlots();
     scheduleSaveDraft();
   }
@@ -1336,6 +1375,14 @@
 
   function handleLiveTableInput(e) {
     if (e.target.matches('.bons-cell-inp')) {
+      const f = e.target.dataset.field;
+      if (f === 'luasPlotHa' || f === 'popIndukanHa' || f === 'popAnakanHa') {
+        if (e.target.value.trim() === '') {
+          e.target.dataset.userCleared = '1';
+        } else {
+          delete e.target.dataset.userCleared;
+        }
+      }
       recalcAllPlots();
       scheduleSaveDraft();
     } else if (e.target.matches('.bons-meta-input')) {
