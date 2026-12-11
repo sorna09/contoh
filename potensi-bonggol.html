@@ -665,10 +665,39 @@
     return `<table class="bons-sub7-table">${rows}</table>`;
   }
 
+  function sumSub7Field(sRow, subFieldName) {
+    if (!sRow) return { sum: NaN, hasAny: false };
+    const inputs = Array.from(sRow.querySelectorAll(`[data-sub-field="${subFieldName}"]`));
+    let sum = 0;
+    let hasAny = false;
+    inputs.forEach(inp => {
+      const n = parseNumBonggol(inp.value);
+      if (!isNaN(n)) {
+        sum += n;
+        hasAny = true;
+      }
+    });
+    return { sum, hasAny };
+  }
+
   function calcSampleRow(pid) {
     const sRow = document.getElementById(pid);
     if (!sRow) return;
 
+    // 1. Total Sample Tanaman Indukan = SUM(D12:D18) & Anakan = SUM(L12:L18)
+    const indukTotRes = sumSub7Field(sRow, 'indukJmlSample');
+    const indukTotEl = sRow.querySelector('[data-field="indukTotalSample"]');
+    if (indukTotEl) {
+      indukTotEl.value = indukTotRes.hasAny ? fmtNumBonggol(indukTotRes.sum, 2) : '';
+    }
+
+    const anakTotRes = sumSub7Field(sRow, 'anakJmlSample');
+    const anakTotEl = sRow.querySelector('[data-field="anakTotalSample"]');
+    if (anakTotEl) {
+      anakTotEl.value = anakTotRes.hasAny ? fmtNumBonggol(anakTotRes.sum, 2) : '';
+    }
+
+    // 2. Rata2 Berat (Kg) = Total Berat / Total Jumlah (Btg)
     const setRata2 = (jmlField, brtField, outField) => {
       const jml = parseNumBonggol(sRow.querySelector(`[data-field="${jmlField}"]`)?.value);
       const brt = parseNumBonggol(sRow.querySelector(`[data-field="${brtField}"]`)?.value);
@@ -685,26 +714,105 @@
     setRata2('indukLe15Jml', 'indukLe15Berat', 'indukLe15Rata2');
     setRata2('anakGt15Jml', 'anakGt15Berat', 'anakGt15Rata2');
     setRata2('anakLe15Jml', 'anakLe15Berat', 'anakLe15Rata2');
+
+    // Sinkronkan ke baris Tabel 2 pada urutan plot yang sama
+    const sRows = Array.from(document.querySelectorAll('#bonggolSampleBody tr'));
+    const pIdx = sRows.indexOf(sRow);
+    const rRows = Array.from(document.querySelectorAll('#bonggolRekapBody tr'));
+    if (pIdx >= 0 && rRows[pIdx]) {
+      calcRekapRow(rRows[pIdx].id);
+    }
   }
 
   function calcRekapRow(rid) {
     const rRow = document.getElementById(rid);
     if (!rRow) return;
 
-    const tonHaInd = parseNumBonggol(rRow.querySelector('[data-field="potBonggolTonHaIndukan"]')?.value);
-    const tonHaAnk = parseNumBonggol(rRow.querySelector('[data-field="potBonggolTonHaAnakan"]')?.value);
-    const tonHaTot = rRow.querySelector('[data-field="potBonggolTonHaTotal"]');
-    if (tonHaTot) {
-      tonHaTot.value = (!isNaN(tonHaInd) || !isNaN(tonHaAnk))
+    const rRows = Array.from(document.querySelectorAll('#bonggolRekapBody tr'));
+    const pIdx = rRows.indexOf(rRow);
+    const sRows = Array.from(document.querySelectorAll('#bonggolSampleBody tr'));
+    const sRow = pIdx >= 0 ? sRows[pIdx] : null;
+
+    const getSNum = f => parseNumBonggol(sRow?.querySelector(`[data-field="${f}"]`)?.value);
+    const getRNum = f => parseNumBonggol(rRow.querySelector(`[data-field="${f}"]`)?.value);
+
+    const eTotSampleInduk = sRow ? getSNum('indukTotalSample') : NaN;
+    const fJmlIndukGt15 = sRow ? getSNum('indukGt15Jml') : NaN;
+    const hRataIndukGt15 = sRow ? getSNum('indukGt15Rata2') : NaN;
+    const iJmlIndukLe15 = sRow ? getSNum('indukLe15Jml') : NaN;
+    const kRataIndukLe15 = sRow ? getSNum('indukLe15Rata2') : NaN;
+
+    const mTotSampleAnak = sRow ? getSNum('anakTotalSample') : NaN;
+    const nJmlAnakGt15 = sRow ? getSNum('anakGt15Jml') : NaN;
+    const pRataAnakGt15 = sRow ? getSNum('anakGt15Rata2') : NaN;
+    const qJmlAnakLe15 = sRow ? getSNum('anakLe15Jml') : NaN;
+    const sRataAnakLe15 = sRow ? getSNum('anakLe15Rata2') : NaN;
+
+    const popInduk = getRNum('popIndukanHa');
+    const popAnak = getRNum('popAnakanHa');
+
+    // Potensi Bonggol (Ton/Ha):
+    // Indukan > 15 cm = ((F / E) * PopInduk * RataInduk>15) / 1000
+    const tonHaIndEl = rRow.querySelector('[data-field="potBonggolTonHaIndukan"]');
+    let tonHaInd = NaN;
+    if (tonHaIndEl) {
+      if (!isNaN(fJmlIndukGt15) && !isNaN(eTotSampleInduk) && eTotSampleInduk > 0 && !isNaN(popInduk) && !isNaN(hRataIndukGt15)) {
+        tonHaInd = ((fJmlIndukGt15 / eTotSampleInduk) * popInduk * hRataIndukGt15) / 1000;
+        tonHaIndEl.value = fmtNumBonggol(tonHaInd, 3);
+      } else {
+        tonHaIndEl.value = '';
+      }
+    }
+
+    // Anakan > 15 cm = ((N / M) * PopAnak * RataAnak>15) / 1000
+    const tonHaAnkEl = rRow.querySelector('[data-field="potBonggolTonHaAnakan"]');
+    let tonHaAnk = NaN;
+    if (tonHaAnkEl) {
+      if (!isNaN(nJmlAnakGt15) && !isNaN(mTotSampleAnak) && mTotSampleAnak > 0 && !isNaN(popAnak) && !isNaN(pRataAnakGt15)) {
+        tonHaAnk = ((nJmlAnakGt15 / mTotSampleAnak) * popAnak * pRataAnakGt15) / 1000;
+        tonHaAnkEl.value = fmtNumBonggol(tonHaAnk, 3);
+      } else {
+        tonHaAnkEl.value = '';
+      }
+    }
+
+    // Total Potensi Bonggol (Ton/Ha)
+    const tonHaTotEl = rRow.querySelector('[data-field="potBonggolTonHaTotal"]');
+    if (tonHaTotEl) {
+      tonHaTotEl.value = (!isNaN(tonHaInd) || !isNaN(tonHaAnk))
         ? fmtNumBonggol((isNaN(tonHaInd) ? 0 : tonHaInd) + (isNaN(tonHaAnk) ? 0 : tonHaAnk), 3)
         : '';
     }
 
-    const brossInd = parseNumBonggol(rRow.querySelector('[data-field="potBrossTonIndukan"]')?.value);
-    const brossAnk = parseNumBonggol(rRow.querySelector('[data-field="potBrossTonAnakan"]')?.value);
-    const brossTot = rRow.querySelector('[data-field="potBrossTonTotal"]');
-    if (brossTot) {
-      brossTot.value = (!isNaN(brossInd) || !isNaN(brossAnk))
+    // Potensi Bross (Ton/Ha):
+    // Indukan <= 15 cm = ((I / E) * PopInduk * RataInduk<=15) / 1000
+    const brossIndEl = rRow.querySelector('[data-field="potBrossTonIndukan"]');
+    let brossInd = NaN;
+    if (brossIndEl) {
+      if (!isNaN(iJmlIndukLe15) && !isNaN(eTotSampleInduk) && eTotSampleInduk > 0 && !isNaN(popInduk) && !isNaN(kRataIndukLe15)) {
+        brossInd = ((iJmlIndukLe15 / eTotSampleInduk) * popInduk * kRataIndukLe15) / 1000;
+        brossIndEl.value = fmtNumBonggol(brossInd, 3);
+      } else {
+        brossIndEl.value = '';
+      }
+    }
+
+    // Anakan <= 15 cm = ((Q / M) * PopAnak * RataAnak<=15) / 1000
+    const brossAnkEl = rRow.querySelector('[data-field="potBrossTonAnakan"]');
+    let brossAnk = NaN;
+    if (brossAnkEl) {
+      if (!isNaN(qJmlAnakLe15) && !isNaN(mTotSampleAnak) && mTotSampleAnak > 0 && !isNaN(popAnak) && !isNaN(sRataAnakLe15)) {
+        brossAnk = ((qJmlAnakLe15 / mTotSampleAnak) * popAnak * sRataAnakLe15) / 1000;
+        brossAnkEl.value = fmtNumBonggol(brossAnk, 3);
+      } else {
+        brossAnkEl.value = '';
+      }
+    }
+
+    // Total Potensi Bross (Ton/Ha)
+    const brossTotEl = rRow.querySelector('[data-field="potBrossTonTotal"]');
+    if (brossTotEl) {
+      brossTotEl.value = (!isNaN(brossInd) || !isNaN(brossAnk))
         ? fmtNumBonggol((isNaN(brossInd) ? 0 : brossInd) + (isNaN(brossAnk) ? 0 : brossAnk), 3)
         : '';
     }
@@ -1184,7 +1292,11 @@
     }
   }
 
-  document.addEventListener('input', e => {
+ document.addEventListener('input', e => {
+    if (e.target.matches('.sub7-inp')) {
+      const sRow = e.target.closest('tr[data-plot-id]');
+      if (sRow) calcSampleRow(sRow.id);
+    }
     if (e.target.matches('.bons-cell-inp, .bons-meta-input')) {
       scheduleSaveDraft();
     }
