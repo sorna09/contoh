@@ -764,16 +764,16 @@
     const qJmlAnakLe15 = sRow ? getSNum('anakLe15Jml') : NaN;
     const sRataAnakLe15 = sRow ? getSNum('anakLe15Rata2') : NaN;
 
-    const popInduk = getRNum('popIndukanHa');
-    const popAnak = getRNum('popAnakanHa');
+    const popIndukRaw = getRNum('popIndukanHa');
+    const popAnakRaw = getRNum('popAnakanHa');
 
     // Potensi Bonggol (Ton/Ha):
     // Indukan > 15 cm = ((F / E) * PopInduk * RataInduk>15) / 1000
     const tonHaIndEl = rRow.querySelector('[data-field="potBonggolTonHaIndukan"]');
     let tonHaInd = NaN;
     if (tonHaIndEl) {
-      if (!isNaN(fJmlIndukGt15) && !isNaN(eTotSampleInduk) && eTotSampleInduk > 0 && !isNaN(popInduk) && !isNaN(hRataIndukGt15)) {
-        tonHaInd = ((fJmlIndukGt15 / eTotSampleInduk) * popInduk * hRataIndukGt15) / 1000;
+      if (!isNaN(fJmlIndukGt15) && !isNaN(eTotSampleInduk) && eTotSampleInduk > 0 && !isNaN(popIndukRaw) && !isNaN(hRataIndukGt15)) {
+        tonHaInd = ((fJmlIndukGt15 / eTotSampleInduk) * popIndukRaw * hRataIndukGt15) / 1000;
         tonHaIndEl.value = fmtNumBonggol(tonHaInd, 2);
       } else {
         tonHaIndEl.value = '';
@@ -784,15 +784,15 @@
     const tonHaAnkEl = rRow.querySelector('[data-field="potBonggolTonHaAnakan"]');
     let tonHaAnk = NaN;
     if (tonHaAnkEl) {
-      if (!isNaN(nJmlAnakGt15) && !isNaN(mTotSampleAnak) && mTotSampleAnak > 0 && !isNaN(popAnak) && !isNaN(pRataAnakGt15)) {
-        tonHaAnk = ((nJmlAnakGt15 / mTotSampleAnak) * popAnak * pRataAnakGt15) / 1000;
+      if (!isNaN(nJmlAnakGt15) && !isNaN(mTotSampleAnak) && mTotSampleAnak > 0 && !isNaN(popAnakRaw) && !isNaN(pRataAnakGt15)) {
+        tonHaAnk = ((nJmlAnakGt15 / mTotSampleAnak) * popAnakRaw * pRataAnakGt15) / 1000;
         tonHaAnkEl.value = fmtNumBonggol(tonHaAnk, 2);
       } else {
         tonHaAnkEl.value = '';
       }
     }
 
-    // Total Potensi Bonggol (Ton/Ha)
+    // Total Potensi Bonggol (Ton/Ha) = SUM(Indukan > 15 cm + Anakan > 15 cm)
     const tonHaTotEl = rRow.querySelector('[data-field="potBonggolTonHaTotal"]');
     if (tonHaTotEl) {
       tonHaTotEl.value = (!isNaN(tonHaInd) || !isNaN(tonHaAnk))
@@ -805,8 +805,8 @@
     const brossIndEl = rRow.querySelector('[data-field="potBrossTonIndukan"]');
     let brossInd = NaN;
     if (brossIndEl) {
-      if (!isNaN(iJmlIndukLe15) && !isNaN(eTotSampleInduk) && eTotSampleInduk > 0 && !isNaN(popInduk) && !isNaN(kRataIndukLe15)) {
-        brossInd = ((iJmlIndukLe15 / eTotSampleInduk) * popInduk * kRataIndukLe15) / 1000;
+      if (!isNaN(iJmlIndukLe15) && !isNaN(eTotSampleInduk) && eTotSampleInduk > 0 && !isNaN(popIndukRaw) && !isNaN(kRataIndukLe15)) {
+        brossInd = ((iJmlIndukLe15 / eTotSampleInduk) * popIndukRaw * kRataIndukLe15) / 1000;
         brossIndEl.value = fmtNumBonggol(brossInd, 2);
       } else {
         brossIndEl.value = '';
@@ -817,15 +817,15 @@
     const brossAnkEl = rRow.querySelector('[data-field="potBrossTonAnakan"]');
     let brossAnk = NaN;
     if (brossAnkEl) {
-      if (!isNaN(qJmlAnakLe15) && !isNaN(mTotSampleAnak) && mTotSampleAnak > 0 && !isNaN(popAnak) && !isNaN(sRataAnakLe15)) {
-        brossAnk = ((qJmlAnakLe15 / mTotSampleAnak) * popAnak * sRataAnakLe15) / 1000;
+      if (!isNaN(qJmlAnakLe15) && !isNaN(mTotSampleAnak) && mTotSampleAnak > 0 && !isNaN(popAnakRaw) && !isNaN(sRataAnakLe15)) {
+        brossAnk = ((qJmlAnakLe15 / mTotSampleAnak) * popAnakRaw * sRataAnakLe15) / 1000;
         brossAnkEl.value = fmtNumBonggol(brossAnk, 2);
       } else {
         brossAnkEl.value = '';
       }
     }
 
-    // Total Potensi Bross (Ton/Ha)
+    // Total Potensi Bross (Ton/Ha) = SUM(Indukan <= 15 cm + Anakan <= 15 cm)
     const brossTotEl = rRow.querySelector('[data-field="potBrossTonTotal"]');
     if (brossTotEl) {
       brossTotEl.value = (!isNaN(brossInd) || !isNaN(brossAnk))
@@ -834,7 +834,6 @@
     }
 
     calcBonggolRekapAvg();
-  }
 
   function calcBonggolRekapAvg() {
     const rRows = Array.from(document.querySelectorAll('#bonggolRekapBody tr'));
@@ -1127,8 +1126,8 @@
           document.getElementById('bgNamaPengamat').value = draft.pengamat || '';
           document.getElementById('bgLokasi').value = draft.lokasi || '';
 
-          const sList = Array.isArray(draft.samplePlots) && draft.samplePlots.length > 0 ? [draft.samplePlots[0]] : [{}];
-          const rList = Array.isArray(draft.rekapPlots) && draft.rekapPlots.length > 0 ? [draft.rekapPlots[0]] : [{}];
+          const sList = Array.isArray(draft.samplePlots) && draft.samplePlots.length > 0 ? draft.samplePlots : [{}];
+          const rList = Array.isArray(draft.rekapPlots) && draft.rekapPlots.length > 0 ? draft.rekapPlots : [{}];
 
           sList.forEach(item => addSamplePlot(item));
           rList.forEach(item => addRekapPlot(item));
