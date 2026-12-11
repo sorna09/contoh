@@ -312,12 +312,6 @@
       font-weight: 700;
       cursor: default;
     }
-    .bons-cell-total-red {
-      background: #fef2f2 !important;
-      color: #dc2626 !important;
-      font-weight: 800;
-      cursor: default;
-    }
 
     .bons-rekap-footer td {
       background: #fef9c3 !important;
@@ -439,7 +433,7 @@
         FORM PENGAMATAN POTENSI BONGGOL NANAS
       </td>
       <td style="width: 78px; font-weight: 700; padding: 4px 8px;">Doc.No</td>
-      <td style="width: 170px; padding: 4px 8px; white-space: nowrap;">: <strong id="bgDocVal">F/NS/PLT/PPTN/04</strong></td>
+      <td style="width: 170px; padding: 4px 8px; white-space: nowrap;">: <strong id="bgDocVal">F/NS/PLT/PPTN/05</strong></td>
     </tr>
     <tr>
       <td style="font-weight: 700; padding: 4px 8px;">Rev.No</td>
@@ -451,7 +445,7 @@
     </tr>
     <tr>
       <td style="font-weight: 700; padding: 4px 8px;">Date</td>
-      <td style="padding: 4px 8px; white-space: nowrap;">: <strong id="bgDateVal">11 Desember 2026</strong></td>
+      <td style="padding: 4px 8px; white-space: nowrap;">: <strong id="bgDateVal">08 Desember 2026</strong></td>
     </tr>
   </table>
 
@@ -479,7 +473,7 @@
       <td>
         <div class="bons-meta-row-flex">
           <span>:</span>
-          <input type="text" id="bgLokasi" class="bons-meta-input" placeholder="Contoh: 073 F (Wajib diisi)">
+          <input type="text" id="bgLokasi" class="bons-meta-input" placeholder="Contoh: 008C2 (Wajib diisi)">
         </div>
       </td>
     </tr>
@@ -537,8 +531,8 @@
   </div>
 
   <div class="bons-section-banner rekap-banner">
-    <span>TABEL 2 — POPULASI/HA, POTENSI BONGGOL (TON/HA) &amp; POTENSI BROSS (TON/HA)</span>
-    <span class="small fw-normal">Terkoneksi otomatis dengan Tabel 1 (Luas Plot &amp; Populasi/ha terisi otomatis saat No. Plot diisi, dapat diubah jika berbeda)</span>
+    <span>TABEL 2 — REKAP POTENSI PER PLOT &amp; RATA-RATA TOTAL POTENSI / LOKASI</span>
+    <span class="small fw-normal">1 baris per plot selaras dengan Tabel 1</span>
   </div>
 
   <div class="bons-scroll-box">
@@ -548,17 +542,20 @@
           <th rowspan="2" style="width: 64px;">No.<br>Plot</th>
           <th rowspan="2" style="width: 76px;">Luas<br>Plot<br>(Ha)</th>
           <th colspan="2">Populasi/ha</th>
-          <th colspan="3">Potensi Bonggol (Ton/Ha)</th>
-          <th colspan="3">Potensi Bross (Ton/Ha)</th>
+          <th colspan="2">Potensi Bonggol<br>(Ton)</th>
+          <th colspan="3">Potensi Bonggol Ton/Ha</th>
+          <th colspan="3">Potensi Bross (Ton)</th>
         </tr>
         <tr class="group-rekap">
           <th style="width: 82px;">Indukan</th>
           <th style="width: 82px;">Anakan</th>
           <th style="width: 86px;">Indukan<br>&gt; 15 cm</th>
-          <th style="width: 86px;">Anakan<br>&gt; 15 cm</th>
+          <th style="width: 86px;">Anakan &gt;<br>15 cm</th>
+          <th style="width: 86px;">Indukan<br>&gt; 15 cm</th>
+          <th style="width: 86px;">Anakan &gt;<br>15 cm</th>
           <th style="width: 80px;">Total</th>
-          <th style="width: 86px;">Indukan<br>&le; 15 cm</th>
-          <th style="width: 86px;">Anakan<br>&le; 15 cm</th>
+          <th style="width: 86px;">Indukan &le;<br>15 cm</th>
+          <th style="width: 86px;">Anakan &le;<br>15 cm</th>
           <th style="width: 80px;">Total</th>
         </tr>
       </thead>
@@ -568,6 +565,8 @@
           <td colspan="2" style="text-align: left; padding-left: 10px;">Rata2 Total Potensi/Lokasi</td>
           <td id="avgPopInduk">-</td>
           <td id="avgPopAnak">-</td>
+          <td id="avgPotBonggolInduk">-</td>
+          <td id="avgPotBonggolAnak">-</td>
           <td id="avgTonHaInduk">-</td>
           <td id="avgTonHaAnak">-</td>
           <td id="avgTonHaTotal">-</td>
@@ -594,28 +593,20 @@
 <script>
   const GAS_WEB_APP_URL = 'https://script.google.com/macros/s/AKfycbzRKIXvjNCzxPk0aFPptT7S4Y6a5Xh_1d8elkgcePMq4GTczkBT_qWryvrmavGe9Uq2/exec';
 
-  const DRAFT_KEY = 'ggp_md2_draft_potensi_bonggol_v7';
-  const LEGACY_DRAFT_KEYS = [
-    'ggp_md2_draft_potensi_bonggol_v6',
-    'ggp_md2_draft_potensi_bonggol_v5',
-    'ggp_md2_draft_potensi_bonggol_v4',
-    'ggp_md2_draft_potensi_bonggol_v3',
-    'ggp_md2_draft_potensi_bonggol_v2',
-    'ggp_md2_draft_potensi_bonggol_v1'
+  const DRAFT_KEY = 'ggp_md2_draft_potensi_bonggol_v3';
+  const OLD_DRAFT_KEYS = [
+    'ggp_md2_draft_potensi_bonggol_v1',
+    'ggp_md2_draft_potensi_bonggol_v2'
   ];
   const QUEUE_KEY = 'ggp_md2_antrean_json_v1';
   const SUB_ROWS_COUNT = 7;
 
-  // Standar default Tabel 2 sesuai template Excel Lok. 073 F (otomatis terisi saat No. Plot diisi, tetap bisa diedit manual)
-  const DEFAULT_LUAS_PLOT = '0.8';
-  const DEFAULT_POP_INDUKAN = '50364';
-  const DEFAULT_POP_ANAKAN = '52545';
-
   let samplePlotSeq = 0;
   let rekapPlotSeq = 0;
   let isSyncing = false;
-  let isRestoringDraft = false;
   let saveTimer = null;
+
+  OLD_DRAFT_KEYS.forEach(k => localStorage.removeItem(k));
 
   if ('serviceWorker' in navigator) {
     window.addEventListener('load', () => {
@@ -674,216 +665,51 @@
     return `<table class="bons-sub7-table">${rows}</table>`;
   }
 
-  function sumSub7(sRow, subField) {
-    if (!sRow) return { sum: 0, hasAny: false };
-    const inputs = Array.from(sRow.querySelectorAll(`[data-sub-field="${subField}"]`));
-    let sum = 0;
-    let hasAny = false;
-    inputs.forEach(inp => {
-      const n = parseNumBonggol(inp.value);
-      if (!isNaN(n)) {
-        sum += n;
-        hasAny = true;
+  function calcSampleRow(pid) {
+    const sRow = document.getElementById(pid);
+    if (!sRow) return;
+
+    const setRata2 = (jmlField, brtField, outField) => {
+      const jml = parseNumBonggol(sRow.querySelector(`[data-field="${jmlField}"]`)?.value);
+      const brt = parseNumBonggol(sRow.querySelector(`[data-field="${brtField}"]`)?.value);
+      const out = sRow.querySelector(`[data-field="${outField}"]`);
+      if (!out) return;
+      if (!isNaN(jml) && jml > 0 && !isNaN(brt)) {
+        out.value = fmtNumBonggol(brt / jml, 3);
+      } else {
+        out.value = '';
       }
-    });
-    return { sum, hasAny };
+    };
+
+    setRata2('indukGt15Jml', 'indukGt15Berat', 'indukGt15Rata2');
+    setRata2('indukLe15Jml', 'indukLe15Berat', 'indukLe15Rata2');
+    setRata2('anakGt15Jml', 'anakGt15Berat', 'anakGt15Rata2');
+    setRata2('anakLe15Jml', 'anakLe15Berat', 'anakLe15Rata2');
   }
 
-  // Menghitung rumus kolom per blok 7 baris pada Tabel 1 dan menyelaraskannya otomatis ke Tabel 2
-  function recalcAllPlots() {
-    const sRows = Array.from(document.querySelectorAll('#bonggolSampleBody tr'));
-    // Pastikan jumlah baris Tabel 2 minimal sama dengan Tabel 1 agar selalu terkoneksi
-    while (document.querySelectorAll('#bonggolRekapBody tr').length < sRows.length) {
-      addRekapPlot();
+  function calcRekapRow(rid) {
+    const rRow = document.getElementById(rid);
+    if (!rRow) return;
+
+    const tonHaInd = parseNumBonggol(rRow.querySelector('[data-field="potBonggolTonHaIndukan"]')?.value);
+    const tonHaAnk = parseNumBonggol(rRow.querySelector('[data-field="potBonggolTonHaAnakan"]')?.value);
+    const tonHaTot = rRow.querySelector('[data-field="potBonggolTonHaTotal"]');
+    if (tonHaTot) {
+      tonHaTot.value = (!isNaN(tonHaInd) || !isNaN(tonHaAnk))
+        ? fmtNumBonggol((isNaN(tonHaInd) ? 0 : tonHaInd) + (isNaN(tonHaAnk) ? 0 : tonHaAnk), 3)
+        : '';
     }
 
-    const rRows = Array.from(document.querySelectorAll('#bonggolRekapBody tr'));
-    const maxLen = Math.max(sRows.length, rRows.length);
-
-    for (let idx = 0; idx < maxLen; idx++) {
-      const sRow = sRows[idx] || null;
-      const rRow = rRows[idx] || null;
-
-      const noPlotS = (sRow?.querySelector('[data-field="noPlot"]')?.value || '').trim();
-      const rNoInp = rRow?.querySelector('[data-field="rekapNoPlot"]');
-      if (rNoInp && sRow && rNoInp.value.trim() !== noPlotS) {
-        rNoInp.value = noPlotS;
-      }
-      const noPlotR = (rNoInp?.value || '').trim();
-      const b12 = noPlotS || noPlotR;
-
-      let eTotSampleInduk = NaN;
-      let fJmlIndukGt15 = NaN;
-      let hRataIndukGt15 = NaN;
-      let iJmlIndukLe15 = NaN;
-      let kRataIndukLe15 = NaN;
-
-      let mTotSampleAnak = NaN;
-      let nJmlAnakGt15 = NaN;
-      let pRataAnakGt15 = NaN;
-      let qJmlAnakLe15 = NaN;
-      let sRataAnakLe15 = NaN;
-
-      if (sRow) {
-        const setField = (field, valStr) => {
-          const el = sRow.querySelector(`[data-field="${field}"]`);
-          if (el) el.value = valStr;
-        };
-
-        if (b12 === '') {
-          setField('indukTotalSample', '');
-          setField('indukGt15Rata2', '');
-          setField('indukLe15Rata2', '');
-          setField('anakTotalSample', '');
-          setField('anakGt15Rata2', '');
-          setField('anakLe15Rata2', '');
-        } else {
-          // =IF(B12="";"";SUM(D12:D18))
-          const sumInd = sumSub7(sRow, 'indukJmlSample');
-          if (sumInd.hasAny) {
-            eTotSampleInduk = sumInd.sum;
-            setField('indukTotalSample', fmtNumBonggol(eTotSampleInduk, 2));
-          } else {
-            setField('indukTotalSample', '');
-          }
-
-          // =IF(B12="";"";SUM(L12:L18))
-          const sumAnk = sumSub7(sRow, 'anakJmlSample');
-          if (sumAnk.hasAny) {
-            mTotSampleAnak = sumAnk.sum;
-            setField('anakTotalSample', fmtNumBonggol(mTotSampleAnak, 2));
-          } else {
-            setField('anakTotalSample', '');
-          }
-
-          // =IF(B12="";"";G12/F12) & =IF(B12="";"";J12/I12)
-          // =IF(B12="";"";O12/N12) & =IF(B12="";"";R12/Q12)
-          const calcRata = (jmlField, brtField, outField) => {
-            const jml = parseNumBonggol(sRow.querySelector(`[data-field="${jmlField}"]`)?.value);
-            const brt = parseNumBonggol(sRow.querySelector(`[data-field="${brtField}"]`)?.value);
-            if (!isNaN(jml) && jml !== 0 && !isNaN(brt)) {
-              const rata = brt / jml;
-              setField(outField, fmtNumBonggol(rata, 2));
-              return { jml, rata };
-            }
-            setField(outField, '');
-            return { jml, rata: NaN };
-          };
-
-          const rIndGt = calcRata('indukGt15Jml', 'indukGt15Berat', 'indukGt15Rata2');
-          fJmlIndukGt15 = rIndGt.jml;
-          hRataIndukGt15 = rIndGt.rata;
-
-          const rIndLe = calcRata('indukLe15Jml', 'indukLe15Berat', 'indukLe15Rata2');
-          iJmlIndukLe15 = rIndLe.jml;
-          kRataIndukLe15 = rIndLe.rata;
-
-          const rAnkGt = calcRata('anakGt15Jml', 'anakGt15Berat', 'anakGt15Rata2');
-          nJmlAnakGt15 = rAnkGt.jml;
-          pRataAnakGt15 = rAnkGt.rata;
-
-          const rAnkLe = calcRata('anakLe15Jml', 'anakLe15Berat', 'anakLe15Rata2');
-          qJmlAnakLe15 = rAnkLe.jml;
-          sRataAnakLe15 = rAnkLe.rata;
-        }
-      }
-
-      if (rRow) {
-        const luasInp = rRow.querySelector('[data-field="luasPlotHa"]');
-        const popIndInp = rRow.querySelector('[data-field="popIndukanHa"]');
-        const popAnkInp = rRow.querySelector('[data-field="popAnakanHa"]');
-
-        const setRField = (field, valStr) => {
-          const el = rRow.querySelector(`[data-field="${field}"]`);
-          if (el) el.value = valStr;
-        };
-
-        if (b12 === '') {
-          setRField('potBonggolTonHaIndukan', '');
-          setRField('potBonggolTonHaAnakan', '');
-          setRField('potBonggolTonHaTotal', '');
-          setRField('potBrossTonHaIndukan', '');
-          setRField('potBrossTonHaAnakan', '');
-          setRField('potBrossTonHaTotal', '');
-        } else {
-          // Otomatis isi nilai standar plot jika masih kosong & belum pernah dikosongkan manual oleh user
-          if (luasInp && luasInp.value.trim() === '' && !luasInp.dataset.userCleared) {
-            luasInp.value = DEFAULT_LUAS_PLOT;
-          }
-          if (popIndInp && popIndInp.value.trim() === '' && !popIndInp.dataset.userCleared) {
-            popIndInp.value = DEFAULT_POP_INDUKAN;
-          }
-          if (popAnkInp && popAnkInp.value.trim() === '' && !popAnkInp.dataset.userCleared) {
-            popAnkInp.value = DEFAULT_POP_ANAKAN;
-          }
-
-          const vPopInduk = parseNumBonggol(popIndInp?.value);
-          const wPopAnak = parseNumBonggol(popAnkInp?.value);
-
-          // Potensi Bonggol Indukan > 15 cm: =IF(B12="";"";((F12/E12)*V12*H12)/1000)
-          let valBonggolInd = NaN;
-          if (!isNaN(fJmlIndukGt15) && !isNaN(eTotSampleInduk) && eTotSampleInduk !== 0 && !isNaN(vPopInduk) && !isNaN(hRataIndukGt15)) {
-            valBonggolInd = ((fJmlIndukGt15 / eTotSampleInduk) * vPopInduk * hRataIndukGt15) / 1000;
-            setRField('potBonggolTonHaIndukan', fmtNumBonggol(valBonggolInd, 2));
-          } else {
-            setRField('potBonggolTonHaIndukan', '');
-          }
-
-          // Potensi Bonggol Anakan > 15 cm: =IF(B12="";"";((N12/M12)*W12*P12)/1000)
-          let valBonggolAnk = NaN;
-          if (!isNaN(nJmlAnakGt15) && !isNaN(mTotSampleAnak) && mTotSampleAnak !== 0 && !isNaN(wPopAnak) && !isNaN(pRataAnakGt15)) {
-            valBonggolAnk = ((nJmlAnakGt15 / mTotSampleAnak) * wPopAnak * pRataAnakGt15) / 1000;
-            setRField('potBonggolTonHaAnakan', fmtNumBonggol(valBonggolAnk, 2));
-          } else {
-            setRField('potBonggolTonHaAnakan', '');
-          }
-
-          // Potensi Bonggol Total: =IF(B12="";"";SUM(X12:Y18))
-          if (!isNaN(valBonggolInd) || !isNaN(valBonggolAnk)) {
-            const totBonggol = (isNaN(valBonggolInd) ? 0 : valBonggolInd) + (isNaN(valBonggolAnk) ? 0 : valBonggolAnk);
-            setRField('potBonggolTonHaTotal', fmtNumBonggol(totBonggol, 2));
-          } else {
-            setRField('potBonggolTonHaTotal', '');
-          }
-
-          // Potensi Bross Indukan <= 15 cm: =IF(B12="";"";((I12/E12)*V12*K12)/1000)
-          let valBrossInd = NaN;
-          if (!isNaN(iJmlIndukLe15) && !isNaN(eTotSampleInduk) && eTotSampleInduk !== 0 && !isNaN(vPopInduk) && !isNaN(kRataIndukLe15)) {
-            valBrossInd = ((iJmlIndukLe15 / eTotSampleInduk) * vPopInduk * kRataIndukLe15) / 1000;
-            setRField('potBrossTonHaIndukan', fmtNumBonggol(valBrossInd, 2));
-          } else {
-            setRField('potBrossTonHaIndukan', '');
-          }
-
-          // Potensi Bross Anakan <= 15 cm: =IF(B12="";"";((Q12/M12)*W12*S12)/1000)
-          let valBrossAnk = NaN;
-          if (!isNaN(qJmlAnakLe15) && !isNaN(mTotSampleAnak) && mTotSampleAnak !== 0 && !isNaN(wPopAnak) && !isNaN(sRataAnakLe15)) {
-            valBrossAnk = ((qJmlAnakLe15 / mTotSampleAnak) * wPopAnak * sRataAnakLe15) / 1000;
-            setRField('potBrossTonHaAnakan', fmtNumBonggol(valBrossAnk, 2));
-          } else {
-            setRField('potBrossTonHaAnakan', '');
-          }
-
-          // Potensi Bross Total: =IF(B12="";"";SUM(AA12:AB18))
-          if (!isNaN(valBrossInd) || !isNaN(valBrossAnk)) {
-            const totBross = (isNaN(valBrossInd) ? 0 : valBrossInd) + (isNaN(valBrossAnk) ? 0 : valBrossAnk);
-            setRField('potBrossTonHaTotal', fmtNumBonggol(totBross, 2));
-          } else {
-            setRField('potBrossTonHaTotal', '');
-          }
-        }
-      }
+    const brossInd = parseNumBonggol(rRow.querySelector('[data-field="potBrossTonIndukan"]')?.value);
+    const brossAnk = parseNumBonggol(rRow.querySelector('[data-field="potBrossTonAnakan"]')?.value);
+    const brossTot = rRow.querySelector('[data-field="potBrossTonTotal"]');
+    if (brossTot) {
+      brossTot.value = (!isNaN(brossInd) || !isNaN(brossAnk))
+        ? fmtNumBonggol((isNaN(brossInd) ? 0 : brossInd) + (isNaN(brossAnk) ? 0 : brossAnk), 3)
+        : '';
     }
 
     calcBonggolRekapAvg();
-  }
-
-  function calcSampleRow() {
-    recalcAllPlots();
-  }
-
-  function calcRekapRow() {
-    recalcAllPlots();
   }
 
   function calcBonggolRekapAvg() {
@@ -891,12 +717,14 @@
     const avgMap = [
       { field: 'popIndukanHa', targetId: 'avgPopInduk' },
       { field: 'popAnakanHa', targetId: 'avgPopAnak' },
+      { field: 'potBonggolTonIndukan', targetId: 'avgPotBonggolInduk' },
+      { field: 'potBonggolTonAnakan', targetId: 'avgPotBonggolAnak' },
       { field: 'potBonggolTonHaIndukan', targetId: 'avgTonHaInduk' },
       { field: 'potBonggolTonHaAnakan', targetId: 'avgTonHaAnak' },
       { field: 'potBonggolTonHaTotal', targetId: 'avgTonHaTotal' },
-      { field: 'potBrossTonHaIndukan', targetId: 'avgBrossInduk' },
-      { field: 'potBrossTonHaAnakan', targetId: 'avgBrossAnak' },
-      { field: 'potBrossTonHaTotal', targetId: 'avgBrossTotal' }
+      { field: 'potBrossTonIndukan', targetId: 'avgBrossInduk' },
+      { field: 'potBrossTonAnakan', targetId: 'avgBrossAnak' },
+      { field: 'potBrossTonTotal', targetId: 'avgBrossTotal' }
     ];
 
     avgMap.forEach(item => {
@@ -928,30 +756,27 @@
       <td><input type="text" class="bons-cell-inp fw-bold" data-field="noPlot" value="${escAttr(p.noPlot || '')}"></td>
       <td style="padding:0;">${buildSub7Html('barisKe', p.barisKeList)}</td>
       <td style="padding:0;">${buildSub7Html('indukJmlSample', p.indukJmlSampleList)}</td>
-      <td><input type="text" class="bons-cell-inp bons-cell-auto" data-field="indukTotalSample" value="${escAttr(p.indukTotalSample || '')}" readonly tabindex="-1"></td>
-      <td><input type="text" inputmode="decimal" enterkeyhint="next" class="bons-cell-inp" data-field="indukGt15Jml" value="${escAttr(p.indukGt15Jml || '')}"></td>
-      <td><input type="text" inputmode="decimal" enterkeyhint="next" class="bons-cell-inp" data-field="indukGt15Berat" value="${escAttr(p.indukGt15Berat || '')}"></td>
+      <td><input type="text" inputmode="decimal" enterkeyhint="next" class="bons-cell-inp" data-field="indukTotalSample" value="${escAttr(p.indukTotalSample || '')}"></td>
+      <td><input type="text" inputmode="decimal" enterkeyhint="next" class="bons-cell-inp" data-field="indukGt15Jml" value="${escAttr(p.indukGt15Jml || '')}" oninput="calcSampleRow('${pid}')"></td>
+      <td><input type="text" inputmode="decimal" enterkeyhint="next" class="bons-cell-inp" data-field="indukGt15Berat" value="${escAttr(p.indukGt15Berat || '')}" oninput="calcSampleRow('${pid}')"></td>
       <td><input type="text" class="bons-cell-inp bons-cell-auto" data-field="indukGt15Rata2" value="${escAttr(p.indukGt15Rata2 || '')}" readonly tabindex="-1"></td>
-      <td><input type="text" inputmode="decimal" enterkeyhint="next" class="bons-cell-inp" data-field="indukLe15Jml" value="${escAttr(p.indukLe15Jml || '')}"></td>
-      <td><input type="text" inputmode="decimal" enterkeyhint="next" class="bons-cell-inp" data-field="indukLe15Berat" value="${escAttr(p.indukLe15Berat || '')}"></td>
+      <td><input type="text" inputmode="decimal" enterkeyhint="next" class="bons-cell-inp" data-field="indukLe15Jml" value="${escAttr(p.indukLe15Jml || '')}" oninput="calcSampleRow('${pid}')"></td>
+      <td><input type="text" inputmode="decimal" enterkeyhint="next" class="bons-cell-inp" data-field="indukLe15Berat" value="${escAttr(p.indukLe15Berat || '')}" oninput="calcSampleRow('${pid}')"></td>
       <td><input type="text" class="bons-cell-inp bons-cell-auto" data-field="indukLe15Rata2" value="${escAttr(p.indukLe15Rata2 || '')}" readonly tabindex="-1"></td>
       <td style="padding:0;">${buildSub7Html('anakJmlSample', p.anakJmlSampleList)}</td>
-      <td><input type="text" class="bons-cell-inp bons-cell-auto" data-field="anakTotalSample" value="${escAttr(p.anakTotalSample || '')}" readonly tabindex="-1"></td>
-      <td><input type="text" inputmode="decimal" enterkeyhint="next" class="bons-cell-inp" data-field="anakGt15Jml" value="${escAttr(p.anakGt15Jml || '')}"></td>
-      <td><input type="text" inputmode="decimal" enterkeyhint="next" class="bons-cell-inp" data-field="anakGt15Berat" value="${escAttr(p.anakGt15Berat || '')}"></td>
+      <td><input type="text" inputmode="decimal" enterkeyhint="next" class="bons-cell-inp" data-field="anakTotalSample" value="${escAttr(p.anakTotalSample || '')}"></td>
+      <td><input type="text" inputmode="decimal" enterkeyhint="next" class="bons-cell-inp" data-field="anakGt15Jml" value="${escAttr(p.anakGt15Jml || '')}" oninput="calcSampleRow('${pid}')"></td>
+      <td><input type="text" inputmode="decimal" enterkeyhint="next" class="bons-cell-inp" data-field="anakGt15Berat" value="${escAttr(p.anakGt15Berat || '')}" oninput="calcSampleRow('${pid}')"></td>
       <td><input type="text" class="bons-cell-inp bons-cell-auto" data-field="anakGt15Rata2" value="${escAttr(p.anakGt15Rata2 || '')}" readonly tabindex="-1"></td>
-      <td><input type="text" inputmode="decimal" enterkeyhint="next" class="bons-cell-inp" data-field="anakLe15Jml" value="${escAttr(p.anakLe15Jml || '')}"></td>
-      <td><input type="text" inputmode="decimal" enterkeyhint="next" class="bons-cell-inp" data-field="anakLe15Berat" value="${escAttr(p.anakLe15Berat || '')}"></td>
+      <td><input type="text" inputmode="decimal" enterkeyhint="next" class="bons-cell-inp" data-field="anakLe15Jml" value="${escAttr(p.anakLe15Jml || '')}" oninput="calcSampleRow('${pid}')"></td>
+      <td><input type="text" inputmode="decimal" enterkeyhint="next" class="bons-cell-inp" data-field="anakLe15Berat" value="${escAttr(p.anakLe15Berat || '')}" oninput="calcSampleRow('${pid}')"></td>
       <td><input type="text" class="bons-cell-inp bons-cell-auto" data-field="anakLe15Rata2" value="${escAttr(p.anakLe15Rata2 || '')}" readonly tabindex="-1"></td>
       <td>
         <button type="button" class="bons-btn-del" title="Hapus plot Tabel 1" onclick="removeSamplePlot('${pid}')">Hapus</button>
       </td>
     `;
     sampleBody.appendChild(trS);
-    if (!isRestoringDraft) {
-      recalcAllPlots();
-      scheduleSaveDraft();
-    }
+    calcSampleRow(pid);
   }
 
   function addRekapPlot(preset) {
@@ -965,40 +790,31 @@
     trR.id = rid;
     trR.dataset.plotId = rid;
     trR.innerHTML = `
-      <td><input type="text" class="bons-cell-inp fw-bold bons-cell-auto" data-field="rekapNoPlot" value="${escAttr(r.rekapNoPlot || '')}" readonly tabindex="-1"></td>
-      <td><input type="text" inputmode="decimal" enterkeyhint="next" class="bons-cell-inp wide" data-field="luasPlotHa" value="${escAttr(r.luasPlotHa || '')}"></td>
-      <td><input type="text" inputmode="decimal" enterkeyhint="next" class="bons-cell-inp wide" data-field="popIndukanHa" value="${escAttr(r.popIndukanHa || '')}"></td>
-      <td><input type="text" inputmode="decimal" enterkeyhint="next" class="bons-cell-inp wide" data-field="popAnakanHa" value="${escAttr(r.popAnakanHa || '')}"></td>
-      <td><input type="text" class="bons-cell-inp wide bons-cell-auto" data-field="potBonggolTonHaIndukan" value="${escAttr(r.potBonggolTonHaIndukan || '')}" readonly tabindex="-1"></td>
-      <td><input type="text" class="bons-cell-inp wide bons-cell-auto" data-field="potBonggolTonHaAnakan" value="${escAttr(r.potBonggolTonHaAnakan || '')}" readonly tabindex="-1"></td>
-      <td><input type="text" class="bons-cell-inp wide bons-cell-total-red" data-field="potBonggolTonHaTotal" value="${escAttr(r.potBonggolTonHaTotal || '')}" readonly tabindex="-1"></td>
-      <td><input type="text" class="bons-cell-inp wide bons-cell-auto" data-field="potBrossTonHaIndukan" value="${escAttr(r.potBrossTonHaIndukan || '')}" readonly tabindex="-1"></td>
-      <td><input type="text" class="bons-cell-inp wide bons-cell-auto" data-field="potBrossTonHaAnakan" value="${escAttr(r.potBrossTonHaAnakan || '')}" readonly tabindex="-1"></td>
-      <td><input type="text" class="bons-cell-inp wide bons-cell-total-red" data-field="potBrossTonHaTotal" value="${escAttr(r.potBrossTonHaTotal || '')}" readonly tabindex="-1"></td>
+      <td><input type="text" class="bons-cell-inp fw-bold" data-field="rekapNoPlot" value="${escAttr(r.rekapNoPlot || '')}"></td>
+      <td><input type="text" inputmode="decimal" enterkeyhint="next" class="bons-cell-inp wide" data-field="luasPlotHa" value="${escAttr(r.luasPlotHa || '')}" oninput="calcBonggolRekapAvg()"></td>
+      <td><input type="text" inputmode="decimal" enterkeyhint="next" class="bons-cell-inp wide" data-field="popIndukanHa" value="${escAttr(r.popIndukanHa || '')}" oninput="calcBonggolRekapAvg()"></td>
+      <td><input type="text" inputmode="decimal" enterkeyhint="next" class="bons-cell-inp wide" data-field="popAnakanHa" value="${escAttr(r.popAnakanHa || '')}" oninput="calcBonggolRekapAvg()"></td>
+      <td><input type="text" inputmode="decimal" enterkeyhint="next" class="bons-cell-inp wide" data-field="potBonggolTonIndukan" value="${escAttr(r.potBonggolTonIndukan || '')}" oninput="calcBonggolRekapAvg()"></td>
+      <td><input type="text" inputmode="decimal" enterkeyhint="next" class="bons-cell-inp wide" data-field="potBonggolTonAnakan" value="${escAttr(r.potBonggolTonAnakan || '')}" oninput="calcBonggolRekapAvg()"></td>
+      <td><input type="text" inputmode="decimal" enterkeyhint="next" class="bons-cell-inp wide" data-field="potBonggolTonHaIndukan" value="${escAttr(r.potBonggolTonHaIndukan || '')}" oninput="calcRekapRow('${rid}')"></td>
+      <td><input type="text" inputmode="decimal" enterkeyhint="next" class="bons-cell-inp wide" data-field="potBonggolTonHaAnakan" value="${escAttr(r.potBonggolTonHaAnakan || '')}" oninput="calcRekapRow('${rid}')"></td>
+      <td><input type="text" class="bons-cell-inp wide bons-cell-auto" data-field="potBonggolTonHaTotal" value="${escAttr(r.potBonggolTonHaTotal || '')}" readonly tabindex="-1"></td>
+      <td><input type="text" inputmode="decimal" enterkeyhint="next" class="bons-cell-inp wide" data-field="potBrossTonIndukan" value="${escAttr(r.potBrossTonIndukan || '')}" oninput="calcRekapRow('${rid}')"></td>
+      <td><input type="text" inputmode="decimal" enterkeyhint="next" class="bons-cell-inp wide" data-field="potBrossTonAnakan" value="${escAttr(r.potBrossTonAnakan || '')}" oninput="calcRekapRow('${rid}')"></td>
+      <td><input type="text" class="bons-cell-inp wide bons-cell-auto" data-field="potBrossTonTotal" value="${escAttr(r.potBrossTonTotal || '')}" readonly tabindex="-1"></td>
     `;
     rekapBody.appendChild(trR);
-    if (!isRestoringDraft) {
-      recalcAllPlots();
-      scheduleSaveDraft();
-    }
+    calcRekapRow(rid);
   }
 
   function removeSamplePlot(pid) {
-    const sampleRows = Array.from(document.querySelectorAll('#bonggolSampleBody tr'));
+    const sampleRows = document.querySelectorAll('#bonggolSampleBody tr');
     if (sampleRows.length <= 1) {
       alert('Minimal harus ada 1 plot di Tabel 1.');
       return;
     }
     const sEl = document.getElementById(pid);
-    if (sEl) {
-      const idx = sampleRows.indexOf(sEl);
-      sEl.remove();
-      const rRows = Array.from(document.querySelectorAll('#bonggolRekapBody tr'));
-      if (idx >= 0 && rRows[idx] && rRows.length > 1) {
-        rRows[idx].remove();
-      }
-    }
-    recalcAllPlots();
+    if (sEl) sEl.remove();
     scheduleSaveDraft();
   }
 
@@ -1047,12 +863,14 @@
           luasPlotHa: i === 0 ? getR('luasPlotHa') : '',
           popIndukanHa: i === 0 ? getR('popIndukanHa') : '',
           popAnakanHa: i === 0 ? getR('popAnakanHa') : '',
+          potBonggolTonIndukan: i === 0 ? getR('potBonggolTonIndukan') : '',
+          potBonggolTonAnakan: i === 0 ? getR('potBonggolTonAnakan') : '',
           potBonggolTonHaIndukan: i === 0 ? getR('potBonggolTonHaIndukan') : '',
           potBonggolTonHaAnakan: i === 0 ? getR('potBonggolTonHaAnakan') : '',
           potBonggolTonHaTotal: i === 0 ? getR('potBonggolTonHaTotal') : '',
-          potBrossTonHaIndukan: i === 0 ? getR('potBrossTonHaIndukan') : '',
-          potBrossTonHaAnakan: i === 0 ? getR('potBrossTonHaAnakan') : '',
-          potBrossTonHaTotal: i === 0 ? getR('potBrossTonHaTotal') : ''
+          potBrossTonIndukan: i === 0 ? getR('potBrossTonIndukan') : '',
+          potBrossTonAnakan: i === 0 ? getR('potBrossTonAnakan') : '',
+          potBrossTonTotal: i === 0 ? getR('potBrossTonTotal') : ''
         });
       }
     }
@@ -1093,12 +911,14 @@
         luasPlotHa: getR('luasPlotHa'),
         popIndukanHa: getR('popIndukanHa'),
         popAnakanHa: getR('popAnakanHa'),
+        potBonggolTonIndukan: getR('potBonggolTonIndukan'),
+        potBonggolTonAnakan: getR('potBonggolTonAnakan'),
         potBonggolTonHaIndukan: getR('potBonggolTonHaIndukan'),
         potBonggolTonHaAnakan: getR('potBonggolTonHaAnakan'),
         potBonggolTonHaTotal: getR('potBonggolTonHaTotal'),
-        potBrossTonHaIndukan: getR('potBrossTonHaIndukan'),
-        potBrossTonHaAnakan: getR('potBrossTonHaAnakan'),
-        potBrossTonHaTotal: getR('potBrossTonHaTotal')
+        potBrossTonIndukan: getR('potBrossTonIndukan'),
+        potBrossTonAnakan: getR('potBrossTonAnakan'),
+        potBrossTonTotal: getR('potBrossTonTotal')
       };
     });
 
@@ -1114,11 +934,12 @@
     if (!snap) return false;
     if ((snap.lokasi || '').trim() || (snap.pengamat || '').trim()) return true;
     const hasS = (snap.samplePlots || []).some(p =>
-      (p.noPlot || '').trim() ||
+      (p.noPlot || '').trim() || (p.indukTotalSample || '').trim() ||
       (p.indukGt15Jml || '').trim() || (p.indukGt15Berat || '').trim() ||
       (p.indukLe15Jml || '').trim() || (p.indukLe15Berat || '').trim() ||
-      (p.anakGt15Jml || '').trim() || (p.anakGt15Berat || '').trim() ||
-      (p.anakLe15Jml || '').trim() || (p.anakLe15Berat || '').trim() ||
+      (p.anakTotalSample || '').trim() || (p.anakGt15Jml || '').trim() ||
+      (p.anakGt15Berat || '').trim() || (p.anakLe15Jml || '').trim() ||
+      (p.anakLe15Berat || '').trim() ||
       (p.barisKeList || []).some(v => String(v || '').trim() !== '') ||
       (p.indukJmlSampleList || []).some(v => String(v || '').trim() !== '') ||
       (p.anakJmlSampleList || []).some(v => String(v || '').trim() !== '')
@@ -1126,12 +947,19 @@
     if (hasS) return true;
     return (snap.rekapPlots || []).some(r =>
       (r.rekapNoPlot || '').trim() || (r.luasPlotHa || '').trim() ||
-      (r.popIndukanHa || '').trim() || (r.popAnakanHa || '').trim()
+      (r.popIndukanHa || '').trim() || (r.popAnakanHa || '').trim() ||
+      (r.potBonggolTonIndukan || '').trim() || (r.potBonggolTonAnakan || '').trim() ||
+      (r.potBonggolTonHaIndukan || '').trim() || (r.potBonggolTonHaAnakan || '').trim() ||
+      (r.potBrossTonIndukan || '').trim() || (r.potBrossTonAnakan || '').trim()
     );
   }
 
+  function scheduleSaveDraft() {
+    clearTimeout(saveTimer);
+    saveTimer = setTimeout(saveDraftNow, 250);
+  }
+
   function saveDraftNow() {
-    if (isRestoringDraft) return;
     const snap = buildDraftSnapshot();
     if (hasAnyDraftContent(snap)) {
       localStorage.setItem(DRAFT_KEY, JSON.stringify(snap));
@@ -1146,38 +974,8 @@
     }
   }
 
-  function scheduleSaveDraft() {
-    clearTimeout(saveTimer);
-    saveDraftNow();
-    saveTimer = setTimeout(saveDraftNow, 250);
-  }
-
-  function readSavedDraft() {
-    const keys = [DRAFT_KEY, ...LEGACY_DRAFT_KEYS];
-    for (const k of keys) {
-      const raw = localStorage.getItem(k);
-      if (!raw) continue;
-      try {
-        const parsed = JSON.parse(raw);
-        if (hasAnyDraftContent(parsed)) {
-          if (k !== DRAFT_KEY) {
-            localStorage.setItem(DRAFT_KEY, JSON.stringify(parsed));
-          }
-          return parsed;
-        }
-      } catch (e) {}
-    }
-    return null;
-  }
-
-  function clearAllDrafts() {
-    clearTimeout(saveTimer);
-    [DRAFT_KEY, ...LEGACY_DRAFT_KEYS].forEach(k => localStorage.removeItem(k));
-    document.getElementById('draftSavedTime').textContent = '';
-  }
-
   function initBonggolForm() {
-    isRestoringDraft = true;
+    clearTimeout(saveTimer);
     document.getElementById('bgHariTgl').value = getTodayHariTanggalIndo();
     document.getElementById('bgNamaPengamat').value = '';
     document.getElementById('bgLokasi').value = '';
@@ -1187,32 +985,40 @@
     samplePlotSeq = 0;
     rekapPlotSeq = 0;
 
-    const draft = readSavedDraft();
-    if (draft) {
-      document.getElementById('bgNamaPengamat').value = draft.pengamat || '';
-      document.getElementById('bgLokasi').value = draft.lokasi || '';
+    const savedRaw = localStorage.getItem(DRAFT_KEY);
+    if (savedRaw) {
+      try {
+        const draft = JSON.parse(savedRaw);
+        if (hasAnyDraftContent(draft)) {
+          document.getElementById('bgNamaPengamat').value = draft.pengamat || '';
+          document.getElementById('bgLokasi').value = draft.lokasi || '';
 
-      const sList = Array.isArray(draft.samplePlots) && draft.samplePlots.length > 0 ? draft.samplePlots : [{}];
-      const rList = Array.isArray(draft.rekapPlots) && draft.rekapPlots.length > 0 ? draft.rekapPlots : [{}];
+          const sList = Array.isArray(draft.samplePlots) && draft.samplePlots.length > 0 ? [draft.samplePlots[0]] : [{}];
+          const rList = Array.isArray(draft.rekapPlots) && draft.rekapPlots.length > 0 ? [draft.rekapPlots[0]] : [{}];
 
-      sList.forEach(item => addSamplePlot(item));
-      rList.forEach(item => addRekapPlot(item));
-      isRestoringDraft = false;
-      recalcAllPlots();
-      saveDraftNow();
-      document.getElementById('draftSavedTime').textContent = 'Draft tersimpan & dipulihkan';
-      return;
+          sList.forEach(item => addSamplePlot(item));
+          rList.forEach(item => addRekapPlot(item));
+          calcBonggolRekapAvg();
+          document.getElementById('draftSavedTime').textContent = 'Draft sebelumnya dipulihkan';
+          return;
+        }
+        localStorage.removeItem(DRAFT_KEY);
+      } catch (e) {
+        localStorage.removeItem(DRAFT_KEY);
+      }
     }
 
     addSamplePlot();
     addRekapPlot();
-    isRestoringDraft = false;
-    recalcAllPlots();
+    calcBonggolRekapAvg();
   }
 
   function resetDraftForm() {
     if (!confirm('Hapus semua ketikan di formulir ini dan mulai dari kosong?')) return;
-    clearAllDrafts();
+    clearTimeout(saveTimer);
+    localStorage.removeItem(DRAFT_KEY);
+    OLD_DRAFT_KEYS.forEach(k => localStorage.removeItem(k));
+    document.getElementById('draftSavedTime').textContent = '';
     initBonggolForm();
   }
 
@@ -1305,7 +1111,6 @@
   }
 
   async function submitPotensiBonggolForm() {
-    recalcAllPlots();
     const lokasi = document.getElementById('bgLokasi').value.trim();
     if (!lokasi) {
       alert('Kolom LOKASI wajib diisi sebagai identitas wilayah pengamatan!');
@@ -1320,7 +1125,10 @@
       r.indukGt15Jml || r.indukGt15Berat || r.indukLe15Jml || r.indukLe15Berat ||
       r.anakJmlSample || r.anakTotalSample ||
       r.anakGt15Jml || r.anakGt15Berat || r.anakLe15Jml || r.anakLe15Berat ||
-      r.rekapNoPlot || r.luasPlotHa || r.popIndukanHa || r.popAnakanHa
+      r.rekapNoPlot || r.luasPlotHa || r.popIndukanHa || r.popAnakanHa ||
+      r.potBonggolTonIndukan || r.potBonggolTonAnakan ||
+      r.potBonggolTonHaIndukan || r.potBonggolTonHaAnakan ||
+      r.potBrossTonIndukan || r.potBrossTonAnakan
     );
 
     if (!hasData) {
@@ -1353,7 +1161,10 @@
     });
     saveQueue(queue);
 
-    clearAllDrafts();
+    clearTimeout(saveTimer);
+    localStorage.removeItem(DRAFT_KEY);
+    OLD_DRAFT_KEYS.forEach(k => localStorage.removeItem(k));
+    document.getElementById('draftSavedTime').textContent = '';
     initBonggolForm();
     updateBanner();
 
@@ -1373,29 +1184,10 @@
     }
   }
 
-  function handleLiveTableInput(e) {
-    if (e.target.matches('.bons-cell-inp')) {
-      const f = e.target.dataset.field;
-      if (f === 'luasPlotHa' || f === 'popIndukanHa' || f === 'popAnakanHa') {
-        if (e.target.value.trim() === '') {
-          e.target.dataset.userCleared = '1';
-        } else {
-          delete e.target.dataset.userCleared;
-        }
-      }
-      recalcAllPlots();
-      scheduleSaveDraft();
-    } else if (e.target.matches('.bons-meta-input')) {
+  document.addEventListener('input', e => {
+    if (e.target.matches('.bons-cell-inp, .bons-meta-input')) {
       scheduleSaveDraft();
     }
-  }
-
-  document.addEventListener('input', handleLiveTableInput);
-  document.addEventListener('change', handleLiveTableInput);
-
-  window.addEventListener('DOMContentLoaded', () => {
-    initBonggolForm();
-    updateBanner();
   });
 
   window.addEventListener('pageshow', () => {
