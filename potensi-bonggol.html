@@ -781,6 +781,24 @@
     }
 
     // Anakan > 15 cm = ((N / M) * PopAnak * RataAnak>15) / 1000
+    const luasPlotHa = getRNum('luasPlotHa');
+    const popIndukRaw = getRNum('popIndukanHa');
+    const popAnakRaw = getRNum('popAnakanHa');
+
+    // Potensi Bonggol (Ton/Ha):
+    // Indukan > 15 cm = ((F / E) * PopInduk * RataInduk>15) / 1000
+    const tonHaIndEl = rRow.querySelector('[data-field="potBonggolTonHaIndukan"]');
+    let tonHaInd = NaN;
+    if (tonHaIndEl) {
+      if (!isNaN(fJmlIndukGt15) && !isNaN(eTotSampleInduk) && eTotSampleInduk > 0 && !isNaN(popIndukRaw) && !isNaN(hRataIndukGt15)) {
+        tonHaInd = ((fJmlIndukGt15 / eTotSampleInduk) * popIndukRaw * hRataIndukGt15) / 1000;
+        tonHaIndEl.value = fmtNumBonggol(tonHaInd, 2);
+      } else {
+        tonHaIndEl.value = '';
+      }
+    }
+
+    // Anakan > 15 cm = ((N / M) * PopAnak * RataAnak>15) / 1000
     const tonHaAnkEl = rRow.querySelector('[data-field="potBonggolTonHaAnakan"]');
     let tonHaAnk = NaN;
     if (tonHaAnkEl) {
@@ -790,6 +808,21 @@
       } else {
         tonHaAnkEl.value = '';
       }
+    }
+
+    // Potensi Bonggol (Ton) per plot = Potensi Bonggol (Ton/Ha) * Luas Plot (Ha)
+    const potTonIndEl = rRow.querySelector('[data-field="potBonggolTonIndukan"]');
+    if (potTonIndEl) {
+      potTonIndEl.value = (!isNaN(tonHaInd) && !isNaN(luasPlotHa))
+        ? fmtNumBonggol(tonHaInd * luasPlotHa, 2)
+        : '';
+    }
+
+    const potTonAnkEl = rRow.querySelector('[data-field="potBonggolTonAnakan"]');
+    if (potTonAnkEl) {
+      potTonAnkEl.value = (!isNaN(tonHaAnk) && !isNaN(luasPlotHa))
+        ? fmtNumBonggol(tonHaAnk * luasPlotHa, 2)
+        : '';
     }
 
     // Total Potensi Bonggol (Ton/Ha) = SUM(Indukan > 15 cm + Anakan > 15 cm)
@@ -915,11 +948,11 @@
     trR.dataset.plotId = rid;
     trR.innerHTML = `
       <td><input type="text" class="bons-cell-inp fw-bold bons-cell-auto" data-field="rekapNoPlot" value="${escAttr(r.rekapNoPlot || '')}" oninput="calcBonggolRekapAvg()"></td>
-      <td><input type="text" inputmode="decimal" enterkeyhint="next" class="bons-cell-inp wide" data-field="luasPlotHa" value="${escAttr(r.luasPlotHa || '')}" oninput="calcBonggolRekapAvg()"></td>
+      <td><input type="text" inputmode="decimal" enterkeyhint="next" class="bons-cell-inp wide" data-field="luasPlotHa" value="${escAttr(r.luasPlotHa || '')}" oninput="calcRekapRow('${rid}')"></td>
       <td><input type="text" inputmode="decimal" enterkeyhint="next" class="bons-cell-inp wide" data-field="popIndukanHa" value="${escAttr(r.popIndukanHa || '')}" oninput="calcRekapRow('${rid}')"></td>
       <td><input type="text" inputmode="decimal" enterkeyhint="next" class="bons-cell-inp wide" data-field="popAnakanHa" value="${escAttr(r.popAnakanHa || '')}" oninput="calcRekapRow('${rid}')"></td>
-      <td><input type="text" inputmode="decimal" enterkeyhint="next" class="bons-cell-inp wide" data-field="potBonggolTonIndukan" value="${escAttr(r.potBonggolTonIndukan || '')}" oninput="calcBonggolRekapAvg()"></td>
-      <td><input type="text" inputmode="decimal" enterkeyhint="next" class="bons-cell-inp wide" data-field="potBonggolTonAnakan" value="${escAttr(r.potBonggolTonAnakan || '')}" oninput="calcBonggolRekapAvg()"></td>
+      <td><input type="text" class="bons-cell-inp wide bons-cell-auto" data-field="potBonggolTonIndukan" value="${escAttr(r.potBonggolTonIndukan || '')}" readonly tabindex="-1"></td>
+      <td><input type="text" class="bons-cell-inp wide bons-cell-auto" data-field="potBonggolTonAnakan" value="${escAttr(r.potBonggolTonAnakan || '')}" readonly tabindex="-1"></td>
       <td><input type="text" class="bons-cell-inp wide bons-cell-auto" data-field="potBonggolTonHaIndukan" value="${escAttr(r.potBonggolTonHaIndukan || '')}" readonly tabindex="-1"></td>
       <td><input type="text" class="bons-cell-inp wide bons-cell-auto" data-field="potBonggolTonHaAnakan" value="${escAttr(r.potBonggolTonHaAnakan || '')}" readonly tabindex="-1"></td>
       <td><input type="text" class="bons-cell-inp wide bons-cell-auto" data-field="potBonggolTonHaTotal" value="${escAttr(r.potBonggolTonHaTotal || '')}" readonly tabindex="-1"></td>
@@ -942,16 +975,23 @@
   }
 
   function removeSamplePlot(pid) {
-    const sampleRows = document.querySelectorAll('#bonggolSampleBody tr');
+    const sampleBody = document.getElementById('bonggolSampleBody');
+    const sampleRows = Array.from(sampleBody.querySelectorAll('tr'));
     if (sampleRows.length <= 1) {
       alert('Minimal harus ada 1 plot di Tabel 1.');
       return;
     }
     const sEl = document.getElementById(pid);
+    const idx = sEl ? sampleRows.indexOf(sEl) : -1;
     if (sEl) sEl.remove();
+
+    const rekapRows = Array.from(document.querySelectorAll('#bonggolRekapBody tr'));
+    if (idx >= 0 && rekapRows[idx] && rekapRows.length > 1) {
+      rekapRows[idx].remove();
+    }
+    calcBonggolRekapAvg();
     scheduleSaveDraft();
   }
-
   function collectPotensiBonggolRows() {
     const sRows = Array.from(document.querySelectorAll('#bonggolSampleBody tr'));
     const rRows = Array.from(document.querySelectorAll('#bonggolRekapBody tr'));
