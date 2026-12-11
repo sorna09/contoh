@@ -699,7 +699,6 @@
     const sRow = document.getElementById(pid);
     if (!sRow) return;
 
-    // 1. Total Sample Tanaman Indukan = SUM 7 baris & Anakan = SUM 7 baris
     const indukTotRes = sumSub7Field(sRow, 'indukJmlSample');
     const indukTotEl = sRow.querySelector('[data-field="indukTotalSample"]');
     if (indukTotEl) {
@@ -712,7 +711,6 @@
       anakTotEl.value = anakTotRes.hasAny ? fmtNumBonggol(anakTotRes.sum, 2) : '';
     }
 
-    // 2. Rata2 Berat (Kg) = Total Berat / Total Jumlah (Btg)
     const setRata2 = (jmlField, brtField, outField) => {
       const jml = parseNumBonggol(sRow.querySelector(`[data-field="${jmlField}"]`)?.value);
       const brt = parseNumBonggol(sRow.querySelector(`[data-field="${brtField}"]`)?.value);
@@ -730,7 +728,6 @@
     setRata2('anakGt15Jml', 'anakGt15Berat', 'anakGt15Rata2');
     setRata2('anakLe15Jml', 'anakLe15Berat', 'anakLe15Rata2');
 
-    // Sinkronkan No. Plot & hitung ulang baris Tabel 2 pada urutan plot yang sama
     syncPlotNoToRekap(pid);
     const sRows = Array.from(document.querySelectorAll('#bonggolSampleBody tr'));
     const pIdx = sRows.indexOf(sRow);
@@ -834,6 +831,7 @@
     }
 
     calcBonggolRekapAvg();
+  }
 
   function calcBonggolRekapAvg() {
     const rRows = Array.from(document.querySelectorAll('#bonggolRekapBody tr'));
@@ -1317,7 +1315,7 @@
     }
   }
 
- document.addEventListener('input', e => {
+  document.addEventListener('input', e => {
     if (e.target.matches('.sub7-inp')) {
       const sRow = e.target.closest('tr[data-plot-id]');
       if (sRow) calcSampleRow(sRow.id);
