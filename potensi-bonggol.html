@@ -582,13 +582,14 @@
 <script>
   const GAS_WEB_APP_URL = 'https://script.google.com/macros/s/AKfycbzRKIXvjNCzxPk0aFPptT7S4Y6a5Xh_1d8elkgcePMq4GTczkBT_qWryvrmavGe9Uq2/exec';
 
-  const DRAFT_KEY = 'ggp_md2_draft_potensi_bonggol_v6';
+  const DRAFT_KEY = 'ggp_md2_draft_potensi_bonggol_clean_v1';
   const OLD_DRAFT_KEYS = [
     'ggp_md2_draft_potensi_bonggol_v1',
     'ggp_md2_draft_potensi_bonggol_v2',
     'ggp_md2_draft_potensi_bonggol_v3',
     'ggp_md2_draft_potensi_bonggol_v4',
     'ggp_md2_draft_potensi_bonggol_v5',
+    'ggp_md2_draft_potensi_bonggol_v6',
     'ggp_md2_draft_potensi_bonggol_fixed_v1'
   ];
   const QUEUE_KEY = 'ggp_md2_antrean_json_v1';
@@ -928,7 +929,8 @@
     return collected;
   }
 
-  function isPlotDirty(p) {
+  // Simpan hanya kolom yang benar-benar diinput user (bukan kolom auto-hitung)
+  function isPlotInputFilled(p) {
     if (!p) return false;
     return Boolean(
       (p.noPlot || '').trim() ||
@@ -949,15 +951,18 @@
     );
   }
 
-  function buildDraftSnapshot() {
+  function buildFilledDraft() {
     const sRows = Array.from(document.querySelectorAll('#bonggolSampleBody tr'));
-    const rawPlots = sRows.map(sRow => {
+    const filledPlots = [];
+
+    sRows.forEach(sRow => {
       const idx = sRow.dataset.plotIdx;
       const rRow = document.getElementById('rplot_' + idx);
       const getS = f => (sRow.querySelector(`[data-field="${f}"]`)?.value || '').trim();
       const getR = f => (rRow?.querySelector(`[data-field="${f}"]`)?.value || '').trim();
       const getSubList = f => Array.from(sRow.querySelectorAll(`[data-sub-field="${f}"]`)).map(el => el.value.trim());
-      return {
+
+      const plotObj = {
         noPlot: getS('noPlot'),
         barisKeList: getSubList('barisKe'),
         indukJmlSampleList: getSubList('indukJmlSample'),
@@ -975,20 +980,16 @@
         popIndukanHa: getR('popIndukanHa'),
         popAnakanHa: getR('popAnakanHa')
       };
+
+      if (isPlotInputFilled(plotObj)) {
+        filledPlots.push(plotObj);
+      }
     });
 
-    const dirtyPlots = rawPlots.filter(isPlotDirty);
-    return {
-      lokasi: document.getElementById('bgLokasi').value.trim(),
-      pengamat: document.getElementById('bgNamaPengamat').value.trim(),
-      plots: dirtyPlots.length > 0 ? dirtyPlots : (rawPlots.length > 0 ? [rawPlots[0]] : [])
-    };
-  }
+    const lokasi = document.getElementById('bgLokasi').value.trim();
+    const pengamat = document.getElementById('bgNamaPengamat').value.trim();
 
-  function hasAnyDraftContent(snap) {
-    if (!snap) return false;
-    if ((snap.lokasi || '').trim() || (snap.pengamat || '').trim()) return true;
-    return (snap.plots || []).some(isPlotDirty);
+    return { lokasi, pengamat, plots: filledPlots };
   }
 
   function scheduleSaveDraft() {
@@ -997,9 +998,10 @@
   }
 
   function saveDraftNow() {
-    const snap = buildDraftSnapshot();
-    if (hasAnyDraftContent(snap)) {
-      localStorage.setItem(DRAFT_KEY, JSON.stringify(snap));
+    const draft = buildFilledDraft();
+    const hasInput = Boolean(draft.lokasi || draft.pengamat || draft.plots.length > 0);
+    if (hasInput) {
+      localStorage.setItem(DRAFT_KEY, JSON.stringify(draft));
       const now = new Date();
       const hh = String(now.getHours()).padStart(2, '0');
       const mm = String(now.getMinutes()).padStart(2, '0');
@@ -1025,12 +1027,15 @@
     if (savedRaw) {
       try {
         const draft = JSON.parse(savedRaw);
-        const validPlots = Array.isArray(draft.plots) ? draft.plots.filter(isPlotDirty) : [];
-        if ((draft.lokasi || '').trim() || (draft.pengamat || '').trim() || validPlots.length > 0) {
+        const plots = Array.isArray(draft.plots) ? draft.plots.filter(isPlotInputFilled) : [];
+        if (draft.lokasi || draft.pengamat || plots.length > 0) {
           document.getElementById('bgNamaPengamat').value = draft.pengamat || '';
           document.getElementById('bgLokasi').value = draft.lokasi || '';
-          const renderList = validPlots.length > 0 ? validPlots : [{}];
-          renderList.forEach(item => addPlotPair(item));
+          if (plots.length > 0) {
+            plots.forEach(item => addPlotPair(item));
+          } else {
+            addPlotPair();
+          }
           document.getElementById('draftSavedTime').textContent = 'Draft sebelumnya dipulihkan';
           return;
         }
