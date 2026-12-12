@@ -582,13 +582,14 @@
 <script>
   const GAS_WEB_APP_URL = 'https://script.google.com/macros/s/AKfycbzRKIXvjNCzxPk0aFPptT7S4Y6a5Xh_1d8elkgcePMq4GTczkBT_qWryvrmavGe9Uq2/exec';
 
-  const DRAFT_KEY = 'ggp_md2_draft_potensi_bonggol_fixed_v1';
+  const DRAFT_KEY = 'ggp_md2_draft_potensi_bonggol_v6';
   const OLD_DRAFT_KEYS = [
     'ggp_md2_draft_potensi_bonggol_v1',
     'ggp_md2_draft_potensi_bonggol_v2',
     'ggp_md2_draft_potensi_bonggol_v3',
     'ggp_md2_draft_potensi_bonggol_v4',
-    'ggp_md2_draft_potensi_bonggol_v5'
+    'ggp_md2_draft_potensi_bonggol_v5',
+    'ggp_md2_draft_potensi_bonggol_fixed_v1'
   ];
   const QUEUE_KEY = 'ggp_md2_antrean_json_v1';
   const SUB_ROWS_COUNT = 7;
@@ -927,9 +928,30 @@
     return collected;
   }
 
+  function isPlotDirty(p) {
+    if (!p) return false;
+    return Boolean(
+      (p.noPlot || '').trim() ||
+      (p.rekapNoPlot || '').trim() ||
+      (p.luasPlotHa || '').trim() ||
+      (p.popIndukanHa || '').trim() ||
+      (p.popAnakanHa || '').trim() ||
+      (p.indukGt15Jml || '').trim() ||
+      (p.indukGt15Berat || '').trim() ||
+      (p.indukLe15Jml || '').trim() ||
+      (p.indukLe15Berat || '').trim() ||
+      (p.anakGt15Jml || '').trim() ||
+      (p.anakGt15Berat || '').trim() ||
+      (p.anakLe15Jml || '').trim() ||
+      (p.anakLe15Berat || '').trim() ||
+      (p.indukJmlSampleList || []).some(v => String(v || '').trim() !== '') ||
+      (p.anakJmlSampleList || []).some(v => String(v || '').trim() !== '')
+    );
+  }
+
   function buildDraftSnapshot() {
     const sRows = Array.from(document.querySelectorAll('#bonggolSampleBody tr'));
-    const plots = sRows.map(sRow => {
+    const rawPlots = sRows.map(sRow => {
       const idx = sRow.dataset.plotIdx;
       const rRow = document.getElementById('rplot_' + idx);
       const getS = f => (sRow.querySelector(`[data-field="${f}"]`)?.value || '').trim();
@@ -955,26 +977,18 @@
       };
     });
 
+    const dirtyPlots = rawPlots.filter(isPlotDirty);
     return {
       lokasi: document.getElementById('bgLokasi').value.trim(),
       pengamat: document.getElementById('bgNamaPengamat').value.trim(),
-      plots
+      plots: dirtyPlots.length > 0 ? dirtyPlots : (rawPlots.length > 0 ? [rawPlots[0]] : [])
     };
   }
 
   function hasAnyDraftContent(snap) {
     if (!snap) return false;
     if ((snap.lokasi || '').trim() || (snap.pengamat || '').trim()) return true;
-    return (snap.plots || []).some(p =>
-      (p.noPlot || '').trim() || (p.rekapNoPlot || '').trim() ||
-      (p.luasPlotHa || '').trim() || (p.popIndukanHa || '').trim() || (p.popAnakanHa || '').trim() ||
-      (p.indukGt15Jml || '').trim() || (p.indukGt15Berat || '').trim() ||
-      (p.indukLe15Jml || '').trim() || (p.indukLe15Berat || '').trim() ||
-      (p.anakGt15Jml || '').trim() || (p.anakGt15Berat || '').trim() ||
-      (p.anakLe15Jml || '').trim() || (p.anakLe15Berat || '').trim() ||
-      (p.indukJmlSampleList || []).some(v => String(v || '').trim() !== '') ||
-      (p.anakJmlSampleList || []).some(v => String(v || '').trim() !== '')
-    );
+    return (snap.plots || []).some(isPlotDirty);
   }
 
   function scheduleSaveDraft() {
@@ -998,6 +1012,7 @@
   }
 
   function initBonggolForm() {
+    clearTimeout(saveTimer);
     document.getElementById('bgHariTgl').value = getTodayHariTanggalIndo();
     document.getElementById('bgNamaPengamat').value = '';
     document.getElementById('bgLokasi').value = '';
@@ -1010,11 +1025,12 @@
     if (savedRaw) {
       try {
         const draft = JSON.parse(savedRaw);
-        if (hasAnyDraftContent(draft)) {
+        const validPlots = Array.isArray(draft.plots) ? draft.plots.filter(isPlotDirty) : [];
+        if ((draft.lokasi || '').trim() || (draft.pengamat || '').trim() || validPlots.length > 0) {
           document.getElementById('bgNamaPengamat').value = draft.pengamat || '';
           document.getElementById('bgLokasi').value = draft.lokasi || '';
-          const pList = Array.isArray(draft.plots) && draft.plots.length > 0 ? draft.plots : [{}];
-          pList.forEach(item => addPlotPair(item));
+          const renderList = validPlots.length > 0 ? validPlots : [{}];
+          renderList.forEach(item => addPlotPair(item));
           document.getElementById('draftSavedTime').textContent = 'Draft sebelumnya dipulihkan';
           return;
         }
@@ -1031,6 +1047,7 @@
     if (!confirm('Hapus semua ketikan di formulir ini dan mulai dari kosong?')) return;
     clearTimeout(saveTimer);
     localStorage.removeItem(DRAFT_KEY);
+    OLD_DRAFT_KEYS.forEach(k => localStorage.removeItem(k));
     document.getElementById('draftSavedTime').textContent = '';
     initBonggolForm();
   }
@@ -1175,6 +1192,7 @@
 
     clearTimeout(saveTimer);
     localStorage.removeItem(DRAFT_KEY);
+    OLD_DRAFT_KEYS.forEach(k => localStorage.removeItem(k));
     document.getElementById('draftSavedTime').textContent = '';
     initBonggolForm();
     updateBanner();
