@@ -747,6 +747,7 @@
     const rJml = sRow ? parseNumBonggol(sRow.querySelector('[data-field="anakLe15Jml"]')?.value) : NaN;
     const tRata = sRow ? parseNumBonggol(sRow.querySelector('[data-field="anakLe15Rata2"]')?.value) : NaN;
 
+    const luasHa = parseNumBonggol(rRow.querySelector('[data-field="luasPlotHa"]')?.value);
     const wPopInduk = parseNumBonggol(rRow.querySelector('[data-field="popIndukanHa"]')?.value);
     const xPopAnak = parseNumBonggol(rRow.querySelector('[data-field="popAnakanHa"]')?.value);
 
@@ -765,6 +766,20 @@
     if (!isNaN(oJml) && !isNaN(nTotalSample) && nTotalSample !== 0 && !isNaN(xPopAnak) && !isNaN(qRata)) {
       tonHaAnk = ((oJml / nTotalSample) * xPopAnak * qRata) / 1000;
       if (outTonHaAnk) outTonHaAnk.value = fmtNumBonggol(tonHaAnk, 2);
+    }
+
+    const outPotTonInd = rRow.querySelector('[data-field="potBonggolTonIndukan"]');
+    if (outPotTonInd) {
+      outPotTonInd.value = (!isNaN(tonHaInd) && !isNaN(luasHa))
+        ? fmtNumBonggol(tonHaInd * luasHa, 2)
+        : '';
+    }
+
+    const outPotTonAnk = rRow.querySelector('[data-field="potBonggolTonAnakan"]');
+    if (outPotTonAnk) {
+      outPotTonAnk.value = (!isNaN(tonHaAnk) && !isNaN(luasHa))
+        ? fmtNumBonggol(tonHaAnk * luasHa, 2)
+        : '';
     }
 
     const tonHaTot = rRow.querySelector('[data-field="potBonggolTonHaTotal"]');
