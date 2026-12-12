@@ -999,8 +999,116 @@
     return collected;
   }
 
+let isFormInitializing = false;
+
+  function isPlotPairEmpty(s, r) {
+    const sp = s || {};
+    const rp = r || {};
+    const hasSample =
+      String(sp.noPlot || '').trim() !== '' ||
+      String(sp.indukGt15Jml || '').trim() !== '' ||
+      String(sp.indukGt15Berat || '').trim() !== '' ||
+      String(sp.indukLe15Jml || '').trim() !== '' ||
+      String(sp.indukLe15Berat || '').trim() !== '' ||
+      String(sp.anakGt15Jml || '').trim() !== '' ||
+      String(sp.anakGt15Berat || '').trim() !== '' ||
+      String(sp.anakLe15Jml || '').trim() !== '' ||
+      String(sp.anakLe15Berat || '').trim() !== '' ||
+      (Array.isArray(sp.barisKeList) && sp.barisKeList.some(v => String(v || '').trim() !== '')) ||
+      (Array.isArray(sp.indukJmlSampleList) && sp.indukJmlSampleList.some(v => String(v || '').trim() !== '')) ||
+      (Array.isArray(sp.anakJmlSampleList) && sp.anakJmlSampleList.some(v => String(v || '').trim() !== ''));
+
+    const hasRekap =
+      String(rp.luasPlotHa || '').trim() !== '' ||
+      String(rp.popIndukanHa || '').trim() !== '' ||
+      String(rp.popAnakanHa || '').trim() !== '';
+
+    return !(hasSample || hasRekap);
+  }
+
+  function getPlotSignature(s, r) {
+    return JSON.stringify({
+      noPlot: String(s?.noPlot || '').trim(),
+      barisKeList: (s?.barisKeList || []).map(v => String(v || '').trim()),
+      indukJmlSampleList: (s?.indukJmlSampleList || []).map(v => String(v || '').trim()),
+      indukGt15Jml: String(s?.indukGt15Jml || '').trim(),
+      indukGt15Berat: String(s?.indukGt15Berat || '').trim(),
+      indukLe15Jml: String(s?.indukLe15Jml || '').trim(),
+      indukLe15Berat: String(s?.indukLe15Berat || '').trim(),
+      anakJmlSampleList: (s?.anakJmlSampleList || []).map(v => String(v || '').trim()),
+      anakGt15Jml: String(s?.anakGt15Jml || '').trim(),
+      anakGt15Berat: String(s?.anakGt15Berat || '').trim(),
+      anakLe15Jml: String(s?.anakLe15Jml || '').trim(),
+      anakLe15Berat: String(s?.anakLe15Berat || '').trim(),
+      luasPlotHa: String(r?.luasPlotHa || '').trim(),
+      popIndukanHa: String(r?.popIndukanHa || '').trim(),
+      popAnakanHa: String(r?.popAnakanHa || '').trim()
+    });
+  }
+
+  function sanitizePlotArrays(rawSampleList, rawRekapList) {
+    const sList = Array.isArray(rawSampleList) ? rawSampleList : [];
+    const rList = Array.isArray(rawRekapList) ? rawRekapList : [];
+    const maxLen = Math.max(sList.length, rList.length);
+
+    const seenSigs = new Set();
+    const cleanSample = [];
+    const cleanRekap = [];
+
+    for (let i = 0; i < maxLen; i++) {
+      const sItem = sList[i] || {};
+      const rItem = rList[i] || {};
+      if (isPlotPairEmpty(sItem, rItem)) continue;
+
+      const sig = getPlotSignature(sItem, rItem);
+      if (seenSigs.has(sig)) continue;
+      seenSigs.add(sig);
+
+      cleanSample.push({
+        noPlot: String(sItem.noPlot || '').trim(),
+        barisKeList: Array.from({ length: SUB_ROWS_COUNT }, (_, idx) =>
+          Array.isArray(sItem.barisKeList) ? String(sItem.barisKeList[idx] ?? '').trim() : ''
+        ),
+        indukJmlSampleList: Array.from({ length: SUB_ROWS_COUNT }, (_, idx) =>
+          Array.isArray(sItem.indukJmlSampleList) ? String(sItem.indukJmlSampleList[idx] ?? '').trim() : ''
+        ),
+        indukTotalSample: String(sItem.indukTotalSample || '').trim(),
+        indukGt15Jml: String(sItem.indukGt15Jml || '').trim(),
+        indukGt15Berat: String(sItem.indukGt15Berat || '').trim(),
+        indukGt15Rata2: String(sItem.indukGt15Rata2 || '').trim(),
+        indukLe15Jml: String(sItem.indukLe15Jml || '').trim(),
+        indukLe15Berat: String(sItem.indukLe15Berat || '').trim(),
+        indukLe15Rata2: String(sItem.indukLe15Rata2 || '').trim(),
+        anakJmlSampleList: Array.from({ length: SUB_ROWS_COUNT }, (_, idx) =>
+          Array.isArray(sItem.anakJmlSampleList) ? String(sItem.anakJmlSampleList[idx] ?? '').trim() : ''
+        ),
+        anakTotalSample: String(sItem.anakTotalSample || '').trim(),
+        anakGt15Jml: String(sItem.anakGt15Jml || '').trim(),
+        anakGt15Berat: String(sItem.anakGt15Berat || '').trim(),
+        anakGt15Rata2: String(sItem.anakGt15Rata2 || '').trim(),
+        anakLe15Jml: String(sItem.anakLe15Jml || '').trim(),
+        anakLe15Berat: String(sItem.anakLe15Berat || '').trim(),
+        anakLe15Rata2: String(sItem.anakLe15Rata2 || '').trim()
+      });
+
+      cleanRekap.push({
+        luasPlotHa: String(rItem.luasPlotHa || '').trim(),
+        popIndukanHa: String(rItem.popIndukanHa || '').trim(),
+        popAnakanHa: String(rItem.popAnakanHa || '').trim(),
+        potBonggolTonHaIndukan: String(rItem.potBonggolTonHaIndukan || '').trim(),
+        potBonggolTonHaAnakan: String(rItem.potBonggolTonHaAnakan || '').trim(),
+        potBonggolTonHaTotal: String(rItem.potBonggolTonHaTotal || '').trim(),
+        potBrossTonIndukan: String(rItem.potBrossTonIndukan || '').trim(),
+        potBrossTonAnakan: String(rItem.potBrossTonAnakan || '').trim(),
+        potBrossTonTotal: String(rItem.potBrossTonTotal || '').trim()
+      });
+    }
+
+    return { samplePlots: cleanSample, rekapPlots: cleanRekap };
+  }
+
   function buildDraftSnapshot() {
-    const samplePlots = Array.from(document.querySelectorAll('#bonggolSampleBody tr')).map(sRow => {
+    const rawSamplePlots = Array.from(document.querySelectorAll('#bonggolSampleBody tr')).map(sRow => {
       const getS = f => (sRow.querySelector(`[data-field="${f}"]`)?.value || '').trim();
       const getSubList = f => Array.from(sRow.querySelectorAll(`[data-sub-field="${f}"]`)).map(el => el.value.trim());
       return {
@@ -1025,7 +1133,7 @@
       };
     });
 
-    const rekapPlots = Array.from(document.querySelectorAll('#bonggolRekapBody tr')).map(rRow => {
+    const rawRekapPlots = Array.from(document.querySelectorAll('#bonggolRekapBody tr')).map(rRow => {
       const getR = f => (rRow.querySelector(`[data-field="${f}"]`)?.value || '').trim();
       return {
         luasPlotHa: getR('luasPlotHa'),
@@ -1040,12 +1148,71 @@
       };
     });
 
+    const cleaned = sanitizePlotArrays(rawSamplePlots, rawRekapPlots);
+
     return {
       lokasi: document.getElementById('bgLokasi').value.trim(),
       pengamat: document.getElementById('bgNamaPengamat').value.trim(),
-      samplePlots,
-      rekapPlots
+      samplePlots: cleaned.samplePlots,
+      rekapPlots: cleaned.rekapPlots
     };
+  }
+
+  function initBonggolForm(forceReset) {
+    if (isFormInitializing) return;
+    isFormInitializing = true;
+
+    try {
+      clearTimeout(saveTimer);
+      document.getElementById('bgHariTgl').value = getTodayHariTanggalIndo();
+      document.getElementById('bgNamaPengamat').value = '';
+      document.getElementById('bgLokasi').value = '';
+      document.getElementById('bonggolSampleBody').innerHTML = '';
+      document.getElementById('bonggolRekapBody').innerHTML = '';
+      document.getElementById('draftSavedTime').textContent = '';
+      plotSeq = 0;
+
+      if (!forceReset) {
+        const savedRaw = localStorage.getItem(DRAFT_KEY);
+        if (savedRaw) {
+          try {
+            const parsed = JSON.parse(savedRaw);
+            const cleaned = sanitizePlotArrays(parsed?.samplePlots, parsed?.rekapPlots);
+            const normalizedDraft = {
+              lokasi: String(parsed?.lokasi || '').trim(),
+              pengamat: String(parsed?.pengamat || '').trim(),
+              samplePlots: cleaned.samplePlots,
+              rekapPlots: cleaned.rekapPlots
+            };
+
+            if (hasAnyDraftContent(normalizedDraft)) {
+              document.getElementById('bgNamaPengamat').value = normalizedDraft.pengamat;
+              document.getElementById('bgLokasi').value = normalizedDraft.lokasi;
+
+              if (normalizedDraft.samplePlots.length > 0) {
+                for (let i = 0; i < normalizedDraft.samplePlots.length; i++) {
+                  addPlotPair(normalizedDraft.samplePlots[i], normalizedDraft.rekapPlots[i] || {});
+                }
+              } else {
+                addPlotPair();
+              }
+
+              calcBonggolRekapAvg();
+              document.getElementById('draftSavedTime').textContent = 'Draft sebelumnya dipulihkan';
+              return;
+            }
+            localStorage.removeItem(DRAFT_KEY);
+          } catch (e) {
+            localStorage.removeItem(DRAFT_KEY);
+          }
+        }
+      }
+
+      addPlotPair();
+      calcBonggolRekapAvg();
+    } finally {
+      isFormInitializing = false;
+    }
   }
 
   function hasAnyDraftContent(snap) {
