@@ -1116,6 +1116,26 @@
     return !(hasSample || hasRekap);
   }
 
+  function getPlotSignature(s, r) {
+    return JSON.stringify({
+      noPlot: String(s?.noPlot || '').trim(),
+      barisKeList: (s?.barisKeList || []).map(v => String(v || '').trim()),
+      indukJmlSampleList: (s?.indukJmlSampleList || []).map(v => String(v || '').trim()),
+      indukGt15Jml: String(s?.indukGt15Jml || '').trim(),
+      indukGt15Berat: String(s?.indukGt15Berat || '').trim(),
+      indukLe15Jml: String(s?.indukLe15Jml || '').trim(),
+      indukLe15Berat: String(s?.indukLe15Berat || '').trim(),
+      anakJmlSampleList: (s?.anakJmlSampleList || []).map(v => String(v || '').trim()),
+      anakGt15Jml: String(s?.anakGt15Jml || '').trim(),
+      anakGt15Berat: String(s?.anakGt15Berat || '').trim(),
+      anakLe15Jml: String(s?.anakLe15Jml || '').trim(),
+      anakLe15Berat: String(s?.anakLe15Berat || '').trim(),
+      luasPlotHa: String(r?.luasPlotHa || '').trim(),
+      popIndukanHa: String(r?.popIndukanHa || '').trim(),
+      popAnakanHa: String(r?.popAnakanHa || '').trim()
+    });
+  }
+
   function initBonggolForm(forceReset) {
     if (isFormInitializing) return;
     isFormInitializing = true;
@@ -1143,13 +1163,17 @@
               const rList = Array.isArray(parsed.rekapPlots) ? parsed.rekapPlots : [];
               const maxLen = Math.max(sList.length, rList.length);
 
+              const seenSigs = new Set();
               const cleanPairs = [];
               for (let i = 0; i < maxLen; i++) {
                 const sItem = sList[i] || {};
                 const rItem = rList[i] || {};
-                if (!isPlotPairEmpty(sItem, rItem)) {
-                  cleanPairs.push({ s: sItem, r: rItem });
-                }
+                if (isPlotPairEmpty(sItem, rItem)) continue;
+
+                const sig = getPlotSignature(sItem, rItem);
+                if (seenSigs.has(sig)) continue;
+                seenSigs.add(sig);
+                cleanPairs.push({ s: sItem, r: rItem });
               }
 
               if (cleanPairs.length > 0) {
@@ -1175,6 +1199,8 @@
       isFormInitializing = false;
     }
   }
+
+  
   function resetDraftForm() {
     if (!confirm('Hapus semua ketikan di formulir ini dan mulai dari kosong?')) return;
     clearTimeout(saveTimer);
