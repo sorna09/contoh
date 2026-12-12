@@ -583,15 +583,6 @@
   const GAS_WEB_APP_URL = 'https://script.google.com/macros/s/AKfycbzRKIXvjNCzxPk0aFPptT7S4Y6a5Xh_1d8elkgcePMq4GTczkBT_qWryvrmavGe9Uq2/exec';
 
   const DRAFT_KEY = 'ggp_md2_draft_potensi_bonggol_clean_v1';
-  const OLD_DRAFT_KEYS = [
-    'ggp_md2_draft_potensi_bonggol_v1',
-    'ggp_md2_draft_potensi_bonggol_v2',
-    'ggp_md2_draft_potensi_bonggol_v3',
-    'ggp_md2_draft_potensi_bonggol_v4',
-    'ggp_md2_draft_potensi_bonggol_v5',
-    'ggp_md2_draft_potensi_bonggol_v6',
-    'ggp_md2_draft_potensi_bonggol_fixed_v1'
-  ];
   const QUEUE_KEY = 'ggp_md2_antrean_json_v1';
   const SUB_ROWS_COUNT = 7;
   const DEFAULT_BARIS_KE = ['3', '9', '19', '29', '39', '49', '59'];
@@ -929,26 +920,17 @@
     return collected;
   }
 
-  // Simpan hanya kolom yang benar-benar diinput user (bukan kolom auto-hitung)
-  function isPlotInputFilled(p) {
-    if (!p) return false;
-    return Boolean(
-      (p.noPlot || '').trim() ||
-      (p.rekapNoPlot || '').trim() ||
-      (p.luasPlotHa || '').trim() ||
-      (p.popIndukanHa || '').trim() ||
-      (p.popAnakanHa || '').trim() ||
-      (p.indukGt15Jml || '').trim() ||
-      (p.indukGt15Berat || '').trim() ||
-      (p.indukLe15Jml || '').trim() ||
-      (p.indukLe15Berat || '').trim() ||
-      (p.anakGt15Jml || '').trim() ||
-      (p.anakGt15Berat || '').trim() ||
-      (p.anakLe15Jml || '').trim() ||
-      (p.anakLe15Berat || '').trim() ||
-      (p.indukJmlSampleList || []).some(v => String(v || '').trim() !== '') ||
-      (p.anakJmlSampleList || []).some(v => String(v || '').trim() !== '')
-    );
+  function hasPlotUserInput(p) {
+    if (!p || typeof p !== 'object') return false;
+    const directFields = [
+      p.noPlot, p.rekapNoPlot, p.luasPlotHa, p.popIndukanHa, p.popAnakanHa,
+      p.indukGt15Jml, p.indukGt15Berat, p.indukLe15Jml, p.indukLe15Berat,
+      p.anakGt15Jml, p.anakGt15Berat, p.anakLe15Jml, p.anakLe15Berat
+    ];
+    if (directFields.some(v => String(v || '').trim() !== '')) return true;
+
+    const subFields = [p.indukJmlSampleList, p.anakJmlSampleList];
+    return subFields.some(arr => Array.isArray(arr) && arr.some(v => String(v || '').trim() !== ''));
   }
 
   function buildFilledDraft() {
@@ -981,7 +963,7 @@
         popAnakanHa: getR('popAnakanHa')
       };
 
-      if (isPlotInputFilled(plotObj)) {
+      if (hasPlotUserInput(plotObj)) {
         filledPlots.push(plotObj);
       }
     });
@@ -990,11 +972,6 @@
     const pengamat = document.getElementById('bgNamaPengamat').value.trim();
 
     return { lokasi, pengamat, plots: filledPlots };
-  }
-
-  function scheduleSaveDraft() {
-    clearTimeout(saveTimer);
-    saveTimer = setTimeout(saveDraftNow, 250);
   }
 
   function saveDraftNow() {
@@ -1027,7 +1004,7 @@
     if (savedRaw) {
       try {
         const draft = JSON.parse(savedRaw);
-        const plots = Array.isArray(draft.plots) ? draft.plots.filter(isPlotInputFilled) : [];
+        const plots = Array.isArray(draft.plots) ? draft.plots.filter(hasPlotUserInput) : [];
         if (draft.lokasi || draft.pengamat || plots.length > 0) {
           document.getElementById('bgNamaPengamat').value = draft.pengamat || '';
           document.getElementById('bgLokasi').value = draft.lokasi || '';
