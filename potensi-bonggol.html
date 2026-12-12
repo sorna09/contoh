@@ -1089,7 +1089,75 @@
     }
   }
 
-  function initBonggolForm() {
+  // === KODE BARU (PENGGANTI initBonggolForm) ===
+  let isFormInitialized = false;
+
+  function normalizeDraftSnapshot(rawDraft) {
+    const safe = (rawDraft && typeof rawDraft === 'object') ? rawDraft : {};
+    const sList = Array.isArray(safe.samplePlots) ? safe.samplePlots : [];
+    const rList = Array.isArray(safe.rekapPlots) ? safe.rekapPlots : [];
+    const totalPlots = Math.max(sList.length, rList.length, 1);
+
+    const normSample = [];
+    const normRekap = [];
+
+    for (let i = 0; i < totalPlots; i++) {
+      const s = sList[i] || {};
+      const r = rList[i] || {};
+      normSample.push({
+        noPlot: String(s.noPlot || '').trim(),
+        barisKeList: Array.from({ length: SUB_ROWS_COUNT }, (_, idx) =>
+          Array.isArray(s.barisKeList) ? String(s.barisKeList[idx] ?? '').trim() : ''
+        ),
+        indukJmlSampleList: Array.from({ length: SUB_ROWS_COUNT }, (_, idx) =>
+          Array.from({ length: SUB_ROWS_COUNT }).length && Array.isArray(s.indukJmlSampleList)
+            ? String(s.indukJmlSampleList[idx] ?? '').trim()
+            : ''
+        ),
+        indukTotalSample: String(s.indukTotalSample || '').trim(),
+        indukGt15Jml: String(s.indukGt15Jml || '').trim(),
+        indukGt15Berat: String(s.indukGt15Berat || '').trim(),
+        indukGt15Rata2: String(s.indukGt15Rata2 || '').trim(),
+        indukLe15Jml: String(s.indukLe15Jml || '').trim(),
+        indukLe15Berat: String(s.indukLe15Berat || '').trim(),
+        indukLe15Rata2: String(s.indukLe15Rata2 || '').trim(),
+        anakJmlSampleList: Array.from({ length: SUB_ROWS_COUNT }, (_, idx) =>
+          Array.isArray(s.anakJmlSampleList) ? String(s.anakJmlSampleList[idx] ?? '').trim() : ''
+        ),
+        anakTotalSample: String(s.anakTotalSample || '').trim(),
+        anakGt15Jml: String(s.anakGt15Jml || '').trim(),
+        anakGt15Berat: String(s.anakGt15Berat || '').trim(),
+        anakGt15Rata2: String(s.anakGt15Rata2 || '').trim(),
+        anakLe15Jml: String(s.anakLe15Jml || '').trim(),
+        anakLe15Berat: String(s.anakLe15Berat || '').trim(),
+        anakLe15Rata2: String(s.anakLe15Rata2 || '').trim()
+      });
+
+      normRekap.push({
+        luasPlotHa: String(r.luasPlotHa || '').trim(),
+        popIndukanHa: String(r.popIndukanHa || '').trim(),
+        popAnakanHa: String(r.popAnakanHa || '').trim(),
+        potBonggolTonHaIndukan: String(r.potBonggolTonHaIndukan || '').trim(),
+        potBonggolTonHaAnakan: String(r.potBonggolTonHaAnakan || '').trim(),
+        potBonggolTonHaTotal: String(r.potBonggolTonHaTotal || '').trim(),
+        potBrossTonIndukan: String(r.potBrossTonIndukan || '').trim(),
+        potBrossTonAnakan: String(r.potBrossTonAnakan || '').trim(),
+        potBrossTonTotal: String(r.potBrossTonTotal || '').trim()
+      });
+    }
+
+    return {
+      lokasi: String(safe.lokasi || '').trim(),
+      pengamat: String(safe.pengamat || '').trim(),
+      samplePlots: normSample,
+      rekapPlots: normRekap
+    };
+  }
+
+  function initBonggolForm(forceReset) {
+    if (isFormInitialized && !forceReset) return;
+    isFormInitialized = true;
+
     clearTimeout(saveTimer);
     document.getElementById('bgHariTgl').value = getTodayHariTanggalIndo();
     document.getElementById('bgNamaPengamat').value = '';
@@ -1102,17 +1170,14 @@
     const savedRaw = localStorage.getItem(DRAFT_KEY);
     if (savedRaw) {
       try {
-        const draft = JSON.parse(savedRaw);
+        const parsed = JSON.parse(savedRaw);
+        const draft = normalizeDraftSnapshot(parsed);
         if (hasAnyDraftContent(draft)) {
-          document.getElementById('bgNamaPengamat').value = draft.pengamat || '';
-          document.getElementById('bgLokasi').value = draft.lokasi || '';
+          document.getElementById('bgNamaPengamat').value = draft.pengamat;
+          document.getElementById('bgLokasi').value = draft.lokasi;
 
-          const sList = Array.isArray(draft.samplePlots) ? draft.samplePlots : [];
-          const rList = Array.isArray(draft.rekapPlots) ? draft.rekapPlots : [];
-          const totalPlots = Math.max(sList.length, rList.length, 1);
-
-          for (let i = 0; i < totalPlots; i++) {
-            addPlotPair(sList[i] || {}, rList[i] || {});
+          for (let i = 0; i < draft.samplePlots.length; i++) {
+            addPlotPair(draft.samplePlots[i], draft.rekapPlots[i]);
           }
           calcBonggolRekapAvg();
           document.getElementById('draftSavedTime').textContent = 'Draft sebelumnya dipulihkan';
@@ -1134,7 +1199,7 @@
     localStorage.removeItem(DRAFT_KEY);
     OLD_DRAFT_KEYS.forEach(k => localStorage.removeItem(k));
     document.getElementById('draftSavedTime').textContent = '';
-    initBonggolForm();
+    initBonggolForm(true);
   }
 
   function getQueue() {
@@ -1279,7 +1344,7 @@
     localStorage.removeItem(DRAFT_KEY);
     OLD_DRAFT_KEYS.forEach(k => localStorage.removeItem(k));
     document.getElementById('draftSavedTime').textContent = '';
-    initBonggolForm();
+    initBonggolForm(true);
     updateBanner();
 
     if (!navigator.onLine) {
@@ -1304,8 +1369,12 @@
     }
   });
 
-  window.addEventListener('pageshow', () => {
-    initBonggolForm();
+// === KODE BARU DI BAGIAN BAWAH ===
+  window.addEventListener('pageshow', (e) => {
+    if (e.persisted) {
+      isFormInitialized = false;
+    }
+    initBonggolForm(false);
     updateBanner();
   });
 
