@@ -1172,13 +1172,13 @@
     });
     saveQueue(queue);
 
+
     clearTimeout(saveTimer);
     localStorage.removeItem(DRAFT_KEY);
-    OLD_DRAFT_KEYS.forEach(k => localStorage.removeItem(k));
     document.getElementById('draftSavedTime').textContent = '';
     initBonggolForm();
     updateBanner();
-
+    
     if (!navigator.onLine) {
       const waitMsg = 'Data berhasil dimuat ke antrean HP — Tidak ada sinyal, menunggu sinyal untuk terkirim otomatis.';
       showToast('wait', waitMsg);
