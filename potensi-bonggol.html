@@ -658,12 +658,9 @@
 
   function buildSub7Html(fieldName, valuesArr) {
     let rows = '';
-    const trigSample = (fieldName === 'indukJmlSample' || fieldName === 'anakJmlSample')
-      ? ` oninput="const tr=this.closest('tr[id^=\\"splot_\\"]'); if(tr) calcSampleRow(tr.id);"`
-      : '';
     for (let i = 0; i < SUB_ROWS_COUNT; i++) {
       const v = (Array.isArray(valuesArr) && valuesArr[i] !== undefined) ? String(valuesArr[i]).trim() : '';
-      rows += `<tr><td><input type="text" inputmode="decimal" enterkeyhint="next" class="bons-cell-inp sub7-inp" data-sub-field="${fieldName}" data-sub-idx="${i}" value="${escAttr(v)}"${trigSample}></td></tr>`;
+      rows += `<tr><td><input type="text" inputmode="decimal" enterkeyhint="next" class="bons-cell-inp sub7-inp" data-sub-field="${fieldName}" data-sub-idx="${i}" value="${escAttr(v)}"></td></tr>`;
     }
     return `<table class="bons-sub7-table">${rows}</table>`;
   }
@@ -702,13 +699,6 @@
     setRata2('indukLe15Jml', 'indukLe15Berat', 'indukLe15Rata2');
     setRata2('anakGt15Jml', 'anakGt15Berat', 'anakGt15Rata2');
     setRata2('anakLe15Jml', 'anakLe15Berat', 'anakLe15Rata2');
-
-    const sRows = Array.from(document.querySelectorAll('#bonggolSampleBody tr'));
-    const rRows = Array.from(document.querySelectorAll('#bonggolRekapBody tr'));
-    const sPos = sRows.indexOf(sRow);
-    if (sPos >= 0 && rRows[sPos]) {
-      calcRekapRow(rRows[sPos].id);
-    }
   }
 
   function calcRekapRow(rid) {
@@ -735,7 +725,6 @@
     const rJml = sRow ? parseNumBonggol(sRow.querySelector('[data-field="anakLe15Jml"]')?.value) : NaN;
     const tRata = sRow ? parseNumBonggol(sRow.querySelector('[data-field="anakLe15Rata2"]')?.value) : NaN;
 
-    const luasHa = parseNumBonggol(rRow.querySelector('[data-field="luasPlotHa"]')?.value);
     const wPopInduk = parseNumBonggol(rRow.querySelector('[data-field="popIndukanHa"]')?.value);
     const xPopAnak = parseNumBonggol(rRow.querySelector('[data-field="popAnakanHa"]')?.value);
 
@@ -754,16 +743,6 @@
     if (!isNaN(oJml) && !isNaN(nTotalSample) && nTotalSample !== 0 && !isNaN(xPopAnak) && !isNaN(qRata)) {
       tonHaAnk = ((oJml / nTotalSample) * xPopAnak * qRata) / 1000;
       if (outTonHaAnk) outTonHaAnk.value = fmtNumBonggol(tonHaAnk, 2);
-    }
-
-    const outTonInd = rRow.querySelector('[data-field="potBonggolTonIndukan"]');
-    if (!isNaN(tonHaInd) && !isNaN(luasHa)) {
-      if (outTonInd) outTonInd.value = fmtNumBonggol(tonHaInd * luasHa, 2);
-    }
-
-    const outTonAnk = rRow.querySelector('[data-field="potBonggolTonAnakan"]');
-    if (!isNaN(tonHaAnk) && !isNaN(luasHa)) {
-      if (outTonAnk) outTonAnk.value = fmtNumBonggol(tonHaAnk * luasHa, 2);
     }
 
     const tonHaTot = rRow.querySelector('[data-field="potBonggolTonHaTotal"]');
@@ -874,9 +853,9 @@
     trR.dataset.plotId = rid;
     trR.innerHTML = `
       <td><input type="text" class="bons-cell-inp fw-bold" data-field="rekapNoPlot" value="${escAttr(r.rekapNoPlot || '')}"></td>
-      <td><input type="text" inputmode="decimal" enterkeyhint="next" class="bons-cell-inp wide" data-field="luasPlotHa" value="${escAttr(r.luasPlotHa || '')}" oninput="calcRekapRow('${rid}')"></td>
-      <td><input type="text" inputmode="decimal" enterkeyhint="next" class="bons-cell-inp wide" data-field="popIndukanHa" value="${escAttr(r.popIndukanHa || '')}" oninput="calcRekapRow('${rid}')"></td>
-      <td><input type="text" inputmode="decimal" enterkeyhint="next" class="bons-cell-inp wide" data-field="popAnakanHa" value="${escAttr(r.popAnakanHa || '')}" oninput="calcRekapRow('${rid}')"></td>
+      <td><input type="text" inputmode="decimal" enterkeyhint="next" class="bons-cell-inp wide" data-field="luasPlotHa" value="${escAttr(r.luasPlotHa || '')}" oninput="calcBonggolRekapAvg()"></td>
+      <td><input type="text" inputmode="decimal" enterkeyhint="next" class="bons-cell-inp wide" data-field="popIndukanHa" value="${escAttr(r.popIndukanHa || '')}" oninput="calcBonggolRekapAvg()"></td>
+      <td><input type="text" inputmode="decimal" enterkeyhint="next" class="bons-cell-inp wide" data-field="popAnakanHa" value="${escAttr(r.popAnakanHa || '')}" oninput="calcBonggolRekapAvg()"></td>
       <td><input type="text" inputmode="decimal" enterkeyhint="next" class="bons-cell-inp wide" data-field="potBonggolTonIndukan" value="${escAttr(r.potBonggolTonIndukan || '')}" oninput="calcBonggolRekapAvg()"></td>
       <td><input type="text" inputmode="decimal" enterkeyhint="next" class="bons-cell-inp wide" data-field="potBonggolTonAnakan" value="${escAttr(r.potBonggolTonAnakan || '')}" oninput="calcBonggolRekapAvg()"></td>
       <td><input type="text" inputmode="decimal" enterkeyhint="next" class="bons-cell-inp wide" data-field="potBonggolTonHaIndukan" value="${escAttr(r.potBonggolTonHaIndukan || '')}" oninput="calcRekapRow('${rid}')"></td>
