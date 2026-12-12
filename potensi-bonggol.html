@@ -656,13 +656,19 @@
     return `${hari}, ${tgl} ${bulan} ${tahun}`;
   }
 
-  function buildSub7Html(fieldName, valuesArr) {
-    let rows = '';
-    for (let i = 0; i < SUB_ROWS_COUNT; i++) {
-      const v = (Array.isArray(valuesArr) && valuesArr[i] !== undefined) ? String(valuesArr[i]).trim() : '';
-      rows += `<tr><td><input type="text" inputmode="decimal" enterkeyhint="next" class="bons-cell-inp sub7-inp" data-sub-field="${fieldName}" data-sub-idx="${i}" value="${escAttr(v)}"></td></tr>`;
-    }
-    return `<table class="bons-sub7-table">${rows}</table>`;
+ function sumSub7Field(sRow, subField) {
+    if (!sRow) return NaN;
+    const inputs = Array.from(sRow.querySelectorAll(`[data-sub-field="${subField}"]`));
+    let sum = 0;
+    let hasVal = false;
+    inputs.forEach(inp => {
+      const n = parseNumBonggol(inp.value);
+      if (!isNaN(n)) {
+        sum += n;
+        hasVal = true;
+      }
+    });
+    return hasVal ? sum : NaN;
   }
 
   function calcSampleRow(pid) {
