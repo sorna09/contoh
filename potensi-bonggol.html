@@ -727,12 +727,11 @@
     const rRow = document.getElementById(rid);
     if (!rRow) return;
 
-    // KODE BARU (SOLUSI) — di awal calcRekapRow(rid)
-  const rRows = Array.from(document.querySelectorAll('#bonggolRekapBody tr'));
-  const rowPos = rRows.indexOf(rRow);
-  const pairedSampleId = rRow.dataset.pairId;
-  const sRow = (pairedSampleId && document.getElementById(pairedSampleId))
-  || (rowPos >= 0 ? document.querySelectorAll('#bonggolSampleBody tr')[rowPos] : null);
+    const rRows = Array.from(document.querySelectorAll('#bonggolRekapBody tr'));
+    const rowPos = rRows.indexOf(rRow);
+    const pairedSampleId = rRow.dataset.pairId;
+    const sRow = (pairedSampleId && document.getElementById(pairedSampleId))
+      || (rowPos >= 0 ? document.querySelectorAll('#bonggolSampleBody tr')[rowPos] : null);
 
     const getSNum = field => sRow ? parseNumBonggol(sRow.querySelector(`[data-field="${field}"]`)?.value) : NaN;
     const getRataPenuh = (jmlField, brtField) => {
@@ -781,6 +780,20 @@
       outTonHaAnk.value = '';
     }
 
+    const outPotTonInd = rRow.querySelector('[data-field="potBonggolTonIndukan"]');
+    if (outPotTonInd) {
+      outPotTonInd.value = (!isNaN(tonHaInd) && !isNaN(luasHa))
+        ? fmtNumBonggol(tonHaInd * luasHa, 2)
+        : '';
+    }
+
+    const outPotTonAnk = rRow.querySelector('[data-field="potBonggolTonAnakan"]');
+    if (outPotTonAnk) {
+      outPotTonAnk.value = (!isNaN(tonHaAnk) && !isNaN(luasHa))
+        ? fmtNumBonggol(tonHaAnk * luasHa, 2)
+        : '';
+    }
+
     const tonHaTot = rRow.querySelector('[data-field="potBonggolTonHaTotal"]');
     if (tonHaTot) {
       tonHaTot.value = (!isNaN(tonHaInd) || !isNaN(tonHaAnk))
@@ -819,6 +832,8 @@
     const avgMap = [
       { field: 'popIndukanHa', targetId: 'avgPopInduk' },
       { field: 'popAnakanHa', targetId: 'avgPopAnak' },
+      { field: 'potBonggolTonIndukan', targetId: 'avgPotBonggolInduk' },
+      { field: 'potBonggolTonAnakan', targetId: 'avgPotBonggolAnak' },
       { field: 'potBonggolTonHaIndukan', targetId: 'avgTonHaInduk' },
       { field: 'potBonggolTonHaAnakan', targetId: 'avgTonHaAnak' },
       { field: 'potBonggolTonHaTotal', targetId: 'avgTonHaTotal' },
@@ -828,11 +843,11 @@
     ];
 
     avgMap.forEach(item => {
+      const el = document.getElementById(item.targetId);
+      if (!el) return;
       const vals = rRows
         .map(tr => parseNumBonggol(tr.querySelector(`[data-field="${item.field}"]`)?.value))
         .filter(n => !isNaN(n));
-      const el = document.getElementById(item.targetId);
-      if (!el) return;
       if (vals.length === 0) {
         el.innerText = '-';
       } else {
