@@ -589,11 +589,12 @@
   const GAS_WEB_APP_URL = 'https://script.google.com/macros/s/AKfycbzRKIXvjNCzxPk0aFPptT7S4Y6a5Xh_1d8elkgcePMq4GTczkBT_qWryvrmavGe9Uq2/exec';
 
   // KODE BARU (GAYA KERJA SEPERTI destructive.html, DISESUAIKAN KE POTENSI BONGGOL)
-  const DRAFT_KEY = 'ggp_md2_draft_potensi_bonggol_v4';
+  const DRAFT_KEY = 'ggp_md2_draft_potensi_bonggol_v5';
   const OLD_DRAFT_KEYS = [
     'ggp_md2_draft_potensi_bonggol_v1',
     'ggp_md2_draft_potensi_bonggol_v2',
-    'ggp_md2_draft_potensi_bonggol_v3'
+    'ggp_md2_draft_potensi_bonggol_v3',
+    'ggp_md2_draft_potensi_bonggol_v4'
   ];
   const QUEUE_KEY = 'ggp_md2_antrean_json_v1';
   const SUB_ROWS_COUNT = 7;
@@ -1428,11 +1429,30 @@ function removeSamplePlot(pid) {
     }
   });
 
+  // MENJADI INI:
   document.addEventListener('change', e => {
-    if (e.target.matches('.bons-cell-inp')) {
-      triggerLiveCalcFromInput(e.target);
-      scheduleSaveDraft();
+    if (e.target.matches('.bons-cell-inp, .bons-meta-input')) {
+      if (e.target.matches('.bons-cell-inp')) {
+        triggerLiveCalcFromInput(e.target);
+      }
+      saveDraftNow();
     }
+  });
+
+  document.addEventListener('focusout', e => {
+    if (e.target.matches('.bons-cell-inp, .bons-meta-input')) {
+      saveDraftNow();
+    }
+  });
+
+  document.addEventListener('visibilitychange', () => {
+    if (document.visibilityState === 'hidden') {
+      saveDraftNow();
+    }
+  });
+
+  window.addEventListener('pagehide', () => {
+    saveDraftNow();
   });
 
   // KODE BARU (DISEMPURNAKAN)
