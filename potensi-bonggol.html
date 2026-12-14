@@ -526,7 +526,7 @@
   </div>
 
   <div class="bottom-actions" style="margin-top: 10px;">
-    <button type="button" class="btn btn-outline" onclick="addPairedPlot({}, {}, 'both')">+ Tambah Plot (Tabel 1 &amp; 2)</button>
+    <button type="button" class="btn btn-outline" onclick="addPairedPlot({}, {})">+ Tambah Plot (Tabel 1 &amp; 2)</button>
   </div>
 
   <div class="bons-section-banner rekap-banner">
@@ -886,27 +886,20 @@
     calcRekapRow(rid);
   }
 
-  function addPairedPlot(samplePreset, rekapPreset, mode = 'both') {
-    if (mode === 'both' || mode === 'sample') {
+  let isAddingPairedPlot = false;
+
+  function addPairedPlot(samplePreset, rekapPreset) {
+    if (isAddingPairedPlot) return;
+    isAddingPairedPlot = true;
+
+    try {
       addSamplePlot(samplePreset || {});
-    }
-    if (mode === 'both' || mode === 'rekap') {
       addRekapPlot(rekapPreset || {});
+      syncPlotNumbersAndCalc();
+      scheduleSaveDraft();
+    } finally {
+      isAddingPairedPlot = false;
     }
-
-    const sCount = document.querySelectorAll('#bonggolSampleBody tr').length;
-    const rCount = document.querySelectorAll('#bonggolRekapBody tr').length;
-
-    if (rCount < sCount) {
-      const diff = sCount - rCount;
-      for (let i = 0; i < diff; i++) addRekapPlot({});
-    } else if (sCount < rCount) {
-      const diff = rCount - sCount;
-      for (let i = 0; i < diff; i++) addSamplePlot({});
-    }
-
-    syncPlotNumbersAndCalc();
-    scheduleSaveDraft();
   }
 
   function syncPlotNumbersAndCalc() {
@@ -1131,7 +1124,9 @@
           const rList = Array.isArray(draft.rekapPlots) && draft.rekapPlots.length > 0 ? draft.rekapPlots : [{}];
 
           sList.forEach(item => addSamplePlot(item));
-          rList.forEach(item => addRekapPlot(item));
+          for (let i = 0; i < sList.length; i++) {
+            addRekapPlot(rList[i] || {});
+          }
           calcBonggolRekapAvg();
           document.getElementById('draftSavedTime').textContent = 'Draft sebelumnya dipulihkan';
           return;
