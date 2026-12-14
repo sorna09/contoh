@@ -399,7 +399,7 @@
   <a href="index.html" class="btn btn-back">← Kembali</a>
   <span class="nav-title">MODE INPUT MANDOR — FORM PENGAMATAN POTENSI BONGGOL NANAS</span>
   <div class="nav-actions">
-    <button type="button" class="btn btn-outline-light-sm" onclick="addPairedPlot({}, {}, 'both')">+ Tambah Plot</button>
+    <button type="button" class="btn btn-outline-light-sm" onclick="addPairedPlot({}, {})">+ Tambah Plot</button>
     <button type="button" class="btn btn-send" onclick="submitPotensiBonggolForm()">KIRIM DATA</button>
   </div>
 </div>
@@ -713,9 +713,8 @@
     const rowPos = sRows.indexOf(sRow);
     if (rowPos >= 0 && rRows[rowPos] && rRows[rowPos].id) {
       calcRekapRow(rRows[rowPos].id);
-    } else {
-      calcBonggolRekapAvg();
     }
+    calcBonggolRekapAvg();
   }
 
   function calcRekapRow(rid) {
