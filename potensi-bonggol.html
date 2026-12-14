@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <meta name="theme-color" content="#15803d">
   <title>Form Pengamatan Potensi Bonggol Nanas - PT. GGP</title>
-  <link rel="manifest" href="manifest.json">
+  <link rel="icon" href="data:,">
   <style>
     :root {
       --ggp-dark: #14532d;
@@ -416,13 +416,6 @@
   <table class="bons-kop-table">
     <tr>
       <td rowspan="4" style="width: 96px; text-align: center; padding: 6px;">
-        <img
-          id="bgLogoImg"
-          src="icon-192.png"
-          alt="Logo GGP"
-          style="width: 56px; height: 56px; object-fit: contain; display: none; margin: 0 auto;"
-          onload="this.style.display='block'; document.getElementById('bgLogoFallback').style.display='none';"
-          onerror="this.style.display='none';">
         <span id="bgLogoFallback" style="font-size: 28px; line-height: 1;">🌱</span>
       </td>
       <td rowspan="4" style="width: 260px; padding: 8px 12px;">
@@ -936,22 +929,62 @@
     calcRekapRow(rid);
   }
 
+  function syncPlotRowCounts() {
+    const sampleBody = document.getElementById('bonggolSampleBody');
+    const rekapBody = document.getElementById('bonggolRekapBody');
+    if (!sampleBody || !rekapBody) return;
+
+    const sRows = Array.from(sampleBody.querySelectorAll('tr'));
+    let rRows = Array.from(rekapBody.querySelectorAll('tr'));
+
+    while (rRows.length < sRows.length) {
+      addRekapPlot({}, { skipSamplePair: true });
+      rRows = Array.from(rekapBody.querySelectorAll('tr'));
+    }
+
+    while (rRows.length > sRows.length && rRows.length > 1) {
+      const extraRow = rRows.pop();
+      if (extraRow) extraRow.remove();
+    }
+
+    sRows.forEach((sRow, i) => {
+      const rRow = rRows[i];
+      if (rRow) {
+        sRow.dataset.linkedRekapId = rRow.id;
+        rRow.dataset.linkedSampleId = sRow.id;
+        const noPlotVal = sRow.querySelector('[data-field="noPlot"]')?.value || '';
+        const rekapInp = rRow.querySelector('[data-field="rekapNoPlot"]');
+        if (rekapInp && !rekapInp.dataset.manualEdited && noPlotVal) {
+          rekapInp.value = noPlotVal;
+        }
+      }
+    });
+  }
+
   function removeSamplePlot(pid) {
     const sampleRows = Array.from(document.querySelectorAll('#bonggolSampleBody tr'));
     if (sampleRows.length <= 1) {
       alert('Minimal harus ada 1 plot.');
       return;
     }
+
     const sEl = document.getElementById(pid);
     const idx = sEl ? sampleRows.indexOf(sEl) : -1;
+    const linkedRekapId = sEl?.dataset?.linkedRekapId;
+
     if (sEl) sEl.remove();
 
     const rRows = Array.from(document.querySelectorAll('#bonggolRekapBody tr'));
-    if (idx >= 0 && rRows[idx]) {
+    const linkedRekapEl = linkedRekapId ? document.getElementById(linkedRekapId) : null;
+
+    if (linkedRekapEl && rRows.length > 1) {
+      linkedRekapEl.remove();
+    } else if (idx >= 0 && rRows[idx] && rRows.length > 1) {
       rRows[idx].remove();
     }
 
-    calcBonggolRekapAvg();
+    syncPlotRowCounts();
+    syncAllPlotCalculations();
     scheduleSaveDraft();
   }
 
