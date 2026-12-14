@@ -77,6 +77,11 @@
       color: #fff;
       border: 1px solid rgba(255, 255, 255, 0.5);
     }
+    .btn-outline-amber-sm {
+      background: #fef3c7;
+      color: #78350f;
+      border: 1px solid #f59e0b;
+    }
     .btn-danger-outline {
       background: #fff;
       color: #b91c1c;
@@ -233,7 +238,7 @@
 
     table.bons-table {
       width: 100%;
-      min-width: 1460px;
+      min-width: 1520px;
       border-collapse: collapse;
       font-size: 12px;
     }
@@ -315,6 +320,20 @@
       border-top: 2px solid #0f172a !important;
     }
 
+    .bons-btn-del {
+      border: none;
+      background: #fee2e2;
+      color: #b91c1c;
+      border-radius: 6px;
+      padding: 4px 8px;
+      cursor: pointer;
+      font-size: 11px;
+      font-weight: 700;
+    }
+    .bons-btn-del:hover {
+      background: #fecaca;
+    }
+
     .bottom-actions {
       display: flex;
       justify-content: space-between;
@@ -366,7 +385,7 @@
         white-space: normal;
       }
       table.bons-table {
-        min-width: 1160px;
+        min-width: 1220px;
       }
       table.bons-table.rekap-table {
         min-width: 980px;
@@ -475,6 +494,7 @@
           <th rowspan="3" style="width: 72px;">Baris<br>Ke</th>
           <th colspan="8">Tanaman Indukan</th>
           <th colspan="8">Tanaman Anakan</th>
+          
         </tr>
         <tr class="group-induk">
           <th rowspan="2" style="width: 74px;">Jumlah<br>Sample<br>Tanaman</th>
@@ -504,10 +524,9 @@
       <tbody id="bonggolSampleBody"></tbody>
     </table>
   </div>
-
   <div class="bons-section-banner rekap-banner">
     <span>TABEL 2 — REKAP POTENSI PER PLOT &amp; RATA-RATA TOTAL POTENSI / LOKASI</span>
-    <span class="small fw-normal">1 baris per plot terhubung otomatis dengan Tabel 1</span>
+    <span class="small fw-normal">1 baris per plot selaras dengan Tabel 1</span>
   </div>
 
   <div class="bons-scroll-box">
@@ -571,7 +590,8 @@
   const QUEUE_KEY = 'ggp_md2_antrean_json_v1';
   const SUB_ROWS_COUNT = 7;
 
-  let plotPairSeq = 0;
+  let samplePlotSeq = 0;
+  let rekapPlotSeq = 0;
   let isSyncing = false;
   let saveTimer = null;
 
@@ -653,7 +673,6 @@
     const sRow = document.getElementById(pid);
     if (!sRow) return;
 
-    // 1. Hitung langsung Total Sample Tanaman Indukan & Anakan kapan pun ada input
     const totalInduk = sumSub7Field(sRow, 'indukJmlSample');
     const outTotalInduk = sRow.querySelector('[data-field="indukTotalSample"]');
     if (outTotalInduk) {
@@ -685,23 +704,21 @@
     setRata2('anakGt15Jml', 'anakGt15Berat', 'anakGt15Rata2');
     setRata2('anakLe15Jml', 'anakLe15Berat', 'anakLe15Rata2');
 
-    // 2. Sinkronisasi No. Plot & Perhitungan ke baris Tabel 2 yang berpasangan
     const sRows = Array.from(document.querySelectorAll('#bonggolSampleBody tr'));
     const rRows = Array.from(document.querySelectorAll('#bonggolRekapBody tr'));
     const rowPos = sRows.indexOf(sRow);
-
     if (rowPos >= 0 && rRows[rowPos]) {
       const noPlotVal = sRow.querySelector('[data-field="noPlot"]')?.value || '';
       const rekapNoPlotInp = rRows[rowPos].querySelector('[data-field="rekapNoPlot"]');
-      if (rekapNoPlotInp) {
-        rekapNoPlotInp.value = noPlotVal;
-      }
+      if (rekapNoPlotInp) rekapNoPlotInp.value = noPlotVal;
+
       if (rRows[rowPos].id) {
         calcRekapRow(rRows[rowPos].id);
         return;
       }
     }
     calcBonggolRekapAvg();
+    }
   }
 
   function calcRekapRow(rid) {
@@ -712,14 +729,6 @@
     const rRows = Array.from(document.querySelectorAll('#bonggolRekapBody tr'));
     const rowPos = rRows.indexOf(rRow);
     const sRow = rowPos >= 0 ? sRows[rowPos] : null;
-
-    if (sRow) {
-      const noPlotVal = sRow.querySelector('[data-field="noPlot"]')?.value || '';
-      const rekapNoPlotInp = rRow.querySelector('[data-field="rekapNoPlot"]');
-      if (rekapNoPlotInp && rekapNoPlotInp.value !== noPlotVal) {
-        rekapNoPlotInp.value = noPlotVal;
-      }
-    }
 
     const fTotalSample = sRow ? sumSub7Field(sRow, 'indukJmlSample') : NaN;
     const nTotalSample = sRow ? sumSub7Field(sRow, 'anakJmlSample') : NaN;
@@ -788,7 +797,7 @@
 
     calcBonggolRekapAvg();
   }
-
+    
   function calcBonggolRekapAvg() {
     const rRows = Array.from(document.querySelectorAll('#bonggolRekapBody tr'));
     const avgMap = [
@@ -817,11 +826,10 @@
     });
   }
 
-  // 3. Satu fungsi terpadu untuk menambah pasangan Plot Tabel 1 & Tabel 2 sekaligus
   function addPlotPair(samplePreset, rekapPreset) {
-    plotPairSeq++;
-    const pid = 'splot_' + plotPairSeq;
-    const rid = 'rplot_' + plotPairSeq;
+    samplePlotSeq++;
+    const pid = 'splot_' + samplePlotSeq;
+    const rid = 'rplot_' + samplePlotSeq;
 
     const sampleBody = document.getElementById('bonggolSampleBody');
     const rekapBody = document.getElementById('bonggolRekapBody');
@@ -896,7 +904,6 @@
       const plotNoTabel1 = getS('noPlot');
       const plotNoTabel2 = getR('rekapNoPlot') || plotNoTabel1;
 
-      // Abaikan plot kosong yang terlanjur ditambahkan user
       const isPlotFilled = Boolean(
         plotNoTabel1 || plotNoTabel2 ||
         barisInputs.some(el => el.value.trim() !== '') ||
@@ -908,7 +915,6 @@
         getS('anakLe15Jml') || getS('anakLe15Berat') ||
         getR('luasPlotHa') || getR('popIndukanHa') || getR('popAnakanHa')
       );
-
       if (!isPlotFilled) continue;
 
       const actualPlotSeq = (collected.length / SUB_ROWS_COUNT) + 1;
@@ -1058,7 +1064,8 @@
     document.getElementById('bonggolSampleBody').innerHTML = '';
     document.getElementById('bonggolRekapBody').innerHTML = '';
     document.getElementById('draftSavedTime').textContent = '';
-    plotPairSeq = 0;
+    samplePlotSeq = 0;
+    rekapPlotSeq = 0;
 
     const savedRaw = localStorage.getItem(DRAFT_KEY);
     if (savedRaw) {
@@ -1068,15 +1075,11 @@
           document.getElementById('bgNamaPengamat').value = draft.pengamat || '';
           document.getElementById('bgLokasi').value = draft.lokasi || '';
 
-          // 4. Pulihkan SELURUH baris plot (bukan hanya indeks [0])
-          const sList = Array.isArray(draft.samplePlots) && draft.samplePlots.length > 0 ? draft.samplePlots : [{}];
-          const rList = Array.isArray(draft.rekapPlots) && draft.rekapPlots.length > 0 ? draft.rekapPlots : [{}];
-          const totalPairs = Math.max(sList.length, rList.length);
+          const sList = Array.isArray(draft.samplePlots) && draft.samplePlots.length > 0 ? [draft.samplePlots[0]] : [{}];
+          const rList = Array.isArray(draft.rekapPlots) && draft.rekapPlots.length > 0 ? [draft.rekapPlots[0]] : [{}];
 
-          for (let i = 0; i < totalPairs; i++) {
-            addPlotPair(sList[i] || {}, rList[i] || {});
-          }
-
+          sList.forEach(item => addSamplePlot(item));
+          rList.forEach(item => addRekapPlot(item));
           calcBonggolRekapAvg();
           document.getElementById('draftSavedTime').textContent = 'Draft sebelumnya dipulihkan';
           return;
@@ -1087,7 +1090,8 @@
       }
     }
 
-    addPlotPair();
+    addSamplePlot();
+    addRekapPlot();
     calcBonggolRekapAvg();
   }
 
@@ -1197,7 +1201,19 @@
     }
 
     const rows = collectPotensiBonggolRows();
-    if (rows.length === 0) {
+    const hasData = rows.some(r =>
+      r.noPlot || r.barisKe ||
+      r.indukJmlSample || r.indukTotalSample ||
+      r.indukGt15Jml || r.indukGt15Berat || r.indukLe15Jml || r.indukLe15Berat ||
+      r.anakJmlSample || r.anakTotalSample ||
+      r.anakGt15Jml || r.anakGt15Berat || r.anakLe15Jml || r.anakLe15Berat ||
+      r.rekapNoPlot || r.luasPlotHa || r.popIndukanHa || r.popAnakanHa ||
+      r.potBonggolTonIndukan || r.potBonggolTonAnakan ||
+      r.potBonggolTonHaIndukan || r.potBonggolTonHaAnakan ||
+      r.potBrossTonIndukan || r.potBrossTonAnakan
+    );
+
+    if (!hasData) {
       alert('Minimal isi 1 baris data tabel sebelum mengirim!');
       return;
     }
@@ -1280,12 +1296,6 @@
       triggerLiveCalcFromInput(e.target);
       scheduleSaveDraft();
     }
-  });
-
-  // Simpan draft langsung jika user menekan tombol Kembali atau menutup halaman sebelum 250ms
-  window.addEventListener('pagehide', () => {
-    clearTimeout(saveTimer);
-    saveDraftNow();
   });
 
   window.addEventListener('pageshow', () => {
