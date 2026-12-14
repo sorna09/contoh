@@ -588,7 +588,6 @@
 <script>
   const GAS_WEB_APP_URL = 'https://script.google.com/macros/s/AKfycbzRKIXvjNCzxPk0aFPptT7S4Y6a5Xh_1d8elkgcePMq4GTczkBT_qWryvrmavGe9Uq2/exec';
 
-  // KODE BARU (GAYA KERJA SEPERTI destructive.html, DISESUAIKAN KE POTENSI BONGGOL)
   const DRAFT_KEY = 'ggp_md2_draft_potensi_bonggol_v6';
   const OLD_DRAFT_KEYS = [
     'ggp_md2_draft_potensi_bonggol_v1',
@@ -604,6 +603,7 @@
   let rekapPlotSeq = 0;
   let isSyncing = false;
   let saveTimer = null;
+  let hasInitializedForm = false;
 
   OLD_DRAFT_KEYS.forEach(k => localStorage.removeItem(k));
 
@@ -825,7 +825,7 @@
 
     calcBonggolRekapAvg();
   }
-    
+
   function calcBonggolRekapAvg() {
     const rRows = Array.from(document.querySelectorAll('#bonggolRekapBody tr'));
     const avgMap = [
@@ -958,42 +958,40 @@
     calcRekapRow(rid);
   }
 
-// Fungsi hapus yang lebih aman:
-function removeSamplePlot(pid) {
-  const sampleBody = document.getElementById('bonggolSampleBody');
-  const rekapBody = document.getElementById('bonggolRekapBody');
-  const sampleRows = Array.from(sampleBody.querySelectorAll('tr'));
+  function removeSamplePlot(pid) {
+    const sampleBody = document.getElementById('bonggolSampleBody');
+    const rekapBody = document.getElementById('bonggolRekapBody');
+    const sampleRows = Array.from(sampleBody.querySelectorAll('tr'));
 
-  if (sampleRows.length <= 1) {
-    alert('Minimal harus ada 1 plot.');
-    return;
+    if (sampleRows.length <= 1) {
+      alert('Minimal harus ada 1 plot.');
+      return;
+    }
+
+    const sEl = document.getElementById(pid);
+    const idx = sEl ? sampleRows.indexOf(sEl) : -1;
+    const pairedId = sEl?.dataset?.pairId;
+
+    if (sEl) sEl.remove();
+
+    const pairedRekap = pairedId ? document.getElementById(pairedId) : null;
+    const rekapRows = Array.from(rekapBody.querySelectorAll('tr'));
+
+    if (pairedRekap) {
+      pairedRekap.remove();
+    } else if (idx >= 0 && rekapRows[idx]) {
+      rekapRows[idx].remove();
+    }
+
+    const remainingSampleCount = sampleBody.querySelectorAll('tr').length;
+    const currentRekapRows = Array.from(rekapBody.querySelectorAll('tr'));
+    for (let i = remainingSampleCount; i < currentRekapRows.length; i++) {
+      currentRekapRows[i].remove();
+    }
+
+    syncAllPlotCalculations();
+    scheduleSaveDraft();
   }
-
-  const sEl = document.getElementById(pid);
-  const idx = sEl ? sampleRows.indexOf(sEl) : -1;
-  const pairedId = sEl?.dataset?.pairId;
-
-  if (sEl) sEl.remove();
-
-  const pairedRekap = pairedId ? document.getElementById(pairedId) : null;
-  const rekapRows = Array.from(rekapBody.querySelectorAll('tr'));
-
-  if (pairedRekap) {
-    pairedRekap.remove();
-  } else if (idx >= 0 && rekapRows[idx]) {
-    rekapRows[idx].remove();
-  }
-
-  // Jika masih ada baris rekap berlebih setelah baris sampel terakhir, bersihkan agar tetap 1:1
-  const remainingSampleCount = sampleBody.querySelectorAll('tr').length;
-  const currentRekapRows = Array.from(rekapBody.querySelectorAll('tr'));
-  for (let i = remainingSampleCount; i < currentRekapRows.length; i++) {
-    currentRekapRows[i].remove();
-  }
-
-  syncAllPlotCalculations();
-  scheduleSaveDraft();
-}
 
   function collectPotensiBonggolRows() {
     const sRows = Array.from(document.querySelectorAll('#bonggolSampleBody tr'));
@@ -1151,33 +1149,6 @@ function removeSamplePlot(pid) {
     }
   }
 
-  function hasPlotInputContent(sItem, rItem) {
-    const s = sItem || {};
-    const r = rItem || {};
-
-    const hasSampleVal =
-      Boolean((s.noPlot || '').trim()) ||
-      Boolean((s.indukGt15Jml || '').trim()) ||
-      Boolean((s.indukGt15Berat || '').trim()) ||
-      Boolean((s.indukLe15Jml || '').trim()) ||
-      Boolean((s.indukLe15Berat || '').trim()) ||
-      Boolean((s.anakGt15Jml || '').trim()) ||
-      Boolean((s.anakGt15Berat || '').trim()) ||
-      Boolean((s.anakLe15Jml || '').trim()) ||
-      Boolean((s.anakLe15Berat || '').trim()) ||
-      (Array.isArray(s.barisKeList) && s.barisKeList.some(v => String(v || '').trim() !== '')) ||
-      (Array.isArray(s.indukJmlSampleList) && s.indukJmlSampleList.some(v => String(v || '').trim() !== '')) ||
-      (Array.isArray(s.anakJmlSampleList) && s.anakJmlSampleList.some(v => String(v || '').trim() !== ''));
-
-    const hasRekapVal =
-      Boolean((r.rekapNoPlot || '').trim()) ||
-      Boolean((r.luasPlotHa || '').trim()) ||
-      Boolean((r.popIndukanHa || '').trim()) ||
-      Boolean((r.popAnakanHa || '').trim());
-
-    return hasSampleVal || hasRekapVal;
-  }
-
   function resetFormDomState() {
     document.getElementById('bgHariTgl').value = getTodayHariTanggalIndo();
     document.getElementById('bgNamaPengamat').value = '';
@@ -1189,7 +1160,6 @@ function removeSamplePlot(pid) {
     rekapPlotSeq = 0;
   }
 
-  // BARU (gaya langsung seperti initDestForm di destructive.html)
   function initBonggolForm() {
     clearTimeout(saveTimer);
     resetFormDomState();
@@ -1204,7 +1174,7 @@ function removeSamplePlot(pid) {
 
           const rawS = Array.isArray(draft.samplePlots) ? draft.samplePlots : [];
           const rawR = Array.isArray(draft.rekapPlots) ? draft.rekapPlots : [];
-          const plotCount = Math.max(1, rawS.length);
+          const plotCount = Math.max(1, rawS.length, rawR.length);
 
           for (let i = 0; i < plotCount; i++) {
             const sItem = rawS[i] || {};
@@ -1215,6 +1185,7 @@ function removeSamplePlot(pid) {
 
           syncAllPlotCalculations();
           document.getElementById('draftSavedTime').textContent = 'Draft sebelumnya dipulihkan';
+          hasInitializedForm = true;
           return;
         }
         localStorage.removeItem(DRAFT_KEY);
@@ -1225,6 +1196,7 @@ function removeSamplePlot(pid) {
 
     addSamplePlot();
     calcBonggolRekapAvg();
+    hasInitializedForm = true;
   }
 
   function resetDraftForm() {
@@ -1266,21 +1238,28 @@ function removeSamplePlot(pid) {
   }
 
   async function sendSingleItem(item) {
-    const response = await fetch(GAS_WEB_APP_URL, {
-      method: 'POST',
-      redirect: 'follow',
-      headers: { 'Content-Type': 'text/plain;charset=utf-8' },
-      body: JSON.stringify({
-        formType: item.formType,
-        payload: item.payload
-      })
-    });
-    const rawText = await response.text();
+    const controller = new AbortController();
+    const timeoutId = setTimeout(() => controller.abort(), 12000);
     try {
-      const parsed = JSON.parse(rawText);
-      return Boolean(parsed && parsed.success);
-    } catch (e) {
-      return false;
+      const response = await fetch(GAS_WEB_APP_URL, {
+        method: 'POST',
+        redirect: 'follow',
+        signal: controller.signal,
+        headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+        body: JSON.stringify({
+          formType: item.formType,
+          payload: item.payload
+        })
+      });
+      const rawText = await response.text();
+      try {
+        const parsed = JSON.parse(rawText);
+        return Boolean(parsed && parsed.success);
+      } catch (e) {
+        return false;
+      }
+    } finally {
+      clearTimeout(timeoutId);
     }
   }
 
@@ -1415,18 +1394,17 @@ function removeSamplePlot(pid) {
   }
 
   document.addEventListener('input', e => {
-    if (e.target.matches('.bons-cell-inp')) {
+    if (e.target.matches('.bons-cell-inp, [data-sub-field]')) {
       triggerLiveCalcFromInput(e.target);
     }
-    if (e.target.matches('.bons-cell-inp, .bons-meta-input')) {
+    if (e.target.matches('.bons-cell-inp, [data-sub-field], .bons-meta-input')) {
       scheduleSaveDraft();
     }
   });
 
-  // MENJADI INI:
   document.addEventListener('change', e => {
-    if (e.target.matches('.bons-cell-inp, .bons-meta-input')) {
-      if (e.target.matches('.bons-cell-inp')) {
+    if (e.target.matches('.bons-cell-inp, [data-sub-field], .bons-meta-input')) {
+      if (e.target.matches('.bons-cell-inp, [data-sub-field]')) {
         triggerLiveCalcFromInput(e.target);
       }
       saveDraftNow();
@@ -1434,7 +1412,7 @@ function removeSamplePlot(pid) {
   });
 
   document.addEventListener('focusout', e => {
-    if (e.target.matches('.bons-cell-inp, .bons-meta-input')) {
+    if (e.target.matches('.bons-cell-inp, [data-sub-field], .bons-meta-input')) {
       saveDraftNow();
     }
   });
@@ -1449,7 +1427,13 @@ function removeSamplePlot(pid) {
     saveDraftNow();
   });
 
-  // KODE BARU (DISEMPURNAKAN)
+  window.addEventListener('pageshow', e => {
+    if (e.persisted && !hasInitializedForm) {
+      initBonggolForm();
+    }
+    updateBanner();
+  });
+
   window.addEventListener('online', () => {
     updateBanner();
     processQueue(true);
@@ -1470,7 +1454,12 @@ function removeSamplePlot(pid) {
 
   initBonggolForm();
   updateBanner();
-  processQueue(true);
+  setTimeout(() => {
+    if (navigator.onLine && getQueue().length > 0 && !isSyncing) {
+      processQueue(true);
+    }
+  }, 800);
 </script>
+
 </body>
 </html>
