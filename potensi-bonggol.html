@@ -963,7 +963,7 @@
   }
 
   function buildDraftSnapshot() {
-    const samplePlots = Array.from(document.querySelectorAll('#bonggolSampleBody tr')).map(sRow => {
+    const rawSamplePlots = Array.from(document.querySelectorAll('#bonggolSampleBody tr')).map(sRow => {
       const getS = f => (sRow.querySelector(`[data-field="${f}"]`)?.value || '').trim();
       const getSubList = f => Array.from(sRow.querySelectorAll(`[data-sub-field="${f}"]`)).map(el => el.value.trim());
       return {
@@ -988,7 +988,7 @@
       };
     });
 
-    const rekapPlots = Array.from(document.querySelectorAll('#bonggolRekapBody tr')).map(rRow => {
+    const rawRekapPlots = Array.from(document.querySelectorAll('#bonggolRekapBody tr')).map(rRow => {
       const getR = f => (rRow.querySelector(`[data-field="${f}"]`)?.value || '').trim();
       return {
         rekapNoPlot: getR('rekapNoPlot'),
@@ -1005,6 +1005,19 @@
         potBrossTonTotal: getR('potBrossTonTotal')
       };
     });
+
+    const maxLen = Math.max(rawSamplePlots.length, rawRekapPlots.length);
+    const samplePlots = [];
+    const rekapPlots = [];
+
+    for (let i = 0; i < maxLen; i++) {
+      const sp = rawSamplePlots[i] || {};
+      const rp = rawRekapPlots[i] || {};
+      if (i === 0 || isPlotMeaningfullyFilled(sp, rp)) {
+        samplePlots.push(sp);
+        rekapPlots.push(rp);
+      }
+    }
 
     return {
       lokasi: document.getElementById('bgLokasi').value.trim(),
