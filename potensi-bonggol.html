@@ -894,21 +894,6 @@
     try {
       addSamplePlot(samplePreset || {});
       addRekapPlot(rekapPreset || {});
-
-      const sCount = document.querySelectorAll('#bonggolSampleBody tr').length;
-      const rekapBody = document.getElementById('bonggolRekapBody');
-      if (rekapBody) {
-        let rRows = Array.from(rekapBody.querySelectorAll('tr'));
-        if (rRows.length < sCount) {
-          addRekapPlot({});
-        } else if (rRows.length > sCount && rRows.length > 1) {
-          while (rRows.length > sCount && rRows.length > 1) {
-            const extra = rRows.pop();
-            if (extra) extra.remove();
-          }
-        }
-      }
-
       syncPlotNumbersAndCalc();
       scheduleSaveDraft();
     } finally {
@@ -953,10 +938,20 @@
       sEl.remove();
     }
 
-    if (rekapBody && idx >= 0) {
+    if (rekapBody) {
       const rekapRows = Array.from(rekapBody.querySelectorAll('tr'));
-      if (rekapRows[idx]) {
+      if (idx >= 0 && rekapRows[idx]) {
         rekapRows[idx].remove();
+      } else if (rekapRows.length > 1) {
+        rekapRows[rekapRows.length - 1].remove();
+      }
+
+      // Pastikan jumlah baris Tabel 2 selalu sama dengan jumlah plot tersisa di Tabel 1
+      const remainingSampleCount = sampleBody ? sampleBody.querySelectorAll('tr').length : 1;
+      let currentRekapRows = Array.from(rekapBody.querySelectorAll('tr'));
+      while (currentRekapRows.length > remainingSampleCount && currentRekapRows.length > 1) {
+        const extra = currentRekapRows.pop();
+        if (extra) extra.remove();
       }
     }
 
