@@ -1074,13 +1074,38 @@
           document.getElementById('bgNamaPengamat').value = draft.pengamat || '';
           document.getElementById('bgLokasi').value = draft.lokasi || '';
 
-          const sList = Array.isArray(draft.samplePlots) && draft.samplePlots.length > 0 ? draft.samplePlots : [{}];
-          const rList = Array.isArray(draft.rekapPlots) && draft.rekapPlots.length > 0 ? draft.rekapPlots : [{}];
-          const totalPairs = Math.max(sList.length, rList.length);
+          const rawS = Array.isArray(draft.samplePlots) ? draft.samplePlots : [];
+          const rawR = Array.isArray(draft.rekapPlots) ? draft.rekapPlots : [];
+          const maxLen = Math.max(rawS.length, rawR.length);
 
-          for (let i = 0; i < totalPairs; i++) {
-            addPlotPair(sList[i] || {}, rList[i] || {});
+          const isPlotDataFilled = (sp, rp) => Boolean(
+            (sp.noPlot || '').trim() ||
+            (sp.indukGt15Jml || '').trim() || (sp.indukGt15Berat || '').trim() ||
+            (sp.indukLe15Jml || '').trim() || (sp.indukLe15Berat || '').trim() ||
+            (sp.anakGt15Jml || '').trim() || (sp.anakGt15Berat || '').trim() ||
+            (sp.anakLe15Jml || '').trim() || (sp.anakLe15Berat || '').trim() ||
+            (sp.barisKeList || []).some(v => String(v || '').trim() !== '') ||
+            (sp.indukJmlSampleList || []).some(v => String(v || '').trim() !== '') ||
+            (sp.anakJmlSampleList || []).some(v => String(v || '').trim() !== '') ||
+            (rp.luasPlotHa || '').trim() || (rp.popIndukanHa || '').trim() || (rp.popAnakanHa || '').trim()
+          );
+
+          const validPairs = [];
+          for (let i = 0; i < maxLen; i++) {
+            const sp = rawS[i] || {};
+            const rp = rawR[i] || {};
+            if (isPlotDataFilled(sp, rp) || i === 0) {
+              validPairs.push({ sp, rp });
+            }
           }
+
+          if (validPairs.length === 0) {
+            validPairs.push({ sp: {}, rp: {} });
+          }
+
+          validPairs.forEach(pair => {
+            addPlotPair(pair.sp, pair.rp);
+          });
 
           calcBonggolRekapAvg();
           document.getElementById('draftSavedTime').textContent = 'Draft sebelumnya dipulihkan';
