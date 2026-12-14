@@ -656,11 +656,12 @@
     return `${hari}, ${tgl} ${bulan} ${tahun}`;
   }
 
-  function buildSub7Html(fieldName, valuesArr) {
+  function buildSub7Html(fieldName, valuesArr, plotId) {
     let rows = '';
+    const onCalcAttr = plotId ? ` oninput="calcSampleRow('${plotId}')" onchange="calcSampleRow('${plotId}')"` : '';
     for (let i = 0; i < SUB_ROWS_COUNT; i++) {
       const v = (Array.isArray(valuesArr) && valuesArr[i] !== undefined) ? String(valuesArr[i]).trim() : '';
-      rows += `<tr><td><input type="text" inputmode="decimal" enterkeyhint="next" class="bons-cell-inp sub7-inp" data-sub-field="${fieldName}" data-sub-idx="${i}" value="${escAttr(v)}"></td></tr>`;
+      rows += `<tr><td><input type="text" inputmode="decimal" enterkeyhint="next" class="bons-cell-inp sub7-inp" data-sub-field="${fieldName}" data-sub-idx="${i}" value="${escAttr(v)}"${onCalcAttr}></td></tr>`;
     }
     return `<table class="bons-sub7-table">${rows}</table>`;
   }
@@ -735,17 +736,24 @@
     const fTotalSample = sRow ? parseNumBonggol(sRow.querySelector('[data-field="indukTotalSample"]')?.value) : NaN;
     const nTotalSample = sRow ? parseNumBonggol(sRow.querySelector('[data-field="anakTotalSample"]')?.value) : NaN;
 
-    const gJml = sRow ? parseNumBonggol(sRow.querySelector('[data-field="indukGt15Jml"]')?.value) : NaN;
-    const iRata = sRow ? parseNumBonggol(sRow.querySelector('[data-field="indukGt15Rata2"]')?.value) : NaN;
+    const getSNum = field => sRow ? parseNumBonggol(sRow.querySelector(`[data-field="${field}"]`)?.value) : NaN;
+    const getRataPenuh = (jmlField, brtField) => {
+      const jml = getSNum(jmlField);
+      const brt = getSNum(brtField);
+      return (!isNaN(jml) && jml !== 0 && !isNaN(brt)) ? (brt / jml) : NaN;
+    };
 
-    const jJml = sRow ? parseNumBonggol(sRow.querySelector('[data-field="indukLe15Jml"]')?.value) : NaN;
-    const lRata = sRow ? parseNumBonggol(sRow.querySelector('[data-field="indukLe15Rata2"]')?.value) : NaN;
+    const gJml = getSNum('indukGt15Jml');
+    const iRata = getRataPenuh('indukGt15Jml', 'indukGt15Berat');
 
-    const oJml = sRow ? parseNumBonggol(sRow.querySelector('[data-field="anakGt15Jml"]')?.value) : NaN;
-    const qRata = sRow ? parseNumBonggol(sRow.querySelector('[data-field="anakGt15Rata2"]')?.value) : NaN;
+    const jJml = getSNum('indukLe15Jml');
+    const lRata = getRataPenuh('indukLe15Jml', 'indukLe15Berat');
 
-    const rJml = sRow ? parseNumBonggol(sRow.querySelector('[data-field="anakLe15Jml"]')?.value) : NaN;
-    const tRata = sRow ? parseNumBonggol(sRow.querySelector('[data-field="anakLe15Rata2"]')?.value) : NaN;
+    const oJml = getSNum('anakGt15Jml');
+    const qRata = getRataPenuh('anakGt15Jml', 'anakGt15Berat');
+
+    const rJml = getSNum('anakLe15Jml');
+    const tRata = getRataPenuh('anakLe15Jml', 'anakLe15Berat');
 
     const luasHa = parseNumBonggol(rRow.querySelector('[data-field="luasPlotHa"]')?.value);
     const wPopInduk = parseNumBonggol(rRow.querySelector('[data-field="popIndukanHa"]')?.value);
@@ -853,17 +861,17 @@
     trS.dataset.plotId = pid;
     trS.innerHTML = `
       <td><input type="text" class="bons-cell-inp fw-bold" data-field="noPlot" value="${escAttr(p.noPlot || '')}"></td>
-      <td style="padding:0;">${buildSub7Html('barisKe', p.barisKeList)}</td>
-      <td style="padding:0;">${buildSub7Html('indukJmlSample', p.indukJmlSampleList)}</td>
-      <td><input type="text" inputmode="decimal" enterkeyhint="next" class="bons-cell-inp" data-field="indukTotalSample" value="${escAttr(p.indukTotalSample || '')}"></td>
+      <td style="padding:0;">${buildSub7Html('barisKe', p.barisKeList, pid)}</td>
+      <td style="padding:0;">${buildSub7Html('indukJmlSample', p.indukJmlSampleList, pid)}</td>
+      <td><input type="text" class="bons-cell-inp bons-cell-auto" data-field="indukTotalSample" value="${escAttr(p.indukTotalSample || '')}" readonly tabindex="-1"></td>
       <td><input type="text" inputmode="decimal" enterkeyhint="next" class="bons-cell-inp" data-field="indukGt15Jml" value="${escAttr(p.indukGt15Jml || '')}" oninput="calcSampleRow('${pid}')"></td>
       <td><input type="text" inputmode="decimal" enterkeyhint="next" class="bons-cell-inp" data-field="indukGt15Berat" value="${escAttr(p.indukGt15Berat || '')}" oninput="calcSampleRow('${pid}')"></td>
       <td><input type="text" class="bons-cell-inp bons-cell-auto" data-field="indukGt15Rata2" value="${escAttr(p.indukGt15Rata2 || '')}" readonly tabindex="-1"></td>
       <td><input type="text" inputmode="decimal" enterkeyhint="next" class="bons-cell-inp" data-field="indukLe15Jml" value="${escAttr(p.indukLe15Jml || '')}" oninput="calcSampleRow('${pid}')"></td>
       <td><input type="text" inputmode="decimal" enterkeyhint="next" class="bons-cell-inp" data-field="indukLe15Berat" value="${escAttr(p.indukLe15Berat || '')}" oninput="calcSampleRow('${pid}')"></td>
       <td><input type="text" class="bons-cell-inp bons-cell-auto" data-field="indukLe15Rata2" value="${escAttr(p.indukLe15Rata2 || '')}" readonly tabindex="-1"></td>
-      <td style="padding:0;">${buildSub7Html('anakJmlSample', p.anakJmlSampleList)}</td>
-      <td><input type="text" inputmode="decimal" enterkeyhint="next" class="bons-cell-inp" data-field="anakTotalSample" value="${escAttr(p.anakTotalSample || '')}"></td>
+      <td style="padding:0;">${buildSub7Html('anakJmlSample', p.anakJmlSampleList, pid)}</td>
+      <td><input type="text" class="bons-cell-inp bons-cell-auto" data-field="anakTotalSample" value="${escAttr(p.anakTotalSample || '')}" readonly tabindex="-1"></td>
       <td><input type="text" inputmode="decimal" enterkeyhint="next" class="bons-cell-inp" data-field="anakGt15Jml" value="${escAttr(p.anakGt15Jml || '')}" oninput="calcSampleRow('${pid}')"></td>
       <td><input type="text" inputmode="decimal" enterkeyhint="next" class="bons-cell-inp" data-field="anakGt15Berat" value="${escAttr(p.anakGt15Berat || '')}" oninput="calcSampleRow('${pid}')"></td>
       <td><input type="text" class="bons-cell-inp bons-cell-auto" data-field="anakGt15Rata2" value="${escAttr(p.anakGt15Rata2 || '')}" readonly tabindex="-1"></td>
@@ -1284,7 +1292,7 @@
   }
 
   function triggerLiveCalcFromInput(target) {
-    if (!target || !target.matches || !target.matches('.bons-cell-inp')) return;
+    if (!target || !target.matches || !target.matches('.bons-cell-inp, [data-sub-field]')) return;
 
     const sampleRow = target.closest('#bonggolSampleBody tr');
     if (sampleRow && sampleRow.id) {
