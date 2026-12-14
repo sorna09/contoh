@@ -723,10 +723,12 @@
     const rRow = document.getElementById(rid);
     if (!rRow) return;
 
-    const sRows = Array.from(document.querySelectorAll('#bonggolSampleBody tr'));
-    const rRows = Array.from(document.querySelectorAll('#bonggolRekapBody tr'));
-    const rowPos = rRows.indexOf(rRow);
-    const sRow = rowPos >= 0 ? sRows[rowPos] : null;
+    // KODE BARU (SOLUSI) — di awal calcRekapRow(rid)
+  const rRows = Array.from(document.querySelectorAll('#bonggolRekapBody tr'));
+  const rowPos = rRows.indexOf(rRow);
+  const pairedSampleId = rRow.dataset.pairId;
+  const sRow = (pairedSampleId && document.getElementById(pairedSampleId))
+  || (rowPos >= 0 ? document.querySelectorAll('#bonggolSampleBody tr')[rowPos] : null);
 
     const getSNum = field => sRow ? parseNumBonggol(sRow.querySelector(`[data-field="${field}"]`)?.value) : NaN;
     const getRataPenuh = (jmlField, brtField) => {
@@ -936,24 +938,55 @@
     calcRekapRow(rid);
   }
 
-  function removeSamplePlot(pid) {
-    const sampleRows = Array.from(document.querySelectorAll('#bonggolSampleBody tr'));
-    if (sampleRows.length <= 1) {
-      alert('Minimal harus ada 1 plot.');
-      return;
-    }
-    const sEl = document.getElementById(pid);
-    const idx = sEl ? sampleRows.indexOf(sEl) : -1;
-    if (sEl) sEl.remove();
+  // KODE BARU (SOLUSI) — pada addSamplePlot & addRekapPlot, simpan pasangan ID
+// Di addSamplePlot(preset, options = {}, forcedSeq = null):
+const seq = forcedSeq || ++samplePlotSeq;
+if (forcedSeq && forcedSeq > samplePlotSeq) samplePlotSeq = forcedSeq;
+const pid = 'splot_' + seq;
+trS.dataset.pairId = 'rplot_' + seq;
 
-    const rRows = Array.from(document.querySelectorAll('#bonggolRekapBody tr'));
-    if (idx >= 0 && rRows[idx]) {
-      rRows[idx].remove();
-    }
+// Di addRekapPlot(preset, options = {}, forcedSeq = null):
+const seq = forcedSeq || ++rekapPlotSeq;
+if (forcedSeq && forcedSeq > rekapPlotSeq) rekapPlotSeq = forcedSeq;
+const rid = 'rplot_' + seq;
+trR.dataset.pairId = 'splot_' + seq;
 
-    calcBonggolRekapAvg();
-    scheduleSaveDraft();
+// Fungsi hapus yang lebih aman:
+function removeSamplePlot(pid) {
+  const sampleBody = document.getElementById('bonggolSampleBody');
+  const rekapBody = document.getElementById('bonggolRekapBody');
+  const sampleRows = Array.from(sampleBody.querySelectorAll('tr'));
+
+  if (sampleRows.length <= 1) {
+    alert('Minimal harus ada 1 plot.');
+    return;
   }
+
+  const sEl = document.getElementById(pid);
+  const idx = sEl ? sampleRows.indexOf(sEl) : -1;
+  const pairedId = sEl?.dataset?.pairId;
+
+  if (sEl) sEl.remove();
+
+  const pairedRekap = pairedId ? document.getElementById(pairedId) : null;
+  const rekapRows = Array.from(rekapBody.querySelectorAll('tr'));
+
+  if (pairedRekap) {
+    pairedRekap.remove();
+  } else if (idx >= 0 && rekapRows[idx]) {
+    rekapRows[idx].remove();
+  }
+
+  // Jika masih ada baris rekap berlebih setelah baris sampel terakhir, bersihkan agar tetap 1:1
+  const remainingSampleCount = sampleBody.querySelectorAll('tr').length;
+  const currentRekapRows = Array.from(rekapBody.querySelectorAll('tr'));
+  for (let i = remainingSampleCount; i < currentRekapRows.length; i++) {
+    currentRekapRows[i].remove();
+  }
+
+  syncAllPlotCalculations();
+  scheduleSaveDraft();
+}
 
   function collectPotensiBonggolRows() {
     const sRows = Array.from(document.querySelectorAll('#bonggolSampleBody tr'));
@@ -1130,12 +1163,19 @@
           document.getElementById('bgNamaPengamat').value = draft.pengamat || '';
           document.getElementById('bgLokasi').value = draft.lokasi || '';
 
-          const sList = Array.isArray(draft.samplePlots) && draft.samplePlots.length > 0 ? [draft.samplePlots[0]] : [{}];
-          const rList = Array.isArray(draft.rekapPlots) && draft.rekapPlots.length > 0 ? [draft.rekapPlots[0]] : [{}];
-
-          sList.forEach(item => addSamplePlot(item));
-          rList.forEach(item => addRekapPlot(item));
-          calcBonggolRekapAvg();
+          // KODE BARU (SOLUSI)
+          const sList = Array.isArray(draft.samplePlots) && draft.samplePlots.length > 0 ? draft.samplePlots : [{}];
+          const rList = Array.isArray(draft.rekapPlots) && draft.rekapPlots.length > 0 ? draft.rekapPlots : [];
+          const totalPlots = Math.max(sList.length, rList.length);
+          
+          for (let i = 0; i < totalPlots; i++) {
+            const sItem = sList[i] || {};
+            const rItem = rList[i] || { rekapNoPlot: sItem.noPlot || '' };
+            addSamplePlot(sItem, { skipRekapPair: true });
+            addRekapPlot(rItem, { skipSamplePair: true });
+          }
+          
+          syncAllPlotCalculations();
           document.getElementById('draftSavedTime').textContent = 'Draft sebelumnya dipulihkan';
           return;
         }
