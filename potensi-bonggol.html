@@ -718,7 +718,6 @@
       }
     }
     calcBonggolRekapAvg();
-    }
   }
 
   function calcRekapRow(rid) {
@@ -1075,11 +1074,14 @@
           document.getElementById('bgNamaPengamat').value = draft.pengamat || '';
           document.getElementById('bgLokasi').value = draft.lokasi || '';
 
-          const sList = Array.isArray(draft.samplePlots) && draft.samplePlots.length > 0 ? [draft.samplePlots[0]] : [{}];
-          const rList = Array.isArray(draft.rekapPlots) && draft.rekapPlots.length > 0 ? [draft.rekapPlots[0]] : [{}];
+          const sList = Array.isArray(draft.samplePlots) && draft.samplePlots.length > 0 ? draft.samplePlots : [{}];
+          const rList = Array.isArray(draft.rekapPlots) && draft.rekapPlots.length > 0 ? draft.rekapPlots : [{}];
+          const totalPairs = Math.max(sList.length, rList.length);
 
-          sList.forEach(item => addSamplePlot(item));
-          rList.forEach(item => addRekapPlot(item));
+          for (let i = 0; i < totalPairs; i++) {
+            addPlotPair(sList[i] || {}, rList[i] || {});
+          }
+
           calcBonggolRekapAvg();
           document.getElementById('draftSavedTime').textContent = 'Draft sebelumnya dipulihkan';
           return;
@@ -1090,8 +1092,7 @@
       }
     }
 
-    addSamplePlot();
-    addRekapPlot();
+    addPlotPair();
     calcBonggolRekapAvg();
   }
 
