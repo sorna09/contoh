@@ -727,11 +727,10 @@
     const rRow = document.getElementById(rid);
     if (!rRow) return;
 
+    const sRows = Array.from(document.querySelectorAll('#bonggolSampleBody tr'));
     const rRows = Array.from(document.querySelectorAll('#bonggolRekapBody tr'));
     const rowPos = rRows.indexOf(rRow);
-    const pairedSampleId = rRow.dataset.pairId;
-    const sRow = (pairedSampleId && document.getElementById(pairedSampleId))
-      || (rowPos >= 0 ? document.querySelectorAll('#bonggolSampleBody tr')[rowPos] : null);
+    const sRow = rowPos >= 0 ? sRows[rowPos] : null;
 
     const getSNum = field => sRow ? parseNumBonggol(sRow.querySelector(`[data-field="${field}"]`)?.value) : NaN;
     const getRataPenuh = (jmlField, brtField) => {
@@ -832,8 +831,6 @@
     const avgMap = [
       { field: 'popIndukanHa', targetId: 'avgPopInduk' },
       { field: 'popAnakanHa', targetId: 'avgPopAnak' },
-      { field: 'potBonggolTonIndukan', targetId: 'avgPotBonggolInduk' },
-      { field: 'potBonggolTonAnakan', targetId: 'avgPotBonggolAnak' },
       { field: 'potBonggolTonHaIndukan', targetId: 'avgTonHaInduk' },
       { field: 'potBonggolTonHaAnakan', targetId: 'avgTonHaAnak' },
       { field: 'potBonggolTonHaTotal', targetId: 'avgTonHaTotal' },
