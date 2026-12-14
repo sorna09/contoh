@@ -1215,36 +1215,13 @@
     }
   }
 
-  window.addEventListener('pageshow', (event) => {
-    const sampleBody = document.getElementById('bonggolSampleBody');
-    const rowCount = sampleBody ? sampleBody.querySelectorAll('tr').length : 0;
-    if (rowCount === 0 || (event.persisted && !hasInitializedOnce)) {
-      initBonggolForm(false);
-    }
-    updateBanner();
-  });
-          calcBonggolRekapAvg();
-          document.getElementById('draftSavedTime').textContent = 'Draft sebelumnya dipulihkan';
-          return;
-        }
-        localStorage.removeItem(DRAFT_KEY);
-      } catch (e) {
-        localStorage.removeItem(DRAFT_KEY);
-      }
-    }
-
-    addSamplePlot();
-    addRekapPlot();
-    calcBonggolRekapAvg();
-  }
-
   function resetDraftForm() {
     if (!confirm('Hapus semua ketikan di formulir ini dan mulai dari kosong?')) return;
     clearTimeout(saveTimer);
     localStorage.removeItem(DRAFT_KEY);
     OLD_DRAFT_KEYS.forEach(k => localStorage.removeItem(k));
     document.getElementById('draftSavedTime').textContent = '';
-    initBonggolForm();
+    initBonggolForm(true);
   }
 
   function getQueue() {
@@ -1390,7 +1367,7 @@
     localStorage.removeItem(DRAFT_KEY);
     OLD_DRAFT_KEYS.forEach(k => localStorage.removeItem(k));
     document.getElementById('draftSavedTime').textContent = '';
-    initBonggolForm();
+    initBonggolForm(true);
     updateBanner();
 
     if (!navigator.onLine) {
@@ -1441,8 +1418,12 @@
     }
   });
 
-  window.addEventListener('pageshow', () => {
-    initBonggolForm();
+  window.addEventListener('pageshow', (event) => {
+    const sampleBody = document.getElementById('bonggolSampleBody');
+    const rowCount = sampleBody ? sampleBody.querySelectorAll('tr').length : 0;
+    if (rowCount === 0 || (event.persisted && !hasInitializedOnce)) {
+      initBonggolForm(false);
+    }
     updateBanner();
   });
 
@@ -1462,6 +1443,7 @@
     }
   }, 15000);
 
+  initBonggolForm(false);
   updateBanner();
   processQueue(true);
 </script>
