@@ -653,7 +653,7 @@
     let rows = '';
     for (let i = 0; i < SUB_ROWS_COUNT; i++) {
       const v = (Array.isArray(valuesArr) && valuesArr[i] !== undefined) ? String(valuesArr[i]).trim() : '';
-      rows += `<tr><td><input type="text" inputmode="decimal" enterkeyhint="next" class="bons-cell-inp sub7-inp" data-sub-field="${fieldName}" data-sub-idx="${i}" value="${escAttr(v)}"></td></tr>`;
+      rows += `<tr><td><input type="text" inputmode="decimal" enterkeyhint="next" class="bons-cell-inp sub7-inp" data-sub-field="${fieldName}" data-sub-idx="${i}" value="${escAttr(v)}" oninput="const tr = this.closest('#bonggolSampleBody tr'); if (tr && tr.id) calcSampleRow(tr.id); scheduleSaveDraft();"></td></tr>`;
     }
     return `<table class="bons-sub7-table">${rows}</table>`;
   }
@@ -1334,7 +1334,7 @@
   }
 
   function triggerLiveCalcFromInput(target) {
-    if (!target || !target.matches || !target.matches('.bons-cell-inp')) return;
+    if (!target || !target.closest) return;
 
     const sampleRow = target.closest('#bonggolSampleBody tr');
     if (sampleRow && sampleRow.id) {
