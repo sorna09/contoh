@@ -930,27 +930,7 @@
     calcBonggolRekapAvg();
   }
   function removeSamplePlot(pid) {
-    const sampleRows = Array.from(document.querySelectorAll('#bonggolSampleBody tr'));
-    if (sampleRows.length <= 1) {
-      alert('Minimal harus ada 1 plot di Tabel 1.');
-      return;
-    }
-
-    const sEl = document.getElementById(pid);
-    const idx = sEl ? sampleRows.indexOf(sEl) : -1;
-
-    if (sEl) sEl.remove();
-
-    if (idx >= 0) {
-      const rekapRows = Array.from(document.querySelectorAll('#bonggolRekapBody tr'));
-      if (rekapRows[idx]) {
-        rekapRows[idx].remove();
-      }
-    }
-
-    syncPlotNumbersAndCalc();
-    scheduleSaveDraft();
-  }
+    
   function collectPotensiBonggolRows() {
     const sRows = Array.from(document.querySelectorAll('#bonggolSampleBody tr'));
     const rRows = Array.from(document.querySelectorAll('#bonggolRekapBody tr'));
