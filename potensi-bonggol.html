@@ -574,7 +574,6 @@
 
   <div class="bottom-actions">
     <div class="left-actions">
-      <button type="button" class="btn btn-outline" onclick="addPairedPlot({}, {}, 'both')">+ Tambah Plot (Tabel 1 &amp; 2)</button>
       <button type="button" class="btn btn-danger-outline" onclick="resetDraftForm()">Kosongkan Form</button>
     </div>
     <div class="left-actions">
@@ -889,17 +888,21 @@
 
   function addPairedPlot(samplePreset, rekapPreset, mode = 'both') {
     if (mode === 'both' || mode === 'sample') {
-      addSamplePlot(samplePreset);
+      addSamplePlot(samplePreset || {});
     }
     if (mode === 'both' || mode === 'rekap') {
-      addRekapPlot(rekapPreset);
+      addRekapPlot(rekapPreset || {});
     }
 
-    while (document.querySelectorAll('#bonggolRekapBody tr').length < document.querySelectorAll('#bonggolSampleBody tr').length) {
-      addRekapPlot({});
-    }
-    while (document.querySelectorAll('#bonggolSampleBody tr').length < document.querySelectorAll('#bonggolRekapBody tr').length) {
-      addSamplePlot({});
+    const sCount = document.querySelectorAll('#bonggolSampleBody tr').length;
+    const rCount = document.querySelectorAll('#bonggolRekapBody tr').length;
+
+    if (rCount < sCount) {
+      const diff = sCount - rCount;
+      for (let i = 0; i < diff; i++) addRekapPlot({});
+    } else if (sCount < rCount) {
+      const diff = rCount - sCount;
+      for (let i = 0; i < diff; i++) addSamplePlot({});
     }
 
     syncPlotNumbersAndCalc();
@@ -1124,8 +1127,8 @@
           document.getElementById('bgNamaPengamat').value = draft.pengamat || '';
           document.getElementById('bgLokasi').value = draft.lokasi || '';
 
-          const sList = Array.isArray(draft.samplePlots) && draft.samplePlots.length > 0 ? [draft.samplePlots[0]] : [{}];
-          const rList = Array.isArray(draft.rekapPlots) && draft.rekapPlots.length > 0 ? [draft.rekapPlots[0]] : [{}];
+          const sList = Array.isArray(draft.samplePlots) && draft.samplePlots.length > 0 ? draft.samplePlots : [{}];
+          const rList = Array.isArray(draft.rekapPlots) && draft.rekapPlots.length > 0 ? draft.rekapPlots : [{}];
 
           sList.forEach(item => addSamplePlot(item));
           rList.forEach(item => addRekapPlot(item));
