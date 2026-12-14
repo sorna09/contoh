@@ -1135,8 +1135,34 @@ function removeSamplePlot(pid) {
     }
   }
 
-  function initBonggolForm() {
-    clearTimeout(saveTimer);
+  function hasPlotInputContent(sItem, rItem) {
+    const s = sItem || {};
+    const r = rItem || {};
+
+    const hasSampleVal =
+      Boolean((s.noPlot || '').trim()) ||
+      Boolean((s.indukGt15Jml || '').trim()) ||
+      Boolean((s.indukGt15Berat || '').trim()) ||
+      Boolean((s.indukLe15Jml || '').trim()) ||
+      Boolean((s.indukLe15Berat || '').trim()) ||
+      Boolean((s.anakGt15Jml || '').trim()) ||
+      Boolean((s.anakGt15Berat || '').trim()) ||
+      Boolean((s.anakLe15Jml || '').trim()) ||
+      Boolean((s.anakLe15Berat || '').trim()) ||
+      (Array.isArray(s.barisKeList) && s.barisKeList.some(v => String(v || '').trim() !== '')) ||
+      (Array.isArray(s.indukJmlSampleList) && s.indukJmlSampleList.some(v => String(v || '').trim() !== '')) ||
+      (Array.isArray(s.anakJmlSampleList) && s.anakJmlSampleList.some(v => String(v || '').trim() !== ''));
+
+    const hasRekapVal =
+      Boolean((r.rekapNoPlot || '').trim()) ||
+      Boolean((r.luasPlotHa || '').trim()) ||
+      Boolean((r.popIndukanHa || '').trim()) ||
+      Boolean((r.popAnakanHa || '').trim());
+
+    return hasSampleVal || hasRekapVal;
+  }
+
+  function resetFormDomState() {
     document.getElementById('bgHariTgl').value = getTodayHariTanggalIndo();
     document.getElementById('bgNamaPengamat').value = '';
     document.getElementById('bgLokasi').value = '';
@@ -1145,41 +1171,61 @@ function removeSamplePlot(pid) {
     document.getElementById('draftSavedTime').textContent = '';
     samplePlotSeq = 0;
     rekapPlotSeq = 0;
+  }
+
+  function initBonggolForm() {
+    clearTimeout(saveTimer);
+    resetFormDomState();
 
     const savedRaw = localStorage.getItem(DRAFT_KEY);
-    if (savedRaw) {
-      try {
-        const draft = JSON.parse(savedRaw);
-        if (hasAnyDraftContent(draft)) {
-          document.getElementById('bgNamaPengamat').value = draft.pengamat || '';
-          document.getElementById('bgLokasi').value = draft.lokasi || '';
-
-          // KODE BARU (SOLUSI)
-          const sList = Array.isArray(draft.samplePlots) && draft.samplePlots.length > 0 ? draft.samplePlots : [{}];
-          const rList = Array.isArray(draft.rekapPlots) && draft.rekapPlots.length > 0 ? draft.rekapPlots : [];
-          const totalPlots = Math.max(sList.length, rList.length);
-          
-          for (let i = 0; i < totalPlots; i++) {
-            const plotSeqNum = i + 1;
-            const sItem = sList[i] || {};
-            const rItem = rList[i] || { rekapNoPlot: sItem.noPlot || '' };
-            addSamplePlot(sItem, { skipRekapPair: true }, plotSeqNum);
-            addRekapPlot(rItem, { skipSamplePair: true }, plotSeqNum);
-          }
-          
-          syncAllPlotCalculations();
-          document.getElementById('draftSavedTime').textContent = 'Draft sebelumnya dipulihkan';
-          return;
-        }
-        localStorage.removeItem(DRAFT_KEY);
-      } catch (e) {
-        localStorage.removeItem(DRAFT_KEY);
-      }
+    if (!savedRaw) {
+      addSamplePlot();
+      calcBonggolRekapAvg();
+      return;
     }
 
-    addSamplePlot();
-    addRekapPlot();
-    calcBonggolRekapAvg();
+    try {
+      const draft = JSON.parse(savedRaw);
+      if (!draft || !hasAnyDraftContent(draft)) {
+        localStorage.removeItem(DRAFT_KEY);
+        addSamplePlot();
+        calcBonggolRekapAvg();
+        return;
+      }
+
+      document.getElementById('bgNamaPengamat').value = (draft.pengamat || '').trim();
+      document.getElementById('bgLokasi').value = (draft.lokasi || '').trim();
+
+      const rawS = Array.isArray(draft.samplePlots) ? draft.samplePlots : [];
+      const rawR = Array.isArray(draft.rekapPlots) ? draft.rekapPlots : [];
+      const maxLen = Math.max(rawS.length, rawR.length);
+
+      const validPairs = [];
+      for (let i = 0; i < maxLen; i++) {
+        const sItem = rawS[i] || {};
+        const rItem = rawR[i] || { rekapNoPlot: sItem.noPlot || '' };
+        if (hasPlotInputContent(sItem, rItem)) {
+          validPairs.push({ sItem, rItem });
+        }
+      }
+
+      if (validPairs.length === 0) {
+        validPairs.push({ sItem: {}, rItem: {} });
+      }
+
+      validPairs.forEach((pair, idx) => {
+        const plotSeqNum = idx + 1;
+        addSamplePlot(pair.sItem, { skipRekapPair: true }, plotSeqNum);
+        addRekapPlot(pair.rItem, { skipSamplePair: true }, plotSeqNum);
+      });
+
+      syncAllPlotCalculations();
+      document.getElementById('draftSavedTime').textContent = 'Draft sebelumnya dipulihkan';
+    } catch (e) {
+      localStorage.removeItem(DRAFT_KEY);
+      addSamplePlot();
+      calcBonggolRekapAvg();
+    }
   }
 
   function resetDraftForm() {
