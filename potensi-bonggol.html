@@ -950,8 +950,6 @@
     sRows.forEach((sRow, i) => {
       const rRow = rRows[i];
       if (rRow) {
-        sRow.dataset.linkedRekapId = rRow.id;
-        rRow.dataset.linkedSampleId = sRow.id;
         const noPlotVal = sRow.querySelector('[data-field="noPlot"]')?.value || '';
         const rekapInp = rRow.querySelector('[data-field="rekapNoPlot"]');
         if (rekapInp && !rekapInp.dataset.manualEdited && noPlotVal) {
@@ -967,19 +965,12 @@
       alert('Minimal harus ada 1 plot.');
       return;
     }
-
     const sEl = document.getElementById(pid);
     const idx = sEl ? sampleRows.indexOf(sEl) : -1;
-    const linkedRekapId = sEl?.dataset?.linkedRekapId;
-
     if (sEl) sEl.remove();
 
     const rRows = Array.from(document.querySelectorAll('#bonggolRekapBody tr'));
-    const linkedRekapEl = linkedRekapId ? document.getElementById(linkedRekapId) : null;
-
-    if (linkedRekapEl && rRows.length > 1) {
-      linkedRekapEl.remove();
-    } else if (idx >= 0 && rRows[idx] && rRows.length > 1) {
+    if (idx >= 0 && rRows[idx] && rRows.length > 1) {
       rRows[idx].remove();
     }
 
@@ -1176,6 +1167,7 @@
             });
           }
 
+          syncPlotRowCounts();
           syncAllPlotCalculations();
           document.getElementById('draftSavedTime').textContent = 'Draft sebelumnya dipulihkan';
           return;
@@ -1188,6 +1180,7 @@
 
     addSamplePlot();
     addRekapPlot();
+    syncPlotRowCounts();
     calcBonggolRekapAvg();
   }
 
