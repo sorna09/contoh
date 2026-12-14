@@ -923,7 +923,10 @@
     calcBonggolRekapAvg();
   }
   function removeSamplePlot(pid) {
-    const sampleRows = Array.from(document.querySelectorAll('#bonggolSampleBody tr'));
+    const sampleBody = document.getElementById('bonggolSampleBody');
+    const rekapBody = document.getElementById('bonggolRekapBody');
+    const sampleRows = sampleBody ? Array.from(sampleBody.querySelectorAll('tr')) : [];
+
     if (sampleRows.length <= 1) {
       alert('Minimal harus ada 1 plot di Tabel 1.');
       return;
@@ -932,17 +935,30 @@
     const sEl = document.getElementById(pid);
     const idx = sEl ? sampleRows.indexOf(sEl) : -1;
 
-    if (sEl) sEl.remove();
+    if (sEl) {
+      sEl.remove();
+    }
 
-    if (idx >= 0) {
-      const rekapRows = Array.from(document.querySelectorAll('#bonggolRekapBody tr'));
-      if (rekapRows[idx]) {
+    if (rekapBody) {
+      const rekapRows = Array.from(rekapBody.querySelectorAll('tr'));
+      if (idx >= 0 && rekapRows[idx]) {
         rekapRows[idx].remove();
+      } else if (rekapRows.length > 1) {
+        rekapRows[rekapRows.length - 1].remove();
+      }
+
+      // Pastikan jumlah baris Tabel 2 selalu sama dengan jumlah plot tersisa di Tabel 1
+      const remainingSampleCount = sampleBody ? sampleBody.querySelectorAll('tr').length : 1;
+      let currentRekapRows = Array.from(rekapBody.querySelectorAll('tr'));
+      while (currentRekapRows.length > remainingSampleCount && currentRekapRows.length > 1) {
+        const extra = currentRekapRows.pop();
+        if (extra) extra.remove();
       }
     }
 
     syncPlotNumbersAndCalc();
-    scheduleSaveDraft();
+    calcBonggolRekapAvg();
+    saveDraftNow();
   }
 
   function collectPotensiBonggolRows() {
