@@ -728,9 +728,6 @@
     const rowPos = rRows.indexOf(rRow);
     const sRow = rowPos >= 0 ? sRows[rowPos] : null;
 
-    const fTotalSample = sRow ? parseNumBonggol(sRow.querySelector('[data-field="indukTotalSample"]')?.value) : NaN;
-    const nTotalSample = sRow ? parseNumBonggol(sRow.querySelector('[data-field="anakTotalSample"]')?.value) : NaN;
-
     const getSNum = field => sRow ? parseNumBonggol(sRow.querySelector(`[data-field="${field}"]`)?.value) : NaN;
     const getRataPenuh = (jmlField, brtField) => {
       const jml = getSNum(jmlField);
@@ -738,38 +735,29 @@
       return (!isNaN(jml) && jml !== 0 && !isNaN(brt)) ? (brt / jml) : NaN;
     };
 
+    const fTotalSample = getSNum('indukTotalSample');
+    const nTotalSample = getSNum('anakTotalSample');
+
     const gJml = getSNum('indukGt15Jml');
-    const iRata = getRataPenuh('indukGt15Jml', 'indukGt15Berat');
+    const iRataExact = getRataPenuh('indukGt15Jml', 'indukGt15Berat');
 
     const jJml = getSNum('indukLe15Jml');
-    const lRata = getRataPenuh('indukLe15Jml', 'indukLe15Berat');
+    const lRataExact = getRataPenuh('indukLe15Jml', 'indukLe15Berat');
 
     const oJml = getSNum('anakGt15Jml');
-    const qRata = getRataPenuh('anakGt15Jml', 'anakGt15Berat');
+    const qRataExact = getRataPenuh('anakGt15Jml', 'anakGt15Berat');
 
     const rJml = getSNum('anakLe15Jml');
-    const tRata = getRataPenuh('anakLe15Jml', 'anakLe15Berat');
+    const tRataExact = getRataPenuh('anakLe15Jml', 'anakLe15Berat');
 
     const luasHa = parseNumBonggol(rRow.querySelector('[data-field="luasPlotHa"]')?.value);
     const wPopInduk = parseNumBonggol(rRow.querySelector('[data-field="popIndukanHa"]')?.value);
     const xPopAnak = parseNumBonggol(rRow.querySelector('[data-field="popAnakanHa"]')?.value);
 
-    let tonHaInd = parseNumBonggol(rRow.querySelector('[data-field="potBonggolTonHaIndukan"]')?.value);
-    let tonHaAnk = parseNumBonggol(rRow.querySelector('[data-field="potBonggolTonHaAnakan"]')?.value);
-    let brossInd = parseNumBonggol(rRow.querySelector('[data-field="potBrossTonIndukan"]')?.value);
-    let brossAnk = parseNumBonggol(rRow.querySelector('[data-field="potBrossTonAnakan"]')?.value);
-
-    const getSNum = field => sRow ? parseNumBonggol(sRow.querySelector(`[data-field="${field}"]`)?.value) : NaN;
-    const getRataPenuh = (jmlField, brtField) => {
-      const jml = getSNum(jmlField);
-      const brt = getSNum(brtField);
-      return (!isNaN(jml) && jml !== 0 && !isNaN(brt)) ? (brt / jml) : NaN;
-    };
-
-    const iRataExact = getRataPenuh('indukGt15Jml', 'indukGt15Berat');
-    const lRataExact = getRataPenuh('indukLe15Jml', 'indukLe15Berat');
-    const qRataExact = getRataPenuh('anakGt15Jml', 'anakGt15Berat');
-    const tRataExact = getRataPenuh('anakLe15Jml', 'anakLe15Berat');
+    let tonHaInd = NaN;
+    let tonHaAnk = NaN;
+    let brossInd = NaN;
+    let brossAnk = NaN;
 
     const outTonHaInd = rRow.querySelector('[data-field="potBonggolTonHaIndukan"]');
     if (!isNaN(gJml) && !isNaN(fTotalSample) && fTotalSample !== 0 && !isNaN(wPopInduk) && !isNaN(iRataExact)) {
