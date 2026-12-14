@@ -849,10 +849,11 @@
     calcBonggolRekapAvg();
   }
 
-  function addSamplePlot(preset, options = {}) {
+  function addSamplePlot(preset, options = {}, forcedSeq = null) {
     const { skipRekapPair = false, rekapPreset = null } = options;
-    samplePlotSeq++;
-    const pid = 'splot_' + samplePlotSeq;
+    const seq = forcedSeq || ++samplePlotSeq;
+    if (forcedSeq && forcedSeq > samplePlotSeq) samplePlotSeq = forcedSeq;
+    const pid = 'splot_' + seq;
     const sampleBody = document.getElementById('bonggolSampleBody');
     if (!sampleBody) return;
 
@@ -860,6 +861,7 @@
     const trS = document.createElement('tr');
     trS.id = pid;
     trS.dataset.plotId = pid;
+    trS.dataset.pairId = 'rplot_' + seq;
     trS.innerHTML = `
       <td><input type="text" class="bons-cell-inp fw-bold" data-field="noPlot" value="${escAttr(p.noPlot || '')}" oninput="syncRekapNoPlotFromSample('${pid}')"></td>
       <td style="padding:0;">${buildSub7Html('barisKe', p.barisKeList, pid)}</td>
@@ -906,10 +908,11 @@
     }
   }
 
-  function addRekapPlot(preset, options = {}) {
+  function addRekapPlot(preset, options = {}, forcedSeq = null) {
     const { skipSamplePair = false } = options;
-    rekapPlotSeq++;
-    const rid = 'rplot_' + rekapPlotSeq;
+    const seq = forcedSeq || ++rekapPlotSeq;
+    if (forcedSeq && forcedSeq > rekapPlotSeq) rekapPlotSeq = forcedSeq;
+    const rid = 'rplot_' + seq;
     const rekapBody = document.getElementById('bonggolRekapBody');
     if (!rekapBody) return;
 
@@ -917,6 +920,7 @@
     const trR = document.createElement('tr');
     trR.id = rid;
     trR.dataset.plotId = rid;
+    trR.dataset.pairId = 'splot_' + seq;
     trR.innerHTML = `
       <td><input type="text" class="bons-cell-inp fw-bold" data-field="rekapNoPlot" value="${escAttr(r.rekapNoPlot || '')}" oninput="this.dataset.manualEdited='1'"></td>
       <td><input type="text" inputmode="decimal" enterkeyhint="next" class="bons-cell-inp wide" data-field="luasPlotHa" value="${escAttr(r.luasPlotHa || '')}" oninput="calcRekapRow('${rid}')"></td>
@@ -937,19 +941,6 @@
 
     calcRekapRow(rid);
   }
-
-  // KODE BARU (SOLUSI) — pada addSamplePlot & addRekapPlot, simpan pasangan ID
-// Di addSamplePlot(preset, options = {}, forcedSeq = null):
-const seq = forcedSeq || ++samplePlotSeq;
-if (forcedSeq && forcedSeq > samplePlotSeq) samplePlotSeq = forcedSeq;
-const pid = 'splot_' + seq;
-trS.dataset.pairId = 'rplot_' + seq;
-
-// Di addRekapPlot(preset, options = {}, forcedSeq = null):
-const seq = forcedSeq || ++rekapPlotSeq;
-if (forcedSeq && forcedSeq > rekapPlotSeq) rekapPlotSeq = forcedSeq;
-const rid = 'rplot_' + seq;
-trR.dataset.pairId = 'splot_' + seq;
 
 // Fungsi hapus yang lebih aman:
 function removeSamplePlot(pid) {
@@ -1169,10 +1160,11 @@ function removeSamplePlot(pid) {
           const totalPlots = Math.max(sList.length, rList.length);
           
           for (let i = 0; i < totalPlots; i++) {
+            const plotSeqNum = i + 1;
             const sItem = sList[i] || {};
             const rItem = rList[i] || { rekapNoPlot: sItem.noPlot || '' };
-            addSamplePlot(sItem, { skipRekapPair: true });
-            addRekapPlot(rItem, { skipSamplePair: true });
+            addSamplePlot(sItem, { skipRekapPair: true }, plotSeqNum);
+            addRekapPlot(rItem, { skipSamplePair: true }, plotSeqNum);
           }
           
           syncAllPlotCalculations();
@@ -1393,29 +1385,55 @@ function removeSamplePlot(pid) {
     }
   });
 
-  window.addEventListener('pageshow', () => {
-    initBonggolForm();
+  // KODE BARU (DISEMPURNAKAN)
+  let isFormInitialized = false;
+
+  function ensureFormReady(forceReinit = false) {
+    if (!isFormInitialized || forceReinit) {
+      initBonggolForm();
+      isFormInitialized = true;
+    }
+  }
+
+  window.addEventListener('DOMContentLoaded', () => {
+    ensureFormReady(false);
+    updateBanner();
+  });
+
+  window.addEventListener('pageshow', (event) => {
+    // Jika dipulihkan dari bfcache atau belum terinisialisasi, pastikan form siap
+    ensureFormReady(Boolean(event.persisted));
     updateBanner();
   });
 
   window.addEventListener('online', () => {
     updateBanner();
-    processQueue(true);
+    if (getQueue().length > 0) {
+      processQueue(true);
+    }
   });
+
   window.addEventListener('offline', () => {
     updateBanner();
     if (getQueue().length > 0) {
       showToast('wait', 'Koneksi terputus — Data yang sudah dimuat akan menunggu sinyal untuk terkirim.');
     }
   });
+
   setInterval(() => {
     if (navigator.onLine && getQueue().length > 0 && !isSyncing) {
-      processQueue(true);
+      processQueue(false);
     }
   }, 15000);
 
+  // Inisialisasi awal jika script dijalankan setelah DOM siap
+  if (document.readyState === 'interactive' || document.readyState === 'complete') {
+    ensureFormReady(false);
+  }
   updateBanner();
-  processQueue(true);
+  if (navigator.onLine && getQueue().length > 0) {
+    processQueue(false);
+  }
 </script>
 </body>
 </html>
