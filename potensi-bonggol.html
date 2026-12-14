@@ -589,12 +589,13 @@
   const GAS_WEB_APP_URL = 'https://script.google.com/macros/s/AKfycbzRKIXvjNCzxPk0aFPptT7S4Y6a5Xh_1d8elkgcePMq4GTczkBT_qWryvrmavGe9Uq2/exec';
 
   // KODE BARU (GAYA KERJA SEPERTI destructive.html, DISESUAIKAN KE POTENSI BONGGOL)
-  const DRAFT_KEY = 'ggp_md2_draft_potensi_bonggol_v5';
+  const DRAFT_KEY = 'ggp_md2_draft_potensi_bonggol_v6';
   const OLD_DRAFT_KEYS = [
     'ggp_md2_draft_potensi_bonggol_v1',
     'ggp_md2_draft_potensi_bonggol_v2',
     'ggp_md2_draft_potensi_bonggol_v3',
-    'ggp_md2_draft_potensi_bonggol_v4'
+    'ggp_md2_draft_potensi_bonggol_v4',
+    'ggp_md2_draft_potensi_bonggol_v5'
   ];
   const QUEUE_KEY = 'ggp_md2_antrean_json_v1';
   const SUB_ROWS_COUNT = 7;
@@ -1179,45 +1180,26 @@ function removeSamplePlot(pid) {
   // BARU (gaya langsung seperti initDestForm di destructive.html)
   function initBonggolForm() {
     clearTimeout(saveTimer);
-    document.getElementById('bgHariTgl').value = getTodayHariTanggalIndo();
-    document.getElementById('bgNamaPengamat').value = '';
-    document.getElementById('bgLokasi').value = '';
-    document.getElementById('bonggolSampleBody').innerHTML = '';
-    document.getElementById('bonggolRekapBody').innerHTML = '';
-    document.getElementById('draftSavedTime').textContent = '';
-    samplePlotSeq = 0;
-    rekapPlotSeq = 0;
+    resetFormDomState();
 
     const savedRaw = localStorage.getItem(DRAFT_KEY);
     if (savedRaw) {
       try {
         const draft = JSON.parse(savedRaw);
         if (draft && hasAnyDraftContent(draft)) {
-          document.getElementById('bgNamaPengamat').value = (draft.pengamat || '').trim();
-          document.getElementById('bgLokasi').value = (draft.lokasi || '').trim();
+          document.getElementById('bgNamaPengamat').value = draft.pengamat || '';
+          document.getElementById('bgLokasi').value = draft.lokasi || '';
 
           const rawS = Array.isArray(draft.samplePlots) ? draft.samplePlots : [];
           const rawR = Array.isArray(draft.rekapPlots) ? draft.rekapPlots : [];
-          const maxLen = Math.max(rawS.length, rawR.length);
+          const plotCount = Math.max(1, rawS.length);
 
-          const activePairs = [];
-          for (let i = 0; i < maxLen; i++) {
+          for (let i = 0; i < plotCount; i++) {
             const sItem = rawS[i] || {};
             const rItem = rawR[i] || { rekapNoPlot: sItem.noPlot || '' };
-            if (hasPlotInputContent(sItem, rItem)) {
-              activePairs.push({ sItem, rItem });
-            }
+            addSamplePlot(sItem, { skipRekapPair: true }, i + 1);
+            addRekapPlot(rItem, { skipSamplePair: true }, i + 1);
           }
-
-          if (activePairs.length === 0) {
-            activePairs.push({ sItem: {}, rItem: {} });
-          }
-
-          activePairs.forEach((pair, idx) => {
-            const plotSeqNum = idx + 1;
-            addSamplePlot(pair.sItem, { skipRekapPair: true }, plotSeqNum);
-            addRekapPlot(pair.rItem, { skipSamplePair: true }, plotSeqNum);
-          });
 
           syncAllPlotCalculations();
           document.getElementById('draftSavedTime').textContent = 'Draft sebelumnya dipulihkan';
